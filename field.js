@@ -57,7 +57,7 @@
     show($('tempMetrics'),metric(time(h)+' 实测 · ℃',fmt(peaks[h]))+metric('未来 3 小时预测 · ℃',pt?fmt(pt.p):'训练期')+metric('未来 3 小时实测 · ℃',pt?.actual!=null?fmt(pt.actual):'待回验')+metric('预测偏差 · ℃',pt?.actual!=null?((pt.p>pt.actual?'+':'')+fmt(pt.p-pt.actual)):'—'));
     const keys=pt?.flags.map(i=>sensorNames[i]).join('、');
     msg('warning',!pt?'前 8 天用于训练，保留原始观测。':keys?'建议复核　'+keys+'超过此前 7 天的第 95 百分位。请核对该时段的作业和机组记录。':'当前测点未触发复核信号。预测只反映历史操作下的温度变化。',!!keys);
-    msg('forecastType',!pt?'初始训练期':idx<384?'每日更新岭回归 · 偏差校准期':'高温复核估计 · 原预测 '+fmt(pt.raw)+' ℃');
+    msg('forecastType',!pt?'初始训练期':idx<384?'每日更新岭回归 · 偏差校准期':'高温复核前的每日预测 '+fmt(pt.raw)+' ℃');
     const act=state.log[date]||{};
     msg('activity','当日单据　入库 '+(act.incoming==null?'未见记录':fmt(act.incoming,0)+' 箱')+'　出库 '+(act.outgoing==null?'未见记录':fmt(act.outgoing,0)+' 箱'));
     const span=pt?[h+1,h+3]:null;

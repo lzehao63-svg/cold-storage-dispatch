@@ -15,8 +15,8 @@ section details summary{font-size:14px;color:var(--blue);padding:10px 0 0;font-w
 section details summary:hover{background:transparent;color:#123969}section details .detail{padding:4px 2px}
 .plot{position:relative;height:235px;margin:12px 0 15px;cursor:pointer}
 .legend{display:flex;gap:9px 23px;flex-wrap:wrap}.legend span{display:flex;align-items:center;gap:7px}
-.legend span:before{content:'';width:14px;border-top:3px solid #155fcc}.legend span:nth-child(2):before{border-color:#b06a0a;border-top-style:dashed}
-.legend span:nth-child(3):before{width:11px;height:10px;border:0;background:#d9e7f9;border-radius:2px}
+.legend span:before{content:'';width:14px;border-top:3px solid #155fcc}.legend span:nth-of-type(2):before{border-color:#b06a0a;border-top-style:dashed}
+.legend span:nth-of-type(3):before{width:11px;height:10px;border:0;background:#d9e7f9;border-radius:2px}
 .notes{gap:6px}.notes a{white-space:nowrap}.scroll{max-height:515px}.scroll thead th{position:sticky;top:0;z-index:2}.scroll thead th:first-child{z-index:3}
 th:first-child,td:first-child{background:#fff;position:sticky;left:0;box-shadow:1px 0 #e6edf6}th:first-child{background:#f6f9fd}.scroll .sel td{background:#edf4fe}
 .readout{margin:14px 0}.report .scroll{max-height:none}.report p+p{margin-top:10px}.report .bodycopy{max-width:970px}
