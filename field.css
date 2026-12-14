@@ -61,3 +61,33 @@ th:first-child,td:first-child{background:#fff;position:sticky;left:0;box-shadow:
 #map{width:max(100%,calc(103px + var(--days) * 27px))}
 @media(max-width:820px){#map{width:max(100%,calc(88px + var(--days) * 33px));grid-template-columns:88px repeat(var(--days),minmax(29px,1fr))}}
 #map.months{width:max(100%,calc(98px + var(--days) * 48px))}
+
+#horizons{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;margin:12px 0 4px}
+#horizons button{color:#234c83;font-size:15px;font-variant-numeric:tabular-nums;background:#f6f9fe;padding:8px 2px;min-height:37px}
+#horizons button[aria-pressed=true]{background:#1c5fc8;color:white;border-color:#1856b5;box-shadow:0 2px 5px #2262bf22}
+#horizons button:not([aria-pressed=true]):hover{background:#e0edff;border-color:#4284d3}
+.dispatch strong{font-size:14px;font-weight:580}.dispatch .scope{margin:12px 0 16px}.dispatch a{font-size:13px}.dispatch .readout{margin:10px 0 16px}.dispatch .metric{margin:17px 0}
+.dispatch .scroll,#watch .scroll{margin-top:10px;max-height:330px;border:1px solid #e3ebf6;border-radius:9px}
+button.linkTime{color:#185cb4;background:none;border:none;min-height:30px;padding:2px 1px;white-space:nowrap;font-size:inherit}
+button.linkTime:hover{text-decoration:underline}
+#planStatus{line-height:1.6;color:#174e9a;font-weight:550}
+#watchScores{display:grid;gap:13px;padding:5px 0 10px}#watchScores div{display:grid;grid-template-columns:128px 1fr 90px;align-items:center;gap:14px;color:#294568;font-size:14px}
+#watchScores b{font-variant-numeric:tabular-nums;text-align:right;font-weight:540}#watchScores i{height:10px;background:#eef3fa;display:block;border-radius:4px;overflow:hidden}
+#watchScores i:after{content:"";display:block;background:#316ecc;width:var(--score);height:100%;border-radius:4px;transform-origin:left}
+#watchScores div:nth-child(-n+2) i:after{background:#7892b5}
+#watch .detail p,#shift .detail p{line-height:1.75;margin-bottom:9px}
+@media(max-width:820px){#horizons{grid-template-columns:repeat(6,1fr);gap:6px}.dispatch .tools label{flex-grow:1}.dispatch select{flex-grow:1}#watchScores div{grid-template-columns:106px 1fr 68px;gap:8px;font-size:13px}#shift .tools{width:100%}#shift .titles{flex-wrap:wrap}#shift .line{row-gap:9px;flex-wrap:wrap}.dispatch .metric span{line-height:1.5}#shift h2{font-size:17px}#frontier{padding-inline:6px}}
+@media(max-width:490px){#shift .metric{grid-template-columns:1fr 1fr}#shift .metric div:nth-child(3){border-left:0;grid-column:1/-1;margin-top:14px;display:flex;align-items:center;gap:12px;color:#185cb4}#shift .metric div:nth-child(3) b{color:#185cb4;font-size:22px}#shift .metric div:nth-child(2){padding-left:12px}#shift .metric b{font-size:20px}#shift .tools label{width:100%}}
+@media(prefers-reduced-motion:no-preference){#watchScores i:after{animation:revealBar .35s ease both}#flexResults,#watch,#planList{transition:opacity .18s,transform .22s,display .18s allow-discrete;animation:entry .22s ease-out}#flexResults[hidden],#watch[hidden],#planList[hidden]{opacity:0;transform:translateY(-3px)}#horizons button{transition:background-color .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s}@keyframes revealBar{from{transform:scaleX(.05)}to{transform:scaleX(1)}}}
+
+#horizons button{flex-direction:column;gap:6px}#horizons small{font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;opacity:.88}
+#horizons span{font-weight:620}
+@media(max-width:660px){
+ .dispatch .options,.dispatch .options table,.dispatch .options tbody{display:block;width:100%;min-width:0;max-height:none}
+ .dispatch .options thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .dispatch .options tr{display:grid;grid-template-columns:1.2fr 1fr;align-items:baseline;gap:3px 4px;padding:10px 11px}
+ .dispatch .options tr+tr{border-top:1px solid var(--line)}
+ .dispatch .options td,.dispatch .options td:first-child{position:static;box-shadow:none;background:none;line-height:1.5;text-align:left;white-space:normal;padding:0;font-size:12px;border:0}
+ .dispatch .options td:first-child{font-size:13px;grid-column:1/-1}
+ .dispatch .options td:nth-child(2):before{content:'低价 '}.dispatch .options td:nth-child(3):before{content:'提前 '}.dispatch .options td:nth-child(4):before{content:'价差 '}.dispatch .options td:nth-child(4):after{content:' 元/度'}.dispatch .options td:nth-child(5):before{content:'温差 '}
+}

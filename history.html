@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>七月库温回测 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=therm1"><link rel="stylesheet" href="field.css?v=therm1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=therm1">降费评估</a><a aria-current="page" href="history.html?v=therm1">库温回测</a><a href="requirements.html?v=therm1">需求文档</a></div></nav></header>
-<main class="report"><div class="head"><div class="titles"><h1>七月库温回测</h1><span class="pill">原始测点</span></div><a href="./?v=therm1">查看逐时记录</a></div>
+<link rel="stylesheet" href="site.css?v=move1"><link rel="stylesheet" href="field.css?v=move1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=move1">降费评估</a><a aria-current="page" href="history.html?v=move1">库温回测</a><a href="requirements.html?v=move1">需求文档</a></div></nav></header>
+<main class="report"><div class="head"><div class="titles"><h1>七月库温回测</h1><span class="pill">原始测点</span></div><a href="./?v=move1">查看逐时记录</a></div>
 <section class="box">
   <h2>八测点热响应模型</h2>
   <p class="bodycopy">7 月 17–31 日，按 16:00–22:00 发起的 103 个三小时预测窗口比较。保留原复核模型，新增热响应估计和双模型复核。双模型复核取两种估计中较高的温度。</p>
@@ -14,6 +14,10 @@
   <p class="bodycopy">热响应模型先从四路库温和四路回风拟合下一小时的库温均值，再用岭回归学习与随后三个整点最高温的差。7 月 30 日 20 时仍有明显低估。双模型复核在全天 357 个窗口的平均误差为 0.295 ℃，原复核为 0.292 ℃。本次同月比较不用于判定现场安全或节费。</p>
   <div class="foot"><a href="./?v=therm1#heat">按时段核对降温记录</a></div>
 </section>
+<section class="box" id="evidence"><h2>公开实测数据交叉检验</h2>
+<p class="bodycopy">美国橡树岭国家实验室的商超制冷试验中，5 组工况共 111 个小时有可用功率记录。轮流留出一组测试，只用送回风温差估计压缩机平均功率，平均绝对误差为 0.0404 kW。按其余组相同时刻取均值，误差为 0.0271 kW。现场核对优先看电表和操作记录。</p>
+<p class="bodycopy">德国霍恩海姆大学冷藏间的 217 个小时中，对照 5 秒记录，整点采样漏掉至少 0.5 ℃ 温升的有 33 个小时。改用 15 分钟和 5 分钟采样后分别为 11 和 3 个。客户现场优先导出高频温度或分段最高温。</p>
+<p class="bodycopy">以上为独立实验设施的复算结果，未代入七月用电和降费测算。<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8159987/">橡树岭实验说明</a>　<a href="https://zenodo.org/records/15130001">霍恩海姆实测记录</a></p></section>
 <section class="box"><h2>原复核模型的峰段估计</h2>
 <div class="metric wide"><div><span>峰段预测窗口</span><b>103 个</b></div><div><span>平均绝对误差</span><b>0.256 ℃</b></div><div><span>低估超 0.3 ℃</span><b>2 次</b></div><div><span>触发复核</span><b>9 次</b></div></div>
 <div class="readout">7 月 21 日 16 时，经偏差与高温复核修正，预测值从 −18.73℃ 提高到 −18.10℃，随后实测最高 −17.80℃。新规则在七月样本上开发，需跨月验证，暂不下发启停指令。</div><p class="bodycopy">复核规则检查库房最高温、回风最高温与回风测点温差。任何一项高于过去 7 个完整日的第 95 百分位，就提示师傅核对。修正值先计入此前的高温侧偏差，触发提示时再与最近三个整点最高库温取较高值。7 月 22 日 18 时、30 日 20 时仍有超过 0.3 ℃ 的低估。21 日 16 时恰好低估 0.30 ℃，若按大于等于 0.3 ℃ 统计，新旧方法均为 3 次。</p></section>

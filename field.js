@@ -15,6 +15,12 @@
  const month=observations.power.slice(1,4).reduce((s,n)=>s+n,0);
  const stamp=i=>'2026-07-'+String(i+1).padStart(2,'0');
  let monthly=true,method="base",view="afternoon",scan=null,chosen=null,state=null,chart=null,bill=null,serial=0;
+ let meterInfo=null;
+ const panel=ShiftPanel({$,fmt,msg,show,metric,time,band,csv,jump:i=>{
+    $('date').value=Math.floor(i/24);$('hour').value=i%24;draw();
+    $('replay').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
+ }});
+ $('counterTemplate').onclick=()=>{csv('制冷电表累计读数',CounterLog.blank(state.days));msg('notice','填写同一电表的累计度数。17 时可留空，其余时刻按电价交界点填写。用「导入 Excel / CSV」重新读入。')};
  const byHour=i=>state.pred[i-8*24];
  function csv(name,rows){
    const url=URL.createObjectURL(new Blob(['\ufeff'+Papa.unparse(rows)],{type:'text/csv;charset=utf-8'}));
@@ -38,6 +44,10 @@
  $('bandsTab').onclick=()=>{mode(false);msg('notice','');assess()};
  $('monthly').oninput=()=>{serial++;msg('notice','');assess()};
  function assess(){
+    assessBill();
+    panel.update({state,scan,meterInfo,monthly,rates,readings,bill,base:month,step:+$('sensitivity').value})
+ }
+ function assessBill(){
     const p=rates(),e=readings();$('save').disabled=true;
     try{
        const hasQ=$('q').value!=='',hasC=$('c').value!=='';
@@ -139,7 +149,7 @@
     $('date').value=d;$('hour').value=16;assess();draw();
  }
  function restore(){
-   serial++;$('q').value='';$('c').value='';mode(true);method='base';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
+   serial++;meterInfo=null;panel.reset();$('q').value='';$('c').value='';mode(true);method='base';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
    const log={};
    for(const [key,arr] of [['incoming',observations.inbound],['outgoing',observations.outbound]])for(const [d,v]of arr){
       const rec=log[stamp(d-1)]??={};rec[key]=(rec[key]??0)+v
@@ -149,7 +159,7 @@
  }
  $('grid').addEventListener('input',e=>{
    serial++;msg('notice','');
-   if(e.target.id.startsWith('v'))msg('source','手工录入 · 同一账期');
+   if(e.target.id.startsWith('v')){meterInfo=null;msg('source','手工录入 · 同一账期')}
    assess();if(e.target.id.startsWith('p'))draw();
  });
  $('date').onchange=draw;$('hour').onchange=draw;$('reset').onclick=restore;
@@ -162,6 +172,7 @@
     try{
        const a=await Logs.read(files,band);if(id!==serial)return;
        if(a.bill)Thermal.month(a.bill.p||rates(),a.bill.q,a.bill.c);
+       meterInfo=a.meterInfo??null;
        $('q').value='';$('c').value='';
        if(a.bill){
           valuesToForm(a.bill.p||rates());mode(true);$('q').value=a.bill.q;$('c').value=a.bill.c;
@@ -199,7 +210,7 @@
  }
  function updateScan(){
     const limit=+$('sensitivity').value,days=state.days;
-    scan=Thermal.scan(state.values,limit);
+    scan=Thermal.scan(state.values,limit);panel.watch(state,limit);
     const {peak,cooling,active}=scan;
     $('heatTag').textContent=(state.custom?'导入数据':'七月')+' · 18:00–22:00';
     msg('observed',days.length+' 天的 '+peak.length+' 个尖峰区间中，'+cooling.length+' 个出现同步降温，分布在 '+active+' 天。可按时间核对师傅的启停或化霜记录。');
@@ -235,7 +246,7 @@
     $('date').value=Math.floor(chosen/24);$('hour').value=chosen%24;draw();
     $('replay').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
  };
- $('sensitivity').onchange=()=>{chosen=null;updateScan()};
+ $('sensitivity').onchange=()=>{chosen=null;updateScan();assess()};
  function valley(){
     const isAM=view==='morning',rows=scan.days.map(a=>a[view]),r=rows.map(v=>v.rise);
     for(const b of $('window').children)b.setAttribute('aria-pressed',String(b.dataset.window===view));

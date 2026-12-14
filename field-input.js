@@ -4,6 +4,7 @@ const Logs=(()=>{
    const s=String(text).trim(),matches=s.match(/^(\d{4})[年./-](\d{1,2})[月./-](\d{1,2})日?(?:[ T](\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?$/);
    if(matches){
      const [,y,m,d,h='0',mi='0',sec='0']=matches;
+     if(+h>23||+mi>59||+sec>59)throw Error("抄表时刻超出范围");
      const stamp=new Date(Date.UTC(+y,m-1,+d,+h,+mi,+sec));
      if(stamp.getUTCFullYear()!==+y||stamp.getUTCMonth()+1!==+m||stamp.getUTCDate()!==+d)throw Error('日期无效，请使用年-月-日');
      return stamp.toISOString();
@@ -67,7 +68,7 @@ const Logs=(()=>{
  const day=d=>new Date(d).toISOString().slice(0,10);
  async function read(files,band){
     if(!files.length||files.length>4)throw Error('单次可选择 1 至 4 份工作簿或 CSV');
-    const found=new Set(),log={},temps=[],meters=[];let bill=null,byBand=null;
+    const found=new Set(),log={},temps=[],meters=[],counters=[];let bill=null,byBand=null;
     for(const f of files){
        if(f.size>5e6)throw Error('单个文件不能超过 5 MB');
        let grids;
@@ -81,7 +82,7 @@ const Logs=(()=>{
        for(const table of grids){
           if(table.length<2)continue;
           const hdr=table[0],col=x=>hdr.indexOf(x),ids=roomHeader.slice(1).map(col);
-          const type=ids.every(i=>i>=0)?'temp':col('入库时间')>=0&&col('数量')>=0?'incoming':col('出库时间')>=0&&col('出库数量(件装量)')>=0?'outgoing':template.every(x=>col(x)>=0)?'meter':four.every(x=>col(x)>=0)?'bands':monthly.slice(0,2).every(x=>col(x)>=0)?'month':'';
+          const type=ids.every(i=>i>=0)?'temp':col('入库时间')>=0&&col('数量')>=0?'incoming':col('出库时间')>=0&&col('出库数量(件装量)')>=0?'outgoing':CounterLog.head.every(x=>col(x)>=0)?'counter':template.every(x=>col(x)>=0)?'meter':four.every(x=>col(x)>=0)?'bands':monthly.slice(0,2).every(x=>col(x)>=0)?'month':'';
           if(!type)continue;
           if(found.has(type))throw Error('同一类数据只需提供一份');
           ok=true;found.add(type);
@@ -105,6 +106,10 @@ const Logs=(()=>{
                 const x=ids.map(i=>Number(numeric(r[i],label+'温度').toFixed(3)));
                 if(x.some(v=>v>100||v< -100))throw Error(label+'温度异常');
                 temps.push([Date.parse(iso(r[0])),x]);
+             }else if(type==='counter'){
+                const [when,value]=CounterLog.head.map(k=>r[col(k)]);
+                if(!value&&iso(when).endsWith('T17:00:00.000Z'))continue;
+                counters.push([Date.parse(iso(when)),unit(value,label+'累计读数')]);
              }else if(type==='meter'){
                 meters.push([Date.parse(iso(r[col(template[0])])),unit(r[col(template[1])],label+'制冷电量')])
              }else{
@@ -117,7 +122,7 @@ const Logs=(()=>{
        }
        if(!ok)throw Error('未识别出工作表。请使用原始表头或下载输入模板');
     }
-    if([meters.length,byBand,bill].filter(Boolean).length>1)throw Error('月账单、分时明细与四档汇总请分开导入');
+    if([meters.length,byBand,bill,counters.length].filter(Boolean).length>1)throw Error('月账单、分时明细与四档汇总请分开导入');
     const ret={bill};
     if(temps.length){
        series(temps,24,'整点温度');
@@ -126,6 +131,7 @@ const Logs=(()=>{
        ret.pred=Field.forecast(values);ret.log=log;
        if(Object.keys(log).some(d=>!ret.days.includes(d)))throw Error('出入库日期超出库温记录范围，请选择同一期间');
     }else if(Object.keys(log).length)throw Error('请把库温表和出入库表同时选中，按相同日期对齐');
+    if(counters.length)Object.assign(ret,CounterLog.convert(counters,band));
     if(meters.length){
        meters.sort((a,b)=>a[0]-b[0]);const interval=meters[1]?.[0]-meters[0][0];
        if(![900000,3600000].includes(interval))throw Error('电量需按 15 分钟或 1 小时提供，填写每段用电量');
@@ -134,6 +140,9 @@ const Logs=(()=>{
        for(const [ts,n]of meters)buckets[band(new Date(ts).getUTCHours())]+=n;
        if(!buckets.some(v=>v>0))throw Error('总电量须大于零');
        ret.volumes=buckets;
+       const hourly=Array(meters.length*interval/3600000).fill(0);
+       for(const [t,e]of meters)hourly[Math.floor((t-meters[0][0])/3600000)]+=e;
+       ret.meterInfo={start:day(meters[0][0]),hours:hourly.length,hourly};
        ret.period=day(meters[0][0])+' 至 '+day(meters.at(-1)[0])+' · '+meters.length+' 段';
     }
     if(byBand){ret.volumes=byBand.e;ret.p=byBand.p;ret.period='四档汇总'}
