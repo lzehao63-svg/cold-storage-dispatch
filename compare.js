@@ -1,6 +1,6 @@
 const {names,runs,traces}=data,methods=Object.keys(names),$=id=>document.getElementById(id);
 const fmt=(v,p=2)=>v.toLocaleString('zh-CN',{minimumFractionDigits:p,maximumFractionDigits:p}).replace('-','−');
-const pct=n=>fmt(n)+'%',delta=n=>(n>0?'+':'')+fmt(n);
+const precision=d=>Math.abs(d)<0.005&&d!==0?3:2,pct=n=>fmt(n,precision(n-10))+'%';
 const results=group=>group.results,rate=(x,base)=>100*(1-x/base);
 const sum=a=>a.reduce((x,y)=>x+y,0),avg=a=>sum(a)/a.length;
 const row=(cells,cl='')=>'<tr class="'+cl+'">'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
@@ -30,7 +30,7 @@ function run(){
  const n=x.length,mean=(m,k='cost')=>avg(x.map(g=>g.results[m][k])),base=mean('original'),blended=m=>rate(mean(m),base),wins=m=>x.filter(g=>pass(g,m)).length;
  const replace=mode==='clock'?'prior_dp':'clock',contrib=blended(mode)-blended(replace);
  $('kpis').innerHTML=kpi('模拟电费降幅',pct(blended(mode)),'')+kpi('每组 14 天节省',fmt(base-mean(mode)),'元')+
- kpi(blended(mode)>=10?'超过 10% 目标':'距 10% 目标还差',fmt(Math.abs(blended(mode)-10)),'个百分点')+
+ kpi(blended(mode)>=10?'超过 10% 目标':'距 10% 目标还差',fmt(Math.abs(blended(mode)-10),precision(blended(mode)-10)),'个百分点')+
  kpi('降费 ≥ 10% 且温度合格',wins(mode)+' / '+n,'组');
  const previous=$('trial').value.split('-').slice(1).join('-');
  $('trial').innerHTML=x.map(g=>'<option value="'+traceId(g)+'">'+label(g)+'</option>').join('');
@@ -45,7 +45,7 @@ function run(){
  const frozen=avg(x.map(g=>ref(g).results.original.cost)),frozenBad=x.filter(g=>ref(g).results.original.violations).length;
  const changed=blended('tree')-blended('linear');
  const shift=(k)=>{const d=rate(mean(mode,k),mean('original',k));return (d>=0?'减少 ':'增加 ')+pct(Math.abs(d))};
- $('insight').innerHTML='与原排程相比，总用电量'+shift('kwh')+'，高峰和尖峰用电量'+shift('highKwh')+'。'+(mode==='linear'?'与时段均值相比，线性预测使降费率'+(contrib>=0?'提高 ':'降低 ')+'<b>'+fmt(Math.abs(contrib))+' 个百分点</b>。':'')+'LightGBM 的降费率比线性预测'+(changed>0?'高 ':'低 ')+'<b>'+fmt(Math.abs(changed))+' 个百分点</b>。'+(limit===30?'固定使用 15 分钟档的原排程，所选方案降费 '+pct(rate(mean(mode),frozen))+'，其中 '+frozenBad+' 组原排程有越界记录。':'原排程有 '+frozenBad+' 组出现库温越界。');
+ $('insight').innerHTML='与原排程相比，总用电量'+shift('kwh')+'，高峰和尖峰用电量'+shift('highKwh')+'。'+(mode==='linear'?'与时段均值相比，线性预测使降费率'+(contrib>=0?'提高 ':'降低 ')+'<b>'+fmt(Math.abs(contrib))+' 个百分点</b>。':'')+'LightGBM 的降费率比线性预测'+(changed>0?'高 ':'低 ')+'<b>'+fmt(Math.abs(changed),precision(changed))+' 个百分点</b>。'+(limit===30?'固定使用 15 分钟档的原排程，所选方案降费 '+pct(rate(mean(mode),frozen))+'，其中 '+frozenBad+' 组原排程有越界记录。':'原排程有 '+frozenBad+' 组出现库温越界。');
  $('checks').innerHTML=x.map(g=>{const m=g.results[mode],o=g.results.original;return row([label(g),fmt(o.cost),fmt(m.cost),pct(reduction(g,mode)),o.violations,m.violations,valid(g,mode)?(pass(g,mode)?'达标':'低于 10%'):'库温越界'])}).join('');
  const other=mode==='clock'?'prior_dp':'clock';
  $('scope').textContent=n+' 组工况 · 每组 14 天';
