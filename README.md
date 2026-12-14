@@ -1,5 +1,9 @@
 # 冷库制冷降费评估
 
+[降温起点与时长回放](https://lzehao63-svg.github.io/cold-storage-dispatch/rhythm.html?v=past1)
+
+对照七月任意两天的实测温度，标出库温与回风同步下降的小时。前 16 天用于学习和选择实际历史片段，后 15 天逐时核验。温度变化不能直接换算为机组运行时间和节费率。
+
 [压缩机与风机联合核算](https://lzehao63-svg.github.io/cold-storage-dispatch/joint.html?v=joint1)
 
 并列核对分摊账和制冷回路实付电费。预冷、调节、补冷三处按原始时段计价，三处之外的变化单列。只按总表或互不重叠的分项表填写，切换计量方式会清空本组。页面在浏览器内计算，刷新后清空。
