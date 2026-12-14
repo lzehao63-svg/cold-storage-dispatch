@@ -76,7 +76,7 @@ function day(){
  const pair=runs.find(g=>traceId(g)===$('trial').value).results;const bill=z=>pair[z===a?'original':mode].days[i],money=bill(a)-bill(b);
  $('daily').textContent='当日电费从 '+fmt(bill(a))+' 元变为 '+fmt(bill(b))+' 元，'+(money>=0?'减少 ':'增加 ')+fmt(Math.abs(money))+' 元。模拟最高库温 '+fmt(Math.max(...b.map(r=>r[4])))+' °C。';
  const sourceLink=document.getElementById('raw-day');
- sourceLink.href='requirements.html#temperature-'+(17+i);
+ sourceLink.href='requirements.html?v=7e942b5#temperature-'+(17+i);
  sourceLink.textContent='查看 7 月 '+(17+i)+' 日实测库温与作业记录';
  ease($('line'));
 }
