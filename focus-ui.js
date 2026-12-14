@@ -27,10 +27,12 @@
    $('saveAnalysis').hidden=true;
  }
  function limits(){
+   ReviewCosts.update(null);
    const Q=sum(observations.power.slice(1,4));
    message('七月表列制冷用电量为 '+num(Q)+' 度，含分摊量。若与计费电表一致，只调这 91 段要省下整月 10%，原最大整点小时用量至少约为 '+num(bounds[1].peakLimit.peak)+' 度。仅调优先 46 段，门槛约为 '+num(bounds[0].peakLimit.peak)+' 度。超过门槛仍需核对分时电量。');
  }
  function show(){
+   ReviewCosts.update(measured);
    const actual=measured!==null;
    if(!q.validity.valid||!m.validity.valid)return message('请核对用电量，只填写正数。',true);
    if(!q.value&&!m.value)return limits();

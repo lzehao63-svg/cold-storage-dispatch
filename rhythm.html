@@ -1,13 +1,42 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>降温起点与时长回放 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=focus1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=learn1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
 <body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
 <main class="ten rhythm">
-<div class="head"><div class="titles"><h1>降温起点与时长回放</h1></div><div class="tools"><a href="rhythm-events.csv?v=focus1" download="七月同步降温记录.csv">下载降温记录</a><a href="target.html?v=focus1">核对 10% 门槛</a></div></div>
-<section class="box opening" id="slots">
-<div class="line"><h2>七月有 46 段降温值得优先核对</h2><a href="rhythm-price.csv?v=focus1" download="七月降温时段与相邻电价.csv">下载 91 段对照</a></div>
-<p>只改变开始时间，保持每段长度，逐段比较提前一小时和延后一小时的电价。</p>
+<div class="head"><div class="titles"><h1>降温起点与时长回放</h1></div><div class="tools"><a href="rhythm-events.csv?v=learn1" download="七月同步降温记录.csv">下载降温记录</a><a href="target.html?v=learn1">核对 10% 门槛</a></div></div>
+<section class="box opening" id="learn">
+<div class="line"><h2>电价切换前的降温预测</h2><a href="learn-checks.csv?v=learn1" download="电价切换前逐次回验.csv">下载 119 次回验</a></div>
+<p>7 月 1–16 日训练。17–31 日，每次在相邻两个时段中较早的整点发出预测，判断较贵的一小时是否会出现同步降温。每天用前一天及更早已核实的结果更新模型。</p>
+<div class="learnScore" id="scoreBoard"></div>
+<p>两种组合各命中 13 次，都集中在可以考虑延后制冷的时段。需要提前一小时判断的 60 次中，实际降温 21 次，调权组合全部漏报。</p>
+<div class="learningReview">
+<div class="line"><label for="learnDay">每日回验</label><select id="learnDay" aria-label="选择回验日期"></select></div>
+<div id="learnToday" aria-live="polite"></div>
+<details><summary>当天判断与模型权重</summary>
+<div class="explain"><div id="weightToday"></div><div id="learnHours"></div>
+<p>两类时段分开训练和调权。根据过往预测和实测的偏差分配权重，只使用前一日 23 时及以前已知的结果。预测概率达到 50% 时提示核表。</p>
+<p>固定三模型在前 16 天训练后等权组合。每日组合重新训练相同三个模型，再按历史误差调整权重。后 15 天的概率均方误差从 0.21989 降到 0.21974，数值越小越好。固定单模型的误差为 0.24338。</p>
+<p>单独用上一小时的温度变化和降温状态逐日重训，共提示 15 次，命中 12 次，误报 3 次。七月用于比较多种方法，后续需用新日期验证。</p>
+</div></details></div>
+<div class="line feeHeading"><h2>20 个候选小时的节费上限</h2><a href="learn-hours.csv?v=learn1" download="优先核表20小时.csv">下载 20 小时清单</a></div>
+<p>只考虑这 20 次提示，按原用电量延后一小时。要省下后 15 天电量电费的 10%，这些小时可移动的用电至少要占同期原电费的 <strong>22.09%</strong>。这相当于每个提示小时的平均电费至少是同期平均值的 3.98 倍。</p>
+<div id="learnCost" role="status"></div>
+<details id="sampleMeter"><summary>仅导入 20 个小时的实测电量</summary><div class="explain">
+<p>在上方清单最后一列填写对应小时的实际用电量，保留原始时间。同期电费取 7 月 17–31 日同一制冷回路的电量电费。</p>
+<div class="partialBill"><label>后 15 天制冷电量电费 · 元<input id="periodBill" type="number" min="0" step="any" inputmode="decimal" placeholder="可暂时留空"></label>
+<input type="file" hidden id="pickHours" accept=".xlsx,.csv" aria-label="选择已填电表清单"><button type="button" id="loadHours">导入已填清单</button><button type="button" id="resetHours">清空清单</button></div>
+<p id="partialOut" role="status"></p></div></details>
+<details id="duel"><summary>两种组合只换了一个小时</summary>
+<div class="explain"><p>固定和每日调权的组合各提示 20 次，19 次重合。不同的两次均未观察到同步降温。调权组合选中 7 月 22 日 21 时，每度价差 0.095361 元。固定组合选中 7 月 24 日 23 时，每度价差 0.286083 元。</p>
+<p>若两段全部用电都可延后一小时，前者用电超过后者的 3 倍，调权组合的节费上限才会更高。只比较这两份清单时，共同的 19 次相互抵消。</p>
+<div class="compareInputs"><label>22 日 21–22 时用电 · 度<input type="number" step="any" min="0" id="newSlot" inputmode="decimal" placeholder="实际区间电量"></label><label>24 日 23–24 时用电 · 度<input type="number" step="any" min="0" id="oldSlot" inputmode="decimal" placeholder="实际区间电量"></label></div>
+<p id="diffCost" role="status"></p></div></details>
+</section>
+
+<section class="box" id="slots">
+<div class="line"><h2>整月复核优先看 46 段降温</h2><a href="rhythm-price.csv?v=learn1" download="七月降温时段与相邻电价.csv">下载 91 段对照</a></div>
+<p>这里使用整月已经发生的降温记录。保持每段长度，比较提前或延后一小时的电价，与上方事前预测分开核对。</p>
 <div class="facts"><div>完整降温记录<strong>233 段</strong>来自 744 个整点的库温和回风</div><div>至少一小时更便宜<strong>91 段</strong>其余小时单价不增加</div><div>优先查电表<strong>46 段</strong>每个小时的单价都低至少 10%</div></div>
 <p>只把尖峰电移到相邻高峰时段，每度最多省 8.42%，整月降费达不到 10%。更大的价差出现在高峰转平电、平电转谷电时。</p>
 <div class="caseRow"><label>实测降温时段<select id="pick"></select></label><div id="comparePrice"></div></div>
@@ -20,7 +49,7 @@
 </section>
 <section class="box" id="checkPower">
 <div class="line"><h2>整月降费 10% 的条件</h2><button id="clearBill" type="button">清空</button></div>
-<p>按固定均价分摊时，用电量不变，调时节费为零。按分时电价结算时，填写七月同一制冷电表的两项读数，或直接导入电量明细。</p>
+<p>按固定均价分摊时，用电量不变，调时节费为零。分时计费可直接导入七月制冷电表明细，自动提取最大小时用电量。只有汇总时填写下面两项。</p>
 <div class="meterRow">
 <label>七月总用电量 · 度<input type="number" min="0" step="any" inputmode="decimal" id="totalEnergy" placeholder="同一电表的月累计用量"></label>
 <label>用电最多的整点一小时 · 度<input type="number" min="0" step="any" inputmode="decimal" id="peakEnergy" placeholder="按整点分段，取最大值"></label>
@@ -28,7 +57,7 @@
 <button type="button" id="importMeter">导入电表明细</button>
 </div>
 <div id="outlook" role="status" aria-live="polite"></div>
-<div class="line meterLinks"><a href="rhythm-meter.csv?v=focus1" download="七月制冷逐时用电模板.csv">下载逐时用电模板</a><button hidden type="button" id="saveAnalysis">导出逐小时核算</button></div>
+<div class="line meterLinks"><a href="rhythm-meter.csv?v=learn1" download="七月制冷逐时用电模板.csv">下载逐时用电模板</a><button hidden type="button" id="saveAnalysis">导出逐小时核算</button></div>
 <details><summary>电表格式与上限计算</summary><div class="explain">
 <p>支持 Excel（.xlsx）和 UTF-8 CSV，文件仅在本机读取。选择 2026 年 7 月同一制冷回路的完整月记录，每 15 分钟或 1 小时一行。区间电量的两列表头为“时段开始”和“制冷电量(度)”。累计表头为“抄表时间”和“累计制冷电量(度)”，需附 8 月 1 日零点的读数。</p>
 <p>按客户七月四档单价，以制冷电量电费为分母。只填两个数时，在不超过原最大小时用量、月总量不变的条件下，按最有利的分布计算降费上限。导入明细时，逐小时按实际电量和相邻价差计算。每度电只移动一次，三个范围分别核算。</p>
@@ -46,7 +75,7 @@
 <p>库温和回风各 4 支探头。前后两个整点相比，两组各有至少 3 支下降 0.1 ℃ 或以上，就标出这个区间。相邻区间合并，跨午夜连续统计。当天视图只展示所选范围。</p>
 <p>完整降温持续 1、2、3、4 小时的段数依次为 183、39、8、3。改用两组探头温差的中位数同时为负来复核，246 个完整段中有 174 个只跨一小时。</p>
 <p>出入库量按单据业务日汇总，空白业务日表示无对应单据。曲线只连接整点实测值，不代表小时内最高温度。</p>
-<p><a href="./?v=focus1">查看客户原始数据</a></p>
+<p><a href="./?v=learn1">查看客户原始数据</a></p>
 </div></details>
 </section>
 <section class="box">
@@ -68,4 +97,4 @@
 <p>最高库温代表每个整点 4 支库温探头中的最高值。“更暖”只描述两天的读数差，不代表温度超限。两个日期的货量、开门和设备工况可能不同。</p>
 </div></details>
 </section>
-</main><script src="observations.js"></script><script src="rhythm-results.js?v=focus1"></script><script src="rhythm.js?v=focus1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=focus1"></script><script src="focus-ui.js?v=focus1"></script></body></html>
+</main><script src="observations.js"></script><script src="rhythm-results.js?v=learn1"></script><script src="rhythm.js?v=learn1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=learn1"></script><script src="feedback-meter.js?v=learn1"></script><script src="feedback-ui.js?v=learn1"></script><script src="focus-ui.js?v=learn1"></script></body></html>
