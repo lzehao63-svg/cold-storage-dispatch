@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>冷库制冷排程对比 - ZiYor</title>
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="比较六种冷库制冷排程的模拟电费、运行时长和库温，查看试点需求、技术路线与现场验证方法。">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css"></head><body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./">排程对比</a><a href="requirements.html">需求文档</a></div></nav></header><main>
+<div class="head"><div class="titles"><h1>制冷排程效果对比</h1><span class="status">14 天模拟</span></div>
+<div class="tools"><label>库温变化速度<select id="speed"><option value="1">标准 · 1.00 倍</option><option value=".75">较慢 · 0.75 倍</option><option value="1.25">较快 · 1.25 倍</option><option value="0">全部工况</option></select></label>
+<label>每小时调整<select id="limit"><option value="15">最多增减 15 分钟</option><option value="30">最多增减 30 分钟</option></select></label></div></div>
+<div class="box kpis" id="kpis" aria-live="polite"></div>
+<section class="box"><div class="line"><h2>14 天制冷电费</h2>
+<div class="tools"><label class="check"><input type="checkbox" id="clean">只看六种方案均未越界的工况</label>
+<label>对比方案<select id="focus"></select></label></div></div>
+<div class="scroll" tabindex="0" aria-label="六种算法的温度和电费">
+<table class="results"><thead><tr><th>运行方式</th><th>平均电费（元）</th><th>电费降幅 · 目标 10%</th><th>平均用电（度）</th><th>库温越界组数</th><th>达标组数</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p id="insight" class="note"></p></section>
+<section class="box">
+<div class="line"><h2>各组降费率</h2><div class="sub" id="scope"></div></div>
+<div id="key" class="keys"></div><div class="chart"><canvas id="bars" role="img" aria-label="分组节费对比"></canvas></div>
+</section>
+<section class="box"><div class="line"><h2>每 15 分钟运行记录</h2><div class="tools"><select id="trial" aria-label="回放工况"></select><select aria-label="回放日期" id="day"></select><div class="toggle" id="metric"><button data-i="1" aria-pressed="false">时长</button><button data-i="2" aria-pressed="true">用电量</button><button data-i="3" aria-pressed="false">电费</button><button data-i="4" aria-pressed="false">库温</button></div></div></div><div id="legend" class="keys"></div><div class="chart"><canvas id="line" role="img" aria-label="当天原排程和选中策略的变化"></canvas></div><p id="daily" class="note"></p></section>
+<details class="box"><summary>分组明细与温度记录</summary><div class="detail"><div class="scroll" tabindex="0"><table><thead><tr><th>工况</th><th>原排程电费（元）</th><th>所选方案电费（元）</th><th>降费率</th><th>原排程越界点</th><th>方案越界点</th><th>判定</th></tr></thead><tbody id="checks"></tbody></table></div></div></details>
+<details class="box"><summary>客户实测库温与仿真条件</summary><div class="detail">
+<p><b>实测库温</b>　使用客户一个月内 744 个整点的库温和回风记录。前 8 天训练，后 15 天选取 103 个峰段起报窗口，预测随后 3 个整点的最高温。</p>
+<div class="scroll"><table><thead><tr><th>实测回放</th><th>平均绝对误差</th><th>低估超过 0.3 °C</th><th>最大低估</th></tr></thead><tbody id="real"></tbody></table></div>
+<p><b>排程仿真</b>　使用客户分时电价、起始库温和历史参考温度。出入库箱数用于生成模拟作业计划。天气、门开时长的替代变量、机组功率、运行时间、化霜和后续库温均为模拟。温度范围设为 −21 至 −18 °C。仿真只跟踪一个代表最暖测点的温度，未模拟货物芯温。</p>
+<p><b>运行条件</b>　每种热响应速度各运行 8 次，三种速度共用 8 组天气和作业扰动。库温变化速度倍数同时改变降温与回温速度。标准档设定等效功率 180 kW，每多运行 10 分钟，温度降低 0.12 °C。每 15 分钟重新计算一次，运行时长以 5 分钟为单位。</p>
+<p><b>对照方式</b>　原排程按师傅的错峰方式模拟，叠加各方案共用的温控保护。放宽可调时长也会改变原排程的补冷用电。旧版动态规划用前 16 天的平均库温提前排程。四种滚动方案共用相同的热模型和约束，分别使用时段均值、线性模型、LightGBM 及定期重训的 LightGBM 预测热负荷。线性模型与树模型使用相同的天气及作业计划。</p>
+<p><b>计费与达标</b>　电费按电量乘以对应电价逐时累加。期末比起点偏暖的部分按谷价折算补冷，偏冷部分不计收益。降费率取各组电费合计的差额除以原排程电费（元）合计。达标要求费用下降至少 10%，且原排程和对比方案均无温度越界。机组状态与电表实测仍待现场校准。</p>
+</div></details></main><script src="chart.umd.js"></script><script src="simulation.js"></script><script src="compare.js"></script></body></html>
