@@ -1,6 +1,8 @@
 # 冷库制冷降费评估
 
-[降温起点与时长回放](https://lzehao63-svg.github.io/cold-storage-dispatch/rhythm.html?v=past1)
+[降温起点与时长回放](https://lzehao63-svg.github.io/cold-storage-dispatch/rhythm.html?v=focus1)
+
+按七月的实测温度筛出 91 段有价差的记录，其中 46 段各小时单价都能降低至少 10%。填入同一制冷表的月用电和最大整点小时用量，或导入整月分时明细，可计算整月等量调时的降费上限。明细仅由浏览器本地处理。
 
 对照七月任意两天的实测温度，标出库温与回风同步下降的小时。前 16 天用于学习和选择实际历史片段，后 15 天逐时核验。温度变化不能直接换算为机组运行时间和节费率。
 

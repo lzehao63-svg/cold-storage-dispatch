@@ -1,14 +1,39 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>降温起点与时长回放 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=past1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=focus1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
 <body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
 <main class="ten rhythm">
-<div class="head"><div class="titles"><h1>降温起点与时长回放</h1></div><div class="tools"><a href="rhythm-events.csv?v=past1" download="七月同步降温记录.csv">下载降温记录</a><a href="target.html?v=past1">核对 10% 门槛</a></div></div>
-<section class="box opening">
-<h2>七月以短时降温为主，起点分散在全天</h2>
-<div class="facts"><div>库温与回风<strong>744 个整点</strong>连续 743 个小时区间</div><div>起止完整的同步降温<strong>233 段</strong>另有 1 段到月底仍未见结束</div><div>只持续一个小时区间<strong>183 段</strong>占完整记录的 78.5%</div></div>
-<p>前 16 天最常在 3 时开始降温，后 15 天变为 11 时。整点温度能定位降温，实际开机时长和用电量仍待核实，暂时无法确认整月降费达到 10%。</p>
+<div class="head"><div class="titles"><h1>降温起点与时长回放</h1></div><div class="tools"><a href="rhythm-events.csv?v=focus1" download="七月同步降温记录.csv">下载降温记录</a><a href="target.html?v=focus1">核对 10% 门槛</a></div></div>
+<section class="box opening" id="slots">
+<div class="line"><h2>七月有 46 段降温值得优先核对</h2><a href="rhythm-price.csv?v=focus1" download="七月降温时段与相邻电价.csv">下载 91 段对照</a></div>
+<p>只改变开始时间，保持每段长度，逐段比较提前一小时和延后一小时的电价。</p>
+<div class="facts"><div>完整降温记录<strong>233 段</strong>来自 744 个整点的库温和回风</div><div>至少一小时更便宜<strong>91 段</strong>其余小时单价不增加</div><div>优先查电表<strong>46 段</strong>每个小时的单价都低至少 10%</div></div>
+<p>只把尖峰电移到相邻高峰时段，每度最多省 8.42%，整月降费达不到 10%。更大的价差出现在高峰转平电、平电转谷电时。</p>
+<div class="caseRow"><label>实测降温时段<select id="pick"></select></label><div id="comparePrice"></div></div>
+<p id="caseNote"></p>
+<details><summary>查看 46 段的分布和筛选依据</summary><div class="explain">
+<p>46 段合计 47 小时。14 小时由高峰对照平电，每度差 0.405283 元。33 小时由平电对照谷电，每度差 0.286083 元。两组均按实际小时数统计。</p>
+<p>每段按原来的连续时长比单价，允许跨日，限在七月内。7 月 28 日两条对照都涉及 13–14 时，现场须核对能否同时容纳。对照只比较电价，未推算改时后的温度和用电量。</p>
+<p>整点降温有滞后，起点与时长还需和开机手记核对。原 234 段中有一段月底未结束，未列入筛选。</p>
+</div></details>
+</section>
+<section class="box" id="checkPower">
+<div class="line"><h2>整月降费 10% 的条件</h2><button id="clearBill" type="button">清空</button></div>
+<p>按固定均价分摊时，用电量不变，调时节费为零。按分时电价结算时，填写七月同一制冷电表的两项读数，或直接导入电量明细。</p>
+<div class="meterRow">
+<label>七月总用电量 · 度<input type="number" min="0" step="any" inputmode="decimal" id="totalEnergy" placeholder="同一电表的月累计用量"></label>
+<label>用电最多的整点一小时 · 度<input type="number" min="0" step="any" inputmode="decimal" id="peakEnergy" placeholder="按整点分段，取最大值"></label>
+<input type="file" accept=".xlsx,.csv" id="chooseMeter" aria-label="选择七月制冷电量明细" hidden>
+<button type="button" id="importMeter">导入电表明细</button>
+</div>
+<div id="outlook" role="status" aria-live="polite"></div>
+<div class="line meterLinks"><a href="rhythm-meter.csv?v=focus1" download="七月制冷逐时用电模板.csv">下载逐时用电模板</a><button hidden type="button" id="saveAnalysis">导出逐小时核算</button></div>
+<details><summary>电表格式与上限计算</summary><div class="explain">
+<p>支持 Excel（.xlsx）和 UTF-8 CSV，文件仅在本机读取。选择 2026 年 7 月同一制冷回路的完整月记录，每 15 分钟或 1 小时一行。区间电量的两列表头为“时段开始”和“制冷电量(度)”。累计表头为“抄表时间”和“累计制冷电量(度)”，需附 8 月 1 日零点的读数。</p>
+<p>按客户七月四档单价，以制冷电量电费为分母。只填两个数时，在不超过原最大小时用量、月总量不变的条件下，按最有利的分布计算降费上限。导入明细时，逐小时按实际电量和相邻价差计算。每度电只移动一次，三个范围分别核算。</p>
+<p>上限允许对应时段全部用电改时，未限制接收功率和温度。真实节费须核对整日预冷、补冷与跨日恢复用电，并确认库温和设备保护要求满足。若回路共用，结果适用于整张电表。</p>
+</div></details>
 </section>
 <section class="box">
 <div class="line"><h2>选两天对照</h2><button id="again">恢复出库量最接近的两天</button></div>
@@ -21,15 +46,15 @@
 <p>库温和回风各 4 支探头。前后两个整点相比，两组各有至少 3 支下降 0.1 ℃ 或以上，就标出这个区间。相邻区间合并，跨午夜连续统计。当天视图只展示所选范围。</p>
 <p>完整降温持续 1、2、3、4 小时的段数依次为 183、39、8、3。改用两组探头温差的中位数同时为负来复核，246 个完整段中有 174 个只跨一小时。</p>
 <p>出入库量按单据业务日汇总，空白业务日表示无对应单据。曲线只连接整点实测值，不代表小时内最高温度。</p>
-<p><a href="./?v=past1">查看客户原始数据</a></p>
+<p><a href="./?v=focus1">查看客户原始数据</a></p>
 </div></details>
 </section>
 <section class="box">
-<h2>固定钟点和当前温度，哪个更能判断下一小时</h2>
-<p>用 7 月 1–16 日学习规律，在 17–31 日逐小时回验。按相同钟点的历史频率判断，与按当前库温相对过去一天的变化判断，两种方法用同一批记录比较。</p>
+<h2>温度更能提示降温起点，持续时间仍难预测</h2>
+<p>完整降温中，183 段只跨一个小时。用 7 月 1–16 日学习规律，在 17–31 日逐小时回验。按相同钟点的历史频率判断，与按当前库温相对过去一天的变化判断，两种方法用同一批记录比较。</p>
 <div class="score" id="scores"></div>
 <p>温度法对降温起点判断得更准。判断时长仍弱，实际延续的 31 次只识别出 14 次。在这 144 次中，一律猜“不再延续”也能答对 113 次。</p>
-<details><summary>查看命中和误报</summary><div class="explain"><div id="alerts"></div><p>每次只读当时及更早的数据。两种方法都以各自任务在学习期的实际发生比例为判断线，正确次数包含对未发生情况的正确判断。</p></div></details>
+<details><summary>查看命中、误报和出入库单对照</summary><div class="explain"><div id="alerts"></div><p>只使用预测前已提交的出入库单，加入近 3 小时和 24 小时的进出箱数后，起点判断从答对 147 次降到 132 次，续降从 106 次降到 105 次。716 条出库明细中 710 条在次日提交。现阶段只用单据对比两天作业量。</p><p>另用前 8 天训练、第 9–16 天选模型。后半月实测续降 31 次，选出的模型命中 15 次，误报 23 次。按预测概率的均方误差比较，模型为 0.1768，按前半月固定续降频率预测为 0.1690，越低越好。</p><p>每次只读当时及更早的数据。两种方法都以各自任务在学习期的实际发生比例为判断线，正确次数包含对未发生情况的正确判断。</p></div></details>
 </section>
 <section class="box">
 <h2>在真实记录里找更便宜的时段</h2>
@@ -43,4 +68,4 @@
 <p>最高库温代表每个整点 4 支库温探头中的最高值。“更暖”只描述两天的读数差，不代表温度超限。两个日期的货量、开门和设备工况可能不同。</p>
 </div></details>
 </section>
-</main><script src="observations.js"></script><script src="rhythm-results.js?v=past1"></script><script src="rhythm.js?v=past1"></script></body></html>
+</main><script src="observations.js"></script><script src="rhythm-results.js?v=focus1"></script><script src="rhythm.js?v=focus1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=focus1"></script><script src="focus-ui.js?v=focus1"></script></body></html>
