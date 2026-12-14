@@ -42,14 +42,14 @@ const Field=(()=>{
    return mat.map(r=>r[n])
  }
  // Predict the *change* to the observed warmest reading. Each label uses only past hours at refit.
- function train(rows){
+ function train(rows,penalty=10,changeFit=true){
    const means=rows[0].x.map((_,k)=>avg(rows.map(r=>r.x[k])));
    const scales=means.map((m,k)=>Math.sqrt(avg(rows.map(r=>(r.x[k]-m)**2)))||1);
    const normalize=x=>x.map((a,j)=>(a-means[j])/scales[j]);
-   const z=rows.map(r=>normalize(r.x)),change=rows.map(r=>r.y-r.x[0]),bias=avg(change);
-   const lhs=means.map((_,j)=>[...means.map((_,k)=>sum(z.map(r=>r[j]*r[k]))+(k===j?10:0)),sum(z.map((r,i)=>r[j]*(change[i]-bias)))]);
+   const z=rows.map(r=>normalize(r.x)),change=rows.map(r=>r.y-(changeFit?r.x[0]:0)),bias=avg(change);
+   const lhs=means.map((_,j)=>[...means.map((_,k)=>sum(z.map(r=>r[j]*r[k]))+(k===j?penalty:0)),sum(z.map((r,i)=>r[j]*(change[i]-bias)))]);
    const w=linear(lhs);
-   return x=>x[0]+bias+sum(normalize(x).map((a,j)=>a*w[j]));
+   return x=>(changeFit?x[0]:0)+bias+sum(normalize(x).map((a,j)=>a*w[j]));
  }
  function forecast(a){
     if(a.length%24||a.length<24*9||a.length>24*62||a.some(x=>x.length!==9||x.some(v=>!Number.isFinite(v))))throw Error('回测需要连续 9 至 62 个完整日的整点温度');
@@ -77,6 +77,6 @@ const Field=(()=>{
     }
     return out;
  }
- return {assess,forecast,names,warm,air,gap};
+ return {assess,forecast,train,names,warm,air,gap};
 })();
 if(typeof module!=='undefined')module.exports=Field;

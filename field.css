@@ -26,3 +26,38 @@ th:first-child,td:first-child{background:#fff;position:sticky;left:0;box-shadow:
 @media(max-width:395px){.head .tools svg{display:none}.tools button{gap:3px}.metric:not(.wide) span{font-size:11px}.head .tools button{font-size:12px;padding:0 4px}.head .pill{font-size:12px}.metric:not(.wide) b{font-size:16px}.metric.wide b{font-size:20px}}
 @media(prefers-reduced-motion:no-preference){.box{animation:entry .2s ease-out both}#notice:not([hidden]){animation:entry .16s ease-out}details::details-content{block-size:0;overflow:clip;transition:block-size .2s ease,content-visibility .2s allow-discrete;interpolate-size:allow-keywords}details[open]::details-content{block-size:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+#monthly{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 0}
+#monthly label{display:grid;gap:5px;min-width:0}#monthly input{width:100%;height:37px;border:1px solid #c8d8ea;background:#f9fbff;border-radius:7px;padding:6px 9px;min-width:0;color:#152b48;cursor:text;transition:background .18s,border-color .18s,box-shadow .18s}
+#monthly input:focus,#monthly input:hover{background:#fff;border-color:var(--blue)}
+#grid.simple{grid-template-columns:34px 1fr 34px 1fr;gap:8px;margin:12px 0}#grid.simple>span,#grid.simple input[id^=v]{display:none}
+#grid.simple:before{content:"单价 · 元 / 度";grid-column:1/-1;color:var(--dim);font-size:13px}
+#grid.simple b{font-size:13px}.small{justify-content:flex-end}#mode{gap:0}#mode button{padding:0 10px}
+#heat,#replay,#valley{scroll-margin:16px}.scope{color:var(--dim);line-height:1.8;margin:12px 0 5px;font-size:14px}.signals .readout{margin-bottom:8px}
+.heat-scroll{overflow:auto;scrollbar-width:thin;padding:6px 0}
+#map{display:grid;grid-template-columns:103px repeat(var(--days),minmax(23px,1fr));gap:5px 4px;align-items:stretch;font-size:12px;font-variant-numeric:tabular-nums;text-align:center}
+#map>span{color:#526c89;padding-bottom:1px}#map>b{display:flex;align-items:center;position:sticky;left:0;text-align:left;background:white;color:#365271;font-weight:520;z-index:1;box-shadow:2px 0 white}
+#map button{display:block;position:relative;min-height:26px;min-width:0;padding:0;border:1px solid #e3eaf3;border-radius:5px;background:#eff3f8}
+#map button[data-dir="-1"],.legendHeat span:first-child:before{background:#4381dd;border-color:#3777d8}
+#map button[data-dir="1"],.legendHeat span:nth-child(2):before{background:#ffd49b;border-color:#fcc783}
+#map button:hover{border-color:#132f52;transform:scale(1.06)}
+#map button[aria-pressed=true]{outline:2px solid #0b3268;outline-offset:0;box-shadow:0 0 0 2px white inset}
+#map button:focus-visible{outline:2px solid #1f304d;outline-offset:-4px}
+#map button:active{transform:scale(.96)}
+.keysignal,.legendHeat,.legendHeat span,#sensorValues{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px}.keysignal,.legendHeat{font-size:13px;color:var(--dim)}.keysignal{margin-top:8px}.legendHeat span{gap:6px}.legendHeat span:before{content:'';width:11px;height:11px;border-radius:3px;background:#e9eef6}
+#chosen{margin-top:14px}#chosenTitle{font-size:15px}#sensorValues{gap:6px 22px;margin-top:5px;font-size:13px}
+#trace,#ranking button,#dayList button{color:var(--blue);font-size:14px;border:0;min-height:26px;background:none;padding:0 3px}#trace{min-height:30px}#trace:hover,#ranking button:hover,#dayList button:hover{text-decoration:underline}
+.compareModels{margin-top:14px;width:max-content;max-width:100%}.compareModels button[disabled]{color:#6f8299}
+#forecastType{font-weight:550}#window button,.compareModels button{transition:background .18s,color .18s,transform .18s,box-shadow .18s}
+@media(max-width:1020px){#grid.simple{gap:8px 4px;grid-template-columns:29px 1fr 29px 1fr}#grid.simple input{padding-inline:4px}}
+@media(max-width:820px){#monthly input{font-size:16px}.signals .tools label{flex-grow:1;display:flex;justify-content:space-between}#map{grid-template-columns:88px repeat(var(--days),29px)}#map button{min-height:31px}#sensorValues{gap:4px 14px}#chosen .line{gap:4px;align-items:start}#trace{padding:0}.scope{font-size:13px}}
+@media(max-width:420px){.compareModels button,#window button{padding:0 8px;font-size:12px}#grid.simple input{font-size:14px}#mode button{padding:0 8px}#chosenTitle{font-size:14px}.legendHeat{gap:8px}#heat h2{font-size:16px}.signals .tools{gap:9px}#valleyStats .metric div{min-width:0}}
+@media(max-width:355px){.compareModels button{padding:0 5px}.signals .tools select{padding:0 3px}#grid.simple{grid-template-columns:32px 1fr}#grid.simple input{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){#monthly:not([hidden]),.heat-scroll,#valleyStats,#chosen{animation:entry .2s ease-out}#monthly,.heat-scroll,#valleyStats,#chosen{transition:opacity .15s,transform .2s,display .17s allow-discrete}#monthly[hidden]{opacity:0;transform:translateY(-3px)}}
+
+#map.months{grid-template-columns:98px repeat(var(--days),minmax(44px,1fr))}
+.heat-scroll{overscroll-behavior-x:contain}
+
+#map{width:max(100%,calc(103px + var(--days) * 27px))}
+@media(max-width:820px){#map{width:max(100%,calc(88px + var(--days) * 33px));grid-template-columns:88px repeat(var(--days),minmax(29px,1fr))}}
+#map.months{width:max(100%,calc(98px + var(--days) * 48px))}

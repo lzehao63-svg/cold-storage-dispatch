@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>冷库制冷降费评估 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=field1"><link rel="stylesheet" href="field.css?v=field2"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=field1">降费评估</a><a href="history.html?v=field1">库温回测</a><a href="requirements.html?v=field1">需求文档</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=therm1"><link rel="stylesheet" href="field.css?v=therm1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=therm1">降费评估</a><a href="history.html?v=therm1">库温回测</a><a href="requirements.html?v=therm1">需求文档</a></div></nav></header>
 <main>
 <div class="head"><div class="titles"><h1>制冷电费评估</h1><span class="pill">目标降费 10%</span></div>
 <div class="tools"><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入电表或库温文件">
@@ -10,7 +10,8 @@
 <p id="notice" role="status" hidden></p>
 <div class="layout">
 <section class="box pay">
-<div class="line"><h2>分时电价与电量</h2><a href="requirements.html?v=field1#tariff">电价时段</a></div>
+<div class="line"><div class="toggle" id="mode"><button id="monthlyTab" aria-pressed="true">月账单</button><button id="bandsTab" aria-pressed="false">分时电量</button></div><a href="requirements.html?v=therm1#tariff">电价时段</a></div>
+<div id="monthly"><label>制冷电量 · 度<input id="q" type="number" step="any" min="0" placeholder="同一回路"></label><label>电量电费 · 元<input id="c" type="number" step="any" min="0" placeholder="不含固定费"></label></div>
 <div id="grid"><span>时段</span><span>电价 · 元/度</span><span>制冷用电 · 度</span></div>
 <div class="line small"><span id="source">同一制冷回路，同一账期</span><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出输入</button></div>
 </section>
@@ -19,25 +20,43 @@
 <div class="metric" id="meter"></div>
 <div id="verdict" role="status"></div><div id="why"></div>
 <details><summary>计算依据</summary><div class="detail">
+<p>只有月账单时，电量电费除以同回路的电量得到均价。错峰上限为 1 减最低单价与均价之比。不同分时用电结构可能对应同一均价。用最高和最低价、均价两侧的相邻单价分别求所需转移量的下界和上界。这里没有还原逐时功率。</p>
 <p>四档电量分别乘对应单价后相加，得到制冷电量电费。按总用电量不变、全部转到最低价时段计算错峰降费上限。上限达到目标时，按每度价差从大到小依次计算至少需转移的电量。</p>
 <p>设最低单价为 L、最高单价为 H、总电量为 Q。降费 10% 要求原均价至少为 L ÷ 0.9。每度最多节省 H − L 元，因此至少需转移 Q × L ÷ [9 × (H − L)]。这是最宽松的必要条件，实际还受谷段容量、库温、化霜和补冷用电影响。</p>
 <p>此处只计电量电费，需量费及固定费用另核。已执行的峰谷错峰体现在原电费中。</p></div></details>
 </section></div>
-<section class="box">
+<section class="box signals" id="heat" aria-labelledby="heatTitle">
+<div class="line"><div class="titles"><h2 id="heatTitle">尖峰降温记录</h2><span class="pill" id="heatTag">18:00–22:00</span></div>
+<div class="tools"><label>同向变化至少<select id="sensitivity"><option value="0.1">0.1 ℃</option><option value="0.2">0.2 ℃</option><option value="0.3">0.3 ℃</option></select></label><button id="logExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核对清单</button></div></div>
+<p class="scope" id="observed"></p>
+<div class="heat-scroll" tabindex="0" aria-label="每天四个尖峰区间，选择色块查看八个探头的变化"><div id="map"></div></div>
+<div class="line keysignal"><div class="legendHeat"><span>同步降温</span><span>同步升温</span><span>其余</span></div><span id="scale"></span></div>
+<div class="readout" id="chosen"><div class="line"><b id="chosenTitle"></b><button id="trace">查看当天曲线 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><div id="sensorValues"></div></div>
+<p class="scope" id="inspect"></p>
+<details id="coolList"><summary>按八个探头的降温中位数排序</summary><div class="scroll" tabindex="0"><table><thead><tr><th>日期</th><th>区间</th><th>下降测点</th><th>降温中位数 · ℃</th><th>期初最暖 · ℃</th><th>期末最暖 · ℃</th></tr></thead><tbody id="ranking"></tbody></table></div></details>
+</section>
+<section class="box" id="valley">
+<div class="line"><h2>谷段结束后的库温</h2><div class="toggle" id="window"><button data-window="morning" aria-pressed="false">早谷 07:00</button><button data-window="afternoon" aria-pressed="true">午谷 14:00</button></div></div>
+<div class="metric wide" id="valleyStats"></div><p class="scope" id="valleyNote"></p>
+<details><summary>逐日核对谷段与后续最高温</summary><div class="scroll" tabindex="0"><table><thead><tr><th>日期</th><th>谷段结束 · ℃</th><th>后续最高温 · ℃</th><th>最高温时点</th><th>相差 · ℃</th></tr></thead><tbody id="dayList"></tbody></table></div></details>
+</section>
+<section class="box" id="replay">
 <div class="line"><div class="titles"><h2>库温回测</h2><span class="pill" id="tag">七月实测</span></div>
 <div class="tools"><label>日期<select id="date"></select></label><label>预测时点<select id="hour"></select></label><button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出回测</button></div></div>
+<div class="toggle compareModels" id="method"><button data-method="base" aria-pressed="true">原复核</button><button data-method="candidate" aria-pressed="false">热响应模型</button><button data-method="guard" aria-pressed="false">双模型复核</button></div>
 <div id="tempMetrics" class="metric wide"></div>
 <div class="legend"><b id="forecastType"></b><span>实测最暖测点</span><span>预测未来 3 小时最高温</span><span>电价（元/度）</span></div>
 <div class="plot"><canvas id="chart" aria-label="当天逐小时库温和分时电价" role="img"></canvas></div>
 <div id="warning" role="status"></div>
-<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=field1#temperature">核对原始记录</a></div>
+<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=therm1#temperature">核对原始记录</a></div>
 <details><summary>逐时读数与预测</summary><div class="scroll" tabindex="0" aria-label="逐时数据"><table>
 <thead><tr><th>时点</th><th>电价 · 元/度</th><th>实测最暖 · ℃</th><th>未来 3 小时预测 · ℃</th><th>未来 3 小时实测 · ℃</th><th>复核信号</th></tr></thead><tbody id="table"></tbody></table></div></details>
 </section>
 <details class="box"><summary>输入格式与使用范围</summary><div class="detail">
-<p><b>制冷电量</b>　直接填写同一制冷回路的尖峰、高峰、平、谷电量，或按电表模板导入每 15 分钟或每小时的区间电量。时间填时段起点，从零点开始，按整天提供。累计读数需先求差。时段划分沿用客户七月规则，单价可改。</p>
+<p><b>月账单</b>　使用同一回路的制冷电量和对应电量电费，剔除需量费、基本电费等。月用电分摊表没有制冷分项金额，保留空白。金额和电量缺一项均不推算实际降幅。</p><p><b>制冷电量</b>　直接填写同一制冷回路的尖峰、高峰、平、谷电量，或按电表模板导入每 15 分钟或每小时的区间电量。时间填时段起点，从零点开始，按整天提供。累计读数需先求差。时段划分沿用客户七月规则，单价可改。</p>
 <p><b>库温与出入库</b>　可一起选择客户原格式的三份 Excel，至少包含连续 9 个完整日的整点库温与回风记录。月度分摊表不填入四档电量。单据只作同日作业背景。电表与温度分区独立计算。</p>
-<p><b>预测范围</b>　整点数据只支持整点回测。第 9 天起按日重新训练，前 8 天用于初始化。末尾三小时缺少完整结果，保留预测并标明待回验。第 17 天起，按第 9 至 16 天已回验误差的第 75 百分位作修正。当前温度、回风最高温或回风温差高于此前七天的第 95 百分位时，估计值至少取最近三个整点的最高库温。新规则仍待其他月份验证。<a href="history.html?v=field1">查看七月模型对照</a></p>
+<p><b>尖峰记录</b>　分别检查四支库房探头和四支回风探头。每组至少三支读数同向变化达到所选幅度时标记。按区间起点归类电价，显示 18–19、19–20、20–21 和 21–22 时。筛选幅度只影响核对清单。</p>
+<p><b>模型比较</b>　热响应模型用受约束的一小时库温响应与岭回归残差预测最高温。双模型复核在两种修正后预测中取较高值。均描述原有运行方式。第 17 天开始提供三种方法对照，前期显示原模型。</p><p><b>预测范围</b>　整点数据只支持整点回测。第 9 天起按日重新训练，前 8 天用于初始化。末尾三小时缺少完整结果，保留预测并标明待回验。第 17 天起，按第 9 至 16 天已回验误差的第 75 百分位作修正。当前温度、回风最高温或回风温差高于此前七天的第 95 百分位时，估计值至少取最近三个整点的最高库温。新规则仍待其他月份验证。<a href="history.html?v=therm1">查看七月模型对照</a></p>
 <p>文件仅在浏览器内读取，刷新后恢复七月记录。页面提供电费筛查与温度复核，未接入控制面板。</p></div></details>
 </main><script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="chart.umd.js"></script>
-<script src="assessment.js?v=field1"></script><script src="field-input.js?v=field1"></script><script src="field.js?v=field2"></script></body></html>
+<script src="assessment.js?v=therm1"></script><script src="field-input.js?v=therm1"></script><script src="thermal.js?v=therm1"></script><script src="field.js?v=therm1"></script></body></html>

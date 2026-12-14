@@ -54,6 +54,7 @@ const Logs=(()=>{
    return result;
  }
  const template=['时段开始','制冷电量(度)'];
+ const monthly=['制冷电量(度)','电量电费(元)','谷单价','平单价','高峰单价','尖峰单价'];
  const four=['电价档位','单价(元/度)','制冷电量(度)'];
  const roomHeader=['时间',...[1,2,3,4].map(k=>k+'#库房温度'),...[1,2,3,4].map(k=>k+'#回风温度'),'回风均温'];
  const unit=(x,label)=>{const n=numeric(x,label);if(n<0||n>1e10)throw Error(label+'应为非负数');return n};
@@ -66,7 +67,7 @@ const Logs=(()=>{
  const day=d=>new Date(d).toISOString().slice(0,10);
  async function read(files,band){
     if(!files.length||files.length>4)throw Error('单次可选择 1 至 4 份工作簿或 CSV');
-    const found=new Set(),log={},temps=[],meters=[];let byBand=null;
+    const found=new Set(),log={},temps=[],meters=[];let bill=null,byBand=null;
     for(const f of files){
        if(f.size>5e6)throw Error('单个文件不能超过 5 MB');
        let grids;
@@ -80,10 +81,18 @@ const Logs=(()=>{
        for(const table of grids){
           if(table.length<2)continue;
           const hdr=table[0],col=x=>hdr.indexOf(x),ids=roomHeader.slice(1).map(col);
-          const type=ids.every(i=>i>=0)?'temp':col('入库时间')>=0&&col('数量')>=0?'incoming':col('出库时间')>=0&&col('出库数量(件装量)')>=0?'outgoing':template.every(x=>col(x)>=0)?'meter':four.every(x=>col(x)>=0)?'bands':'';
+          const type=ids.every(i=>i>=0)?'temp':col('入库时间')>=0&&col('数量')>=0?'incoming':col('出库时间')>=0&&col('出库数量(件装量)')>=0?'outgoing':template.every(x=>col(x)>=0)?'meter':four.every(x=>col(x)>=0)?'bands':monthly.slice(0,2).every(x=>col(x)>=0)?'month':'';
           if(!type)continue;
           if(found.has(type))throw Error('同一类数据只需提供一份');
           ok=true;found.add(type);
+          if(type==='month'){
+             if(table.length!==2)throw Error('月账单一次导入一个月');
+             const cols=monthly.slice(2).map(col);
+             if(cols.some(x=>x>=0)&&cols.some(x=>x<0))throw Error('请提供完整四档电价，或只保留电量和费用两列');
+             const row=table[1];
+             bill={q:unit(row[col(monthly[0])],'制冷电量'),c:unit(row[col(monthly[1])],'电量电费'),p:cols[0]===-1?null:cols.map(i=>unit(row[i],'单价'))};
+             if(bill.p)Thermal.month(bill.p,bill.q,bill.c);continue
+          }
           if(type==='bands'){
              const lines=table.slice(1),list=Field.names.map(n=>lines.filter(v=>v[col(four[0])]===n));
              if(lines.length!==4||list.some(v=>v.length!==1))throw Error('尖峰、高峰、平、谷各需一行');
@@ -108,8 +117,8 @@ const Logs=(()=>{
        }
        if(!ok)throw Error('未识别出工作表。请使用原始表头或下载输入模板');
     }
-    if(meters.length&&byBand)throw Error('分时明细与四档汇总请分开导入');
-    const ret={};
+    if([meters.length,byBand,bill].filter(Boolean).length>1)throw Error('月账单、分时明细与四档汇总请分开导入');
+    const ret={bill};
     if(temps.length){
        series(temps,24,'整点温度');
        const values=temps.map(r=>r[1]);
@@ -130,5 +139,5 @@ const Logs=(()=>{
     if(byBand){ret.volumes=byBand.e;ret.p=byBand.p;ret.period='四档汇总'}
     return ret;
  }
- return {template,four,roomHeader,read};
+ return {template,four,monthly,roomHeader,read};
 })();
