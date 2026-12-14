@@ -2,31 +2,29 @@
 'use strict';
 const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
  let solver,triage,version=0,auditId=0,delay,conf=null,curve=[],windowH=4,possible=[],output=[],slots=[];
- const label=i=>time(i)+'–'+time(i+1);
- const hourPair=a=>Flex.text(conf.dates,a.i).slice(5)+'–'+time(a.i+1);
- const tariff=c=>c.price;
+ const endTime=i=>i%24===23?'24:00':time(i+1);
+ const label=i=>time(i)+'–'+endTime(i);
+ const dated=i=>Flex.text(conf.dates,i).slice(5)+'–'+endTime(i);
+ const interval=()=> $('scope').value==='both'?'前后最多相隔 ':'最多提前 ';
+ const deltaTime=a=>Math.abs(a.i-a.j);
  const button=(i,title)=>'<button class="linkTime" data-hour="'+i+'">'+title+'</button>';
  const resetPlan=()=>{output=[];$('solved').disabled=true;$('planList').hidden=true;msg('planStatus','')};
  function stop(s){
-   for(const b of $('horizons').children){b.lastElementChild.textContent='…';b.setAttribute('aria-pressed',String(+b.value===windowH));b.setAttribute('aria-label','最多提前 '+b.value+' 小时')}
+   for(const b of $('horizons').children){b.lastElementChild.textContent='…';b.setAttribute('aria-pressed',String(+b.value===windowH));b.setAttribute('aria-label',interval()+b.value+' 小时')}
    msg('flexStatus',s,true);$('flexResults').hidden=true;
    for(const x of ['pairFile','pairLoad','frontier','routeList'])$(x).disabled=true;
  }
  function candidates(){
-   const distinct=new Map(),p=tariff(conf);
-   for(const a of Flex.links(conf,windowH)){
-     const prev=distinct.get(a.i);
-     if(!prev||p[a.j%24]<p[prev.j%24])distinct.set(a.i,a);
-   }
-   return Array.from(distinct.values(),a=>({...a,delta:conf.delta[a.i]??null,spread:p[a.i%24]-p[a.j%24]}))
-     .sort((a,b)=>b.spread-a.spread||(a.delta??100)-(b.delta??100)||(a.i-a.j)-(b.i-b.j)||a.i-b.i);
+   const p=conf.price;
+   return Flex.nearest(conf,windowH).map(a=>({...a,delta:conf.delta[a.i]??null,spread:p[a.i%24]-p[a.j%24]}))
+     .sort((a,b)=>b.spread-a.spread||(a.delta??100)-(b.delta??100)||deltaTime(a)-deltaTime(b)||a.i-b.i);
  }
  function draw(){
    if(!conf||!curve.length)return;
    for(const b of $('horizons').children){
      const t=curve[+b.value-1],label=t.k==null?'不可达':fmt(t.k,1);
      b.setAttribute('aria-pressed',String(+b.value===windowH));
-     b.setAttribute('aria-label','最多提前 '+b.value+' 小时，'+label+(t.k==null?'':' 千瓦'));
+     b.setAttribute('aria-label',interval()+b.value+' 小时，'+label+(t.k==null?'':' 千瓦'));
      b.lastElementChild.textContent=label;
    }
    const r=curve[windowH-1];
@@ -38,12 +36,26 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
    show($('flexMetric'),metric('可配低价时段 · 小时',possible.length+' / '+conf.src.length)+(conf.wide?metric('其中高峰和尖峰 · 小时',possible.filter(a=>conf.band[a.i%24]>=2).length):metric('其中能配谷电 · 小时',r.eligible))+metric('调节门槛 · kW',k==null?'不可达':fmt(k,1)));
    const best=Math.max(0,...possible.map(a=>a.spread/conf.price[a.i%24]));
    const fail=best>0&&best<.1?'即使全月用电都按现有组合中最有利的价差转移，降幅也只有 '+fmt(100*best)+'%。':'当前范围内，等电量转移不足以降费 10%。';
-   msg('flexWhy',k==null?fail:'最多提前 '+windowH+' 小时，至少有一个小时需要增用或减用约 '+fmt(k,1)+' 度电。现场可调能力仍需核实。',k==null);
-   $('bestPairs').innerHTML=possible.slice(0,5).map(a=>'<tr><td>'+button(a.i,hourPair(a))+'</td><td>'+label(a.j)+'</td><td>'+(a.i-a.j)+' 小时</td><td>'+fmt(a.spread,6)+'</td><td>'+(a.delta==null?'—':fmt(a.delta)+' ℃')+'</td></tr>').join('')||'<tr><td colspan="5">没有更早且更便宜的对应时段</td></tr>';
+   const later=possible.filter(a=>a.j>a.i).length;
+   const overnight=possible.filter(a=>Math.floor(a.j/24)!==Math.floor(a.i/24)).length;
+   const nights=new Map();
+   for(const a of possible){
+     if(Math.floor(a.i/24)===Math.floor(a.j/24))continue;
+     if(!nights.has(a.j))nights.set(a.j,[]);
+     nights.get(a.j).push(a);
+   }
+   $('overnight').hidden=!nights.size;
+   $('overnight').onclick=()=>csv('跨日补冷核对',[['来源日期','源时段个数','各源时段起点','最近谷电起点','八点温差中位数℃','实际制冷记录','化霜与作业','对应补冷记录','现场核实意见'],...[...nights].sort((a,b)=>b[1].length-a[1].length||a[0]-b[0]).map(([j,set])=>{
+      const group=set.slice().sort((a,b)=>a.i-b.i);
+      return [conf.dates[Math.floor(group[0].i/24)],group.length,group.map(a=>time(a.i)).join('、'),Flex.text(conf.dates,j),group.map(a=>fmt(a.delta)).join('、'),'','','','']
+   })]);
+   const breakdown=conf.both?'最近谷电时段对应提前 '+(possible.length-later)+' 个、延后 '+later+' 个，其中 '+overnight+' 个跨日，指向 '+nights.size+' 个接收小时。':'';
+   msg('flexWhy',k==null?fail:interval()+windowH+' 小时，至少有一个小时需要增用或减用约 '+fmt(k,1)+' 度电。'+breakdown+'现场可调能力仍需核实。',k==null);
+   $('bestPairs').innerHTML=possible.slice(0,5).map(a=>'<tr><td>'+button(a.i,dated(a.i))+'</td><td>'+(conf.both?dated(a.j):label(a.j))+'</td><td>'+Flex.direction(a)+' '+deltaTime(a)+' 小时</td><td>'+fmt(a.spread,6)+'</td><td>'+(a.delta==null?'—':fmt(a.delta)+' ℃')+'</td></tr>').join('')||'<tr><td colspan="5">间隔内没有更便宜的对应时段</td></tr>';
  }
  function send(approved){
    if(!solver){
-     solver=new Worker('flex-worker.js?v=move1');
+     solver=new Worker('flex-worker.js?v=pilot1');
      solver.onmessage=({data:{id,error,result}})=>{
        if(id!==version)return;
        if(error){if(curve.length)msg('planStatus',error,true);else stop(error);return}
@@ -53,7 +65,7 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
        $('solved').disabled=!output.length;
        msg('planStatus','核定组合内最多可少付 '+fmt(saving)+' 元，占原电费 '+fmt(100*saving/cost)+'%。'+(saving+.00001>=.1*cost?'计算结果达到目标，待现场验证。':'距离 10% 还差 '+fmt(.1*cost-saving)+' 元。'));
        $('planList').hidden=!output.length;
-       $('planList').innerHTML='<table><thead><tr><th>提前至</th><th>补入 · 度</th><th>原时段</th><th>减用 · 度</th><th>价差收益 · 元</th></tr></thead><tbody>'+output.map(a=>'<tr><td>'+Flex.text(conf.dates,a.j)+'</td><td>'+fmt(a.add)+'</td><td>'+time(a.i)+'</td><td>'+fmt(a.take)+'</td><td>'+fmt(a.saving)+'</td></tr>').join('')+'</tbody></table>';
+       $('planList').innerHTML='<table><thead><tr><th>接收时间</th><th>补入 · 度</th><th>原时段</th><th>方向</th><th>减用 · 度</th><th>价差收益 · 元</th></tr></thead><tbody>'+output.map(a=>'<tr><td>'+Flex.text(conf.dates,a.j)+'</td><td>'+fmt(a.add)+'</td><td>'+Flex.text(conf.dates,a.i)+'</td><td>'+Flex.direction(a)+' '+deltaTime(a)+' 小时</td><td>'+fmt(a.take)+'</td><td>'+fmt(a.saving)+'</td></tr>').join('')+'</tbody></table>';
      };
      solver.onerror=()=>{stop('求解器未能启动，请检查网络后重试');solver?.terminate();solver=null};
    }
@@ -61,7 +73,7 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
  }
  function refresh(){
    const {state,scan,meterInfo,monthly,rates,readings,bill,base,step}=last;
-   version++;clearTimeout(delay);resetPlan();curve=[];conf=null;stop('正在按 12 个提前范围核算…');$('flexStatus').classList.remove('bad');
+   version++;clearTimeout(delay);resetPlan();curve=[];conf=null;stop('正在按 12 个时间范围核算…');$('flexStatus').classList.remove('bad');
    $('basis').textContent='待核算';$('flexOrigin').textContent='';
    $('thresholdLink').textContent=$('scope').value==='peak'?'查看八测点记录':'同步降温 ≥ '+step+' ℃';
    const p=rates(),price=Array.from({length:24},(_,i)=>p[band(i)]),dates=state.days,scope=$('scope').value;
@@ -71,27 +83,28 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
    const q=bill.q??(monthly?$('q').valueAsNumber:null);
    const fallback=!state.custom&&bill.q==null&&(monthly?!$('q').value&&!$('c').value:readings().every(e=>e===null));
    if(!(q>0)&&!fallback)return stop('请填入与库温记录同期的制冷电量或完整分档数据');
-   const wide=scope==='wide';
+   const both=scope==='both',wide=both||scope==='wide';
    const src=(wide?scan.trace:scan.peak).filter(a=>scope==='peak'||a.dir===-1&&(!wide||price[a.i%24]>p[0])).map(a=>a.i).sort((a,b)=>a-b);
    if(!src.length)return stop('当前范围没有符合条件的时段');
    const meter=!monthly?meterInfo?.hourly:null;
-   conf={src,dates,wide,price,delta:scan.trace.map(a=>a.delta),q:fallback?base:q,blocks:monthly?null:meterInfo?.blocks,cost:bill.cost??null,meter,volumes:monthly?null:readings(),band:price.map((v,i)=>band(i))};
+   conf={src,dates,wide,both,price,delta:scan.trace.map(a=>a.delta),q:fallback?base:q,blocks:monthly?null:meterInfo?.blocks,cost:bill.cost??null,meter,volumes:monthly?null:readings(),band:price.map((v,i)=>band(i))};
    $('basis').textContent=fallback?'表列分摊量 · 理论下限':meter?'已计入分时电量':conf.blocks?'已计入抄表差额':bill.cost?'已计入原电费':'只有总电量 · 理论下限';
-   $('flexOrigin').textContent=dates[0]+' 至 '+dates.at(-1)+'　'+fmt(conf.q)+' 度　'+(wide?'非谷电时段只配当日更早的谷电小时。':'尖峰时段只配当日 18 时前更低价的小时。')+(fallback?'暂无同口径电费。':'');
+   $('flexOrigin').textContent=dates[0]+' 至 '+dates.at(-1)+'　'+fmt(conf.q)+' 度　'+(both?'非谷电时段可匹配账期内较早或较晚的谷电小时，跨日共用接收额度。':wide?'非谷电时段只配当日更早的谷电小时。':'尖峰时段只配当日 18 时前更低价的小时。')+(fallback?'暂无同口径电费。':'');
    delay=setTimeout(()=>send(null),90);
  }
  let last;
  function update(config){last=config;refresh()}
  $('scope').onchange=refresh;
  for(const h of Flex.horizons){
-   const b=document.createElement('button');b.value=h;b.innerHTML='<span>'+h+' h</span><small>…</small>';b.setAttribute('aria-pressed',String(h===windowH));b.setAttribute('aria-label','最多提前 '+h+' 小时');
+   const b=document.createElement('button');b.value=h;b.innerHTML='<span>'+h+' h</span><small>…</small>';b.setAttribute('aria-pressed',String(h===windowH));b.setAttribute('aria-label',interval()+h+' 小时');
    b.onclick=()=>{if(windowH===h)return;windowH=h;resetPlan();if(curve.length)version++;for(const el of $('horizons').children)el.setAttribute('aria-pressed',String(el===b));draw()};
    $('horizons').append(b);
  }
  const stamp=i=>Flex.text(conf.dates,i);
- $('frontier').onclick=()=>csv('降费目标与调节门槛',[['范围','制冷电量(度)','原电量电费(元)','最多提前(小时)','可配谷电(小时)','调节门槛(kW)','口径'],...curve.map(r=>[$('scope').selectedOptions[0].textContent,conf.q,conf.cost??'',r.h,r.eligible,r.k==null?'不可达':+r.k.toFixed(5),$('basis').textContent])]);
- $('routeList').onclick=()=>csv('优先核对时段',[['原时段开始','待核对低价时段开始','相隔小时','每度价差','八点温差中位数℃','实际操作记录','化霜记录','现场备注'],...possible.map(a=>[stamp(a.i),stamp(a.j),a.i-a.j,+a.spread.toFixed(6),a.delta??'','','',''])]);
- $('pairFile').onclick=()=>csv('可调电量现场核定',[Flex.fields,...Flex.links(conf,windowH).map(a=>[stamp(a.i),stamp(a.j),'','',''])]);
+ $('frontier').onclick=()=>csv('降费目标与调节门槛',[['范围','制冷电量(度)','原电量电费(元)',conf.both?'前后最大间隔(小时)':'最多提前(小时)','可配谷电(小时)','调节门槛(kW)','口径'],...curve.map(r=>[$('scope').selectedOptions[0].textContent,conf.q,conf.cost??'',r.h,r.eligible,r.k==null?'不可达':+r.k.toFixed(5),$('basis').textContent])]);
+ const way=(a,head='方向')=>conf.both?[a?Flex.direction(a):head]:[];
+ $('routeList').onclick=()=>csv('优先核对时段',[['原时段开始','待核对低价时段开始','相隔小时',...way(),'每度价差','八点温差中位数℃','实际操作记录','化霜记录','现场备注'],...possible.map(a=>[stamp(a.i),stamp(a.j),deltaTime(a),...way(a),+a.spread.toFixed(6),a.delta??'','','',''])]);
+ $('pairFile').onclick=()=>csv('可调电量现场核定',[Flex.fieldsFor(conf),...Flex.links(conf,windowH).map(a=>[stamp(a.i),stamp(a.j),'','','',...way(a)])]);
  $('pairLoad').onclick=()=>$('pairLocal').click();
  $('pairLocal').onchange=async e=>{
    const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -106,7 +119,7 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
      send(approved);
    }catch(err){if(id===version)msg('planStatus',err.message,true)}
  };
- $('solved').onclick=()=>csv('核定时段移峰排程',[['提前至','补入电量(度)','原时段','减少电量(度)','电费差额(元)'],...output.map(a=>[stamp(a.j),a.add,stamp(a.i),a.take,a.saving])]);
+ $('solved').onclick=()=>csv('核定时段移峰排程',[[conf.both?'转至':'提前至','补入电量(度)','原时段','减少电量(度)','电费差额(元)',...way()],...output.map(a=>[stamp(a.j),a.add,stamp(a.i),a.take,a.saving,...way(a)])]);
  for(const k of ['bestPairs','watchRows'])$(k).onclick=e=>{const b=e.target.closest('button[data-hour]');if(b)jump(+b.dataset.hour)};
  const names={fixed:'固定时刻',simple:'历史均温',once14:'14 时选定',roll1:'提前一小时滚动',roll0:'整点滚动核对'};
  const times=r=>r.y.flatMap((yes,i)=>yes?[time(i+18)]:[]).join('、')||'无';
@@ -116,7 +129,7 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
    if($('watch').hidden)return;
    $('watchCsv').disabled=true;$('watchRows').replaceChildren();$('watchScores').replaceChildren();msg('watchSummary','正在按天回测…');
    if(!triage){
-     triage=new Worker('watch-worker.js?v=move1');
+     triage=new Worker('watch-worker.js?v=pilot1');
      triage.onerror=()=>{msg('watchSummary','核对模型加载失败，请刷新后重试',true);triage?.terminate();triage=null};
    }
    triage.onmessage=({data})=>{
@@ -134,6 +147,6 @@ const ShiftPanel=({$,fmt,msg,show,metric,time,band,csv,jump})=>{
    };
    triage.postMessage({id,data:state.values,step});
  }
- function reset(){$('scope').value='wide';windowH=4}
+ function reset(){$('scope').value=new URLSearchParams(location.search).get('scope')==='both'?'both':'wide';windowH=4}
  return {update,watch,reset};
 };

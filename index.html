@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>冷库制冷降费评估 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=move1"><link rel="stylesheet" href="field.css?v=move1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=move1">降费评估</a><a href="history.html?v=move1">库温回测</a><a href="requirements.html?v=move1">需求文档</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=pilot1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=pilot1">降费评估</a><a href="history.html?v=pilot1">库温回测</a><a href="requirements.html?v=pilot1">需求文档</a><a href="trial.html?v=pilot1">试点核算</a></div></nav></header>
 <main>
 <div class="head"><div class="titles"><h1>制冷电费评估</h1><span class="pill">目标降费 10%</span></div>
 <div class="tools"><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入电表或库温文件">
@@ -10,7 +10,7 @@
 <p id="notice" role="status" hidden></p>
 <div class="layout">
 <section class="box pay">
-<div class="line"><div class="toggle" id="mode"><button id="monthlyTab" aria-pressed="true">月账单</button><button id="bandsTab" aria-pressed="false">分时电量</button></div><a href="requirements.html?v=move1#tariff">电价时段</a></div>
+<div class="line"><div class="toggle" id="mode"><button id="monthlyTab" aria-pressed="true">月账单</button><button id="bandsTab" aria-pressed="false">分时电量</button></div><a href="requirements.html?v=pilot1#tariff">电价时段</a></div>
 <div id="monthly"><label>制冷电量 · 度<input id="q" type="number" step="any" min="0" placeholder="同一回路"></label><label>电量电费 · 元<input id="c" type="number" step="any" min="0" placeholder="不含固定费"></label></div>
 <div id="grid"><span>时段</span><span>电价 · 元/度</span><span>制冷用电 · 度</span></div>
 <div class="line small"><span id="source">同一制冷回路，同一账期</span><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出输入</button></div>
@@ -28,27 +28,27 @@
 </section></div>
 <section class="box dispatch" id="shift">
 <div class="line"><div class="titles"><h2>降费 10% 需要多大调节能力</h2><span class="pill" id="basis"></span></div>
-<div class="tools"><label>范围<select id="scope"><option value="wide">全天同步降温段转谷电</option><option value="cooling">尖峰同步降温段提前</option><option value="peak">全部尖峰时段提前</option></select></label>
+<div class="tools"><label>范围<select id="scope"><option value="wide">全天同步降温段提前至谷电</option><option value="both">全天同步降温段前后移至谷电</option><option value="cooling">尖峰同步降温段提前</option><option value="peak">全部尖峰时段提前</option></select></label>
 <button id="frontier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出对比</button></div></div>
 <p id="flexOrigin" class="scope"></p>
-<div class="line"><strong>提前时间与调节门槛（kW）</strong><a href="#heat" id="thresholdLink"></a></div>
-<div id="horizons" role="group" aria-label="最多提前小时数"></div>
+<div class="line"><strong>时段间隔与调节门槛（kW）</strong><a href="#heat" id="thresholdLink"></a></div>
+<div id="horizons" role="group" aria-label="最多相隔小时数"></div>
 <div id="flexStatus" role="status" class="readout"></div>
 <div id="flexResults" hidden>
 <div class="metric" id="flexMetric"></div>
 <div id="flexWhy" class="readout"></div>
-<div class="line"><strong>优先核对时段</strong><button id="routeList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核对表</button></div>
+<div class="line"><strong>优先核对时段</strong><div class="tools"><button id="overnight" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>跨日核对表</button><button id="routeList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核对表</button></div></div>
 <div class="scroll options"><table><thead><tr><th>原时段</th><th>可核对的低价时段</th><th>相隔</th><th>价差 · 元/度</th><th>八点温差中位数</th></tr></thead><tbody id="bestPairs"></tbody></table></div>
 </div>
 <p class="scope">各行单独列出价差较大的时段。多行可能指向同一小时，需共用该小时的可用容量。</p><details id="firm"><summary>用现场核定的可调电量计算排程</summary><div class="detail">
-<p>下载核定表，只保留师傅确认可以同时执行的组合。填写原小时可减上限、提前小时可增上限，以及每少用一度需提前补入的度数。同一小时共用一个额度，未填组合不参与计算。</p>
-<p>填写上方同期账单或分时电量后再导入。核定额度需覆盖温控、启停保护和作业限制，排程供值班人员复核。</p>
+<p>下载核定表，只保留师傅确认可以同时执行的组合。填写原小时可减上限、接收小时可增上限，以及每少用一度需补入的度数。同一小时共用一个额度，未填组合不参与计算。</p>
+<p>填写上方同期账单或分时电量后再导入。延后制冷须核实货温、跨日补冷、设备保护和作业要求，排程供值班人员复核。</p>
 <div class="tools"><button id="pairFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载核定表</button><button id="pairLoad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入核定表</button><input id="pairLocal" type="file" accept=".csv" hidden aria-label="现场核定表"><button id="solved" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出排程</button></div>
 <p id="planStatus" role="status"></p><div class="scroll" id="planList" hidden></div></div></details>
 <details><summary>计算依据</summary><div class="detail">
-<p>按完整一小时比较两个时段的起点，只允许当天提前。全天范围从非谷电同步降温小时移至更早的谷电小时。尖峰范围从 18–22 时移至 18 时以前更便宜的小时。同步降温只用于筛选待查时段。</p>
+<p>按完整小时的起点计算间隔。全天提前只匹配同日更早的谷电小时。选择前后移动时允许在同一批记录内前移或延后至谷段，跨午夜时共享接收容量。尖峰范围从 18–22 时移至 18 时以前更便宜的小时。同步降温只用于筛选待查时段。</p>
 <p>调节门槛指各小时增量、减量绝对值中最大值的理论下限，单位为一小时平均千瓦。按等电量转移，求实现 10% 降费的最小门槛。缺电费时，原电费至少包含全部电量按最低价计算的费用和拟移走电量原有的价差。已填账单时直接采用原电费，导入电表后按电表读数对应的时段总量限额。</p>
-<p>时间选项仅用于比较。真实允许的提前时间、可调功率、温湿度与补冷损耗仍须现场核定。排程按填写的补冷系数重新计费，与等电量门槛分开计算。</p></div></details></section>
+<p>时间选项仅用于比较。现场允许的时段间隔、可调功率、温湿度与补冷损耗仍须现场核定。排程按填写的补冷系数重新计费，与等电量门槛分开计算。</p></div></details></section>
 <section class="box signals" id="heat" aria-labelledby="heatTitle">
 <div class="line"><div class="titles"><h2 id="heatTitle">尖峰降温记录</h2><span class="pill" id="heatTag">18:00–22:00</span></div>
 <div class="tools"><label>同向变化至少<select id="sensitivity"><option value="0.1">0.1 ℃</option><option value="0.2">0.2 ℃</option><option value="0.3">0.3 ℃</option></select></label><button id="logExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核对清单</button></div></div>
@@ -59,6 +59,11 @@
 <p class="scope" id="inspect"></p>
 <details id="coolList"><summary>按八个探头的降温中位数排序</summary><div class="scroll" tabindex="0"><table><thead><tr><th>日期</th><th>区间</th><th>下降测点</th><th>降温中位数 · ℃</th><th>期初最暖 · ℃</th><th>期末最暖 · ℃</th></tr></thead><tbody id="ranking"></tbody></table></div></details>
 </section>
+<section class="box" id="noon"><div class="line"><h2>午谷能否预判下午降温</h2>
+<div class="tools"><label>预判时间<select id="noonTime"><option value="13">13:00</option><option value="11">11:00</option></select></label><button id="noonExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>逐日预判</button></div></div>
+<p id="noonLead" class="scope"></p><div class="metric wide" id="noonMetrics"></div>
+<div id="noonNote" class="readout"></div>
+<details><summary>逐日核对 16–18 时测点</summary><div class="detail"><p>前 16 天初始化，以后每天只用当时已有的温度。第一项判断当天有无同步降温，评分达到 0.5 提醒。第二项要求每天从两个小时中选一个，对比模型和前 16 天最常发生的时段。点击日期查看实测曲线。</p></div><div class="scroll"><table><thead><tr><th>日期</th><th>当日评分</th><th>提醒</th><th>实际同步降温起点</th><th>模型选时</th><th>固定时段</th></tr></thead><tbody id="noonTable"></tbody></table></div></details></section>
 <section class="box" id="watch">
 <div class="line"><h2>每天只查一个尖峰小时</h2><button id="watchCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>逐日记录</button></div>
 <p class="scope" id="watchSummary"></p>
@@ -80,7 +85,7 @@
 <div class="legend"><b id="forecastType"></b><span>实测最暖测点</span><span>预测未来 3 小时最高温</span><span>电价（元/度）</span></div>
 <div class="plot"><canvas id="chart" aria-label="当天逐小时库温和分时电价" role="img"></canvas></div>
 <div id="warning" role="status"></div>
-<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=move1#temperature">核对原始记录</a></div>
+<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=pilot1#temperature">核对原始记录</a></div>
 <details><summary>逐时读数与预测</summary><div class="scroll" tabindex="0" aria-label="逐时数据"><table>
 <thead><tr><th>时点</th><th>电价 · 元/度</th><th>实测最暖 · ℃</th><th>未来 3 小时预测 · ℃</th><th>未来 3 小时实测 · ℃</th><th>复核信号</th></tr></thead><tbody id="table"></tbody></table></div></details>
 </section>
@@ -88,7 +93,7 @@
 <p><b>月账单</b>　使用同一回路的制冷电量和对应电量电费，剔除需量费、基本电费等。月用电分摊表没有制冷分项金额，保留空白。金额和电量缺一项均不推算实际降幅。</p><p><b>制冷电量</b>　直接填写同一制冷回路的尖峰、高峰、平、谷电量，或按电表模板导入每 15 分钟或每小时的区间电量。时间填时段起点，从零点开始，按整天提供。累计读数需先求差。时段划分沿用客户七月规则，单价可改。</p>
 <p><b>库温与出入库</b>　可一起选择客户原格式的三份 Excel，至少包含连续 9 个完整日的整点库温与回风记录。月度分摊表不填入四档电量。单据只作同日作业背景。电表与温度分区独立计算。</p>
 <p><b>尖峰记录</b>　分别检查四支库房探头和四支回风探头。每组至少三支读数同向变化达到所选幅度时标记。按区间起点归类电价，显示 18–19、19–20、20–21 和 21–22 时。筛选幅度只影响核对清单。</p>
-<p><b>模型比较</b>　热响应模型用受约束的一小时库温响应与岭回归残差预测最高温。双模型复核在两种修正后预测中取较高值。均描述原有运行方式。第 17 天开始提供三种方法对照，前期显示原模型。</p><p><b>预测范围</b>　整点数据只支持整点回测。第 9 天起按日重新训练，前 8 天用于初始化。末尾三小时缺少完整结果，保留预测并标明待回验。第 17 天起，按第 9 至 16 天已回验误差的第 75 百分位作修正。当前温度、回风最高温或回风温差高于此前七天的第 95 百分位时，估计值至少取最近三个整点的最高库温。新规则仍待其他月份验证。<a href="history.html?v=move1">查看七月模型对照</a></p>
+<p><b>模型比较</b>　热响应模型用受约束的一小时库温响应与岭回归残差预测最高温。双模型复核在两种修正后预测中取较高值。均描述原有运行方式。第 17 天开始提供三种方法对照，前期显示原模型。</p><p><b>预测范围</b>　整点数据只支持整点回测。第 9 天起按日重新训练，前 8 天用于初始化。末尾三小时缺少完整结果，保留预测并标明待回验。第 17 天起，按第 9 至 16 天已回验误差的第 75 百分位作修正。当前温度、回风最高温或回风温差高于此前七天的第 95 百分位时，估计值至少取最近三个整点的最高库温。新规则仍待其他月份验证。<a href="history.html?v=pilot1">查看七月模型对照</a></p>
 <p>文件仅在浏览器内读取，刷新后恢复七月记录。页面提供电费筛查与温度复核，未接入控制面板。</p></div></details>
 </main><script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="chart.umd.js"></script>
-<script src="assessment.js?v=move1"></script><script src="field-input.js?v=move1"></script><script src="thermal.js?v=move1"></script><script src="cumulative.js?v=move1"></script><script src="flex.js?v=move1"></script><script src="field-shift.js?v=move1"></script><script src="field.js?v=move1"></script></body></html>
+<script src="assessment.js?v=pilot1"></script><script src="field-input.js?v=pilot1"></script><script src="thermal.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="flex.js?v=pilot1"></script><script src="field-shift.js?v=pilot1"></script><script src="noon.js?v=pilot1"></script><script src="noon-ui.js?v=pilot1"></script><script src="field.js?v=pilot1"></script></body></html>

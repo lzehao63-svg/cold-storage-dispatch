@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>试点核算 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="trial.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=pilot1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=pilot1">降费评估</a><a href="history.html?v=pilot1">库温回测</a><a href="requirements.html?v=pilot1">需求文档</a><a aria-current="page" href="trial.html?v=pilot1">试点核算</a></div></nav></header>
+<main>
+<div class="head"><div class="titles"><h1>试点电费核算</h1><span class="pill">目标降费 10%</span></div>
+<div class="tools"><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置输入</button><button id="report" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核算结果</button></div></div>
+<div class="split">
+<section class="box">
+<div class="line"><h2>同价对比</h2><div class="toggle"><button id="sumMode" aria-pressed="true">分档电量</button><button id="fileMode" aria-pressed="false">电表与对照日</button></div></div>
+<div id="prices"></div>
+<p id="manualNote" class="scope">两组使用同一回路、相同天数，包含预冷及后续补冷。零用电请填 0。</p>
+<div id="trialFiles" hidden>
+<div class="trialSteps"><strong>同一电表的连续记录</strong><button id="meterBlank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>累计读数模板</button></div>
+<button class="fill" id="chooseMeter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入电表 Excel / CSV</button>
+<input hidden type="file" id="meterFile" accept=".csv,.xlsx" aria-label="上传电表文件"><p class="scope" role="status" id="meterInfo"></p>
+<div class="trialSteps"><strong>事先选定的对照日期</strong><button id="pairBlank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>对照表模板</button></div>
+<button class="fill" id="chooseDay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入对照表 CSV</button>
+<input hidden type="file" id="pairFile" accept=".csv" aria-label="上传试点日期对照表"><p class="scope" role="status" id="pairInfo"></p>
+<details><summary>电表与日期填写规则</summary><div class="detail">
+<p>累计度数按 0、7、11、14、16、18、22、23 时及次日零点读取，17 时可选。模板按七月列出抄表时间，可改日期。也支持评估页的 15 分钟或逐时区间电量表。</p>
+<p>每行填一对原方式和调整方式的首日，日期使用年-月-日。运行天数和跟踪天数在两组一致，跟踪期紧接运行期。若已在当日完成全部补冷，跟踪天数可填 0。各组均从零点开始，日期不重复。</p>
+<p>事先约定货量、库存、环境和初末库温的可比范围。现场状态填“是”“否”或留空。按表内全部组计算，缺少读数、日期重复时停止核算。</p>
+</div></details></div>
+</section>
+<section class="box balance">
+<div class="line"><h2>电量电费</h2><span id="status" class="status"></span></div>
+<div class="metric" id="topline"></div><div id="outcome" class="readout" role="status"></div>
+<div id="breakdown" hidden><div id="breakRows"></div><p class="scope" id="effect"></p></div>
+<div id="economics">
+<div class="line"><h2>谷电补冷的盈亏线</h2></div>
+<p class="scope">原时段少用 1 度时，谷段多用的电需低于这条线，才有价差收益。</p>
+<div id="ratios"></div></div>
+</section></div>
+<section class="box" id="compared" hidden><div class="line"><h2>各组电费变化</h2><span class="pill">正值为节省 · 元</span></div>
+<div class="readout" id="carry"></div><div id="rows"></div><p class="scope" id="sensitivity"></p>
+</section>
+<section class="box" id="practice"><h2>为什么要跟踪补冷</h2>
+<p class="bodycopy">加州一座工业冷库做了 8 次预冷削峰试验。其中 6 次在削峰阶段少用了电。计入预冷投入后，这 6 次中有 5 次总用电量反而增加。电费能否下降还取决于各阶段的电价。</p>
+<div id="events"></div>
+<p class="scope">按报告中的当地计划时刻，取提前通知的一小时作预冷段，按页面单价重算这两小时的净额。外部实测来自<a href="https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124" target="_blank" rel="noopener noreferrer">加州能源委员会报告表 G-1、G-4</a>，未计入本库账单。</p>
+<details><summary>计费与判断依据</summary><div class="detail"><p>原方式与调整方式分别用四档电量乘同一套电价后求和。所有配对的总电费差除以原方式总电费，得到降费率。跟踪期与运行期都计入分子和分母。需量费、固定费和其他费用另核。</p>
+<p>按原平均电价给度数变化计价，剩余差额归入用电时段变化。两个分项相加等于净节费。逐组剔除范围用于检查结果是否过度依赖某一组。</p>
+<p>分档输入只计算账面差额。配对对照还要核查同回路、气温、库存、进出货与起止库温等条件。现场确认温湿度、设备、作业和补冷后再判定试点。空白项不会自动判为合格。</p>
+<p>数据只在本机计算，刷新或离开页面后请重新导入。</p></div></details>
+</section>
+</main>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script>
+<script src="assessment.js?v=pilot1"></script><script src="thermal.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="field-input.js?v=pilot1"></script>
+<script src="trial.js?v=pilot1"></script><script src="trial-ui.js?v=pilot1"></script></body></html>

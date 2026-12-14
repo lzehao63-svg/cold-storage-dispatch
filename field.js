@@ -16,10 +16,21 @@
  const stamp=i=>'2026-07-'+String(i+1).padStart(2,'0');
  let monthly=true,method="base",view="afternoon",scan=null,chosen=null,state=null,chart=null,bill=null,serial=0;
  let meterInfo=null;
- const panel=ShiftPanel({$,fmt,msg,show,metric,time,band,csv,jump:i=>{
+ const jump=i=>{
     $('date').value=Math.floor(i/24);$('hour').value=i%24;draw();
     $('replay').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
- }});
+ };
+ const panel=ShiftPanel({$,fmt,msg,show,metric,time,band,csv,jump});
+ const noonPanel=NoonPanel({$,show,metric,fmt,time,csv,jump});
+ if(['shift','heat','noon','watch','valley','replay'].includes(location.hash.slice(1))){
+   const anchor=$(location.hash.slice(1)),start=location.hash;
+   let active=true;
+   const cancel=()=>{active=false};for(const event of ['pointerdown','wheel','touchstart','keydown'])window.addEventListener(event,cancel,{once:true,passive:true});
+   const control=new ResizeObserver(()=>{
+     if(active&&location.hash===start&&anchor&&!anchor.hidden)anchor.scrollIntoView({block:'start',behavior:'instant'});
+   });
+   control.observe(document.querySelector('main'));setTimeout(()=>{control.disconnect();for(const event of ['pointerdown','wheel','touchstart','keydown'])window.removeEventListener(event,cancel)},4000)
+ }
  $('counterTemplate').onclick=()=>{csv('制冷电表累计读数',CounterLog.blank(state.days));msg('notice','填写同一电表的累计度数。17 时可留空，其余时刻按电价交界点填写。用「导入 Excel / CSV」重新读入。')};
  const byHour=i=>state.pred[i-8*24];
  function csv(name,rows){
@@ -149,7 +160,7 @@
     $('date').value=d;$('hour').value=16;assess();draw();
  }
  function restore(){
-   serial++;meterInfo=null;panel.reset();$('q').value='';$('c').value='';mode(true);method='base';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
+   serial++;meterInfo=null;panel.reset();$('noonTime').value='13';$('q').value='';$('c').value='';mode(true);method='base';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
    const log={};
    for(const [key,arr] of [['incoming',observations.inbound],['outgoing',observations.outbound]])for(const [d,v]of arr){
       const rec=log[stamp(d-1)]??={};rec[key]=(rec[key]??0)+v
@@ -210,7 +221,7 @@
  }
  function updateScan(){
     const limit=+$('sensitivity').value,days=state.days;
-    scan=Thermal.scan(state.values,limit);panel.watch(state,limit);
+    scan=Thermal.scan(state.values,limit);panel.watch(state,limit);noonPanel.update(state,limit);
     const {peak,cooling,active}=scan;
     $('heatTag').textContent=(state.custom?'导入数据':'七月')+' · 18:00–22:00';
     msg('observed',days.length+' 天的 '+peak.length+' 个尖峰区间中，'+cooling.length+' 个出现同步降温，分布在 '+active+' 天。可按时间核对师傅的启停或化霜记录。');

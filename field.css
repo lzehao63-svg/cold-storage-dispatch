@@ -89,5 +89,5 @@ button.linkTime:hover{text-decoration:underline}
  .dispatch .options tr+tr{border-top:1px solid var(--line)}
  .dispatch .options td,.dispatch .options td:first-child{position:static;box-shadow:none;background:none;line-height:1.5;text-align:left;white-space:normal;padding:0;font-size:12px;border:0}
  .dispatch .options td:first-child{font-size:13px;grid-column:1/-1}
- .dispatch .options td:nth-child(2):before{content:'低价 '}.dispatch .options td:nth-child(3):before{content:'提前 '}.dispatch .options td:nth-child(4):before{content:'价差 '}.dispatch .options td:nth-child(4):after{content:' 元/度'}.dispatch .options td:nth-child(5):before{content:'温差 '}
+ .dispatch .options td:nth-child(2):before{content:'低价 '}.dispatch .options td:nth-child(4):before{content:'价差 '}.dispatch .options td:nth-child(4):after{content:' 元/度'}.dispatch .options td:nth-child(5):before{content:'温差 '}
 }
