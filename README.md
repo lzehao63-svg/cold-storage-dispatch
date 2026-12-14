@@ -1,5 +1,9 @@
 # 冷库制冷降费评估
 
+[降费 10% 的条件](https://lzehao63-svg.github.io/cold-storage-dispatch/target.html?v=ten1)
+
+对比只移谷电和允许转到其他低价时段。按同一月表列总量，将原、调整后每小时用电同时纳入功率约束。可以单独输入谷电占比、回路功率上限、每小时可调量、制冷费用或整张账单，浏览器用 HiGHS 重新求解。数学门槛只用于排除，实际降幅按同一回路完整电表复核。
+
 [制冷电费评估](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1)　[库温回测](https://lzehao63-svg.github.io/cold-storage-dispatch/history.html?v=roll1)　[需求文档与原始记录](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=roll1)
 
 [谷电前的值班建议](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1#forward)

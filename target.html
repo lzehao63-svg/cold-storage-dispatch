@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>降费 10% 的条件 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
+<main class="ten">
+<div class="head"><div class="titles"><h1>降费 10% 的条件</h1><span class="pill">七月</span></div><div class="tools"><a href="./?v=ten1#shift">核对移谷时段</a><button id="reset">恢复初始条件</button></div></div>
+<section class="box opening">
+<h2>现有记录能筛出时段，实际降幅待核实</h2>
+<p>表列制冷用电 104,586.31 度，含压缩机和蒸发冷分摊量。744 条整点温度记录能定位降温，电表才能确认当时用了多少电。</p>
+<div class="facts"><div>本库最低转移电量<strong>5,111 度</strong>按最大价差，整度上取整</div><div>可移动部分至少占原电费<strong>约 14.40%</strong>可移动电量全部从尖峰移到谷电</div><div>只移风机用电，七月最多省<strong>18,029.66 元</strong>按风机电量全部由尖峰移到谷电</div></div>
+<p>按七月分时价，全部用谷电也要 36,182.68 元。若同电量原电费低于约 40,203 元，仅靠移峰就达不到 10%。固定均价结算时，等量移峰节费为零。</p></section>
+<section class="box">
+<h2>本库制冷降 10% 的两种排法</h2>
+<div class="inputs condition">
+<label>最长移动时间<select id="h"><option value="1">1 小时</option><option value="2">2 小时</option><option value="4" selected>4 小时</option><option value="6">6 小时</option></select></label>
+<label>允许方向<select id="direction"><option value="both">提前或延后</option><option value="early">只提前</option></select></label>
+<label>高价时段同步降温<select id="cut"><option value="100">至少 0.1 ℃</option><option value="200">至少 0.2 ℃</option><option value="300">至少 0.3 ℃</option><option value="0">不筛选温度</option></select></label>
+<label>低价时段同步回温<select id="warm"><option value="all">不限制</option><option value="up">至少 0.1 ℃</option></select></label>
+</div>
+<div id="compare" aria-live="polite"></div>
+<p id="lead"></p>
+<details><summary>七月有 12 天值得先查下午的操作记录</summary><div class="explain">
+<p>在 4 小时内，先看 14–16 时平电时段有无同步回温，再查 18–20 时尖峰有没有同步降温。按两端均至少 0.1 ℃ 筛选，共 13 个尖峰小时，分布在 12 天。</p>
+<p id="first"></p><p>7 月 5 日两个尖峰小时都对应 15–16 时，接收能力只能算一次。先对照师傅手记，查清当天是否曾启动制冷、开门作业或化霜。</p>
+</div></details>
+<details id="short"><summary>查看新增尖峰时段</summary><div class="explain" id="dates"></div></details>
+<details><summary>门槛和筛选规则</summary><div class="explain">
+<p>库温、回风各 4 支探头，每组至少 3 支在一小时内降温达到所选幅度。选择回温筛选时，两组各至少 3 支探头在低价小时内升温 0.1 ℃ 或以上。回温用于挑选核表时段，不能证明当时机组有余量。只看七月内完整的移动路径，允许跨日。所有更低价时段包括谷电，以及比原时段便宜的平电或高峰电。</p>
+<p>两项门槛分别按最有利的用电分布求解。总容量指移峰前后同回路每小时平均功率的共同上限。移动能力指每小时可移出和可接收的电量各自的共同上限。两项都超过门槛仍须合并检查。</p>
+<p>温度只用来回查候选时段。实际排程还需核实温湿度限值、操作记录、保护要求和补冷电量。</p>
+</div></details>
+</section>
+<section class="box" id="check">
+<h2>代入现场条件</h2>
+<p>填入任一已知值即可重算。按上方的时段选择联合核算，空白项按最有利条件处理。</p>
+<div class="inputs load">
+<label>回路总容量上限 · kW<input type="number" min="0" step="any" id="cap" placeholder="小时平均功率上限"></label>
+<label>每小时移动能力 · 度<input type="number" min="0" step="any" id="k" placeholder="移出和接收上限"></label>
+<label>原谷电占比 · %<input type="number" min="0" max="100" step="any" id="rate" placeholder="按用电量计算"></label>
+<label>原制冷电量电费 · 元<input type="number" min="0" step="any" id="bill" placeholder="对应七月表列电量"></label>
+<label>目标范围<select id="scope"><option value="cold">本库制冷降 10%</option><option value="site">本库承担总账单降 10%</option></select></label>
+<label id="siteField" hidden>整张月账单 · 元<input type="number" min="0" step="any" id="site" placeholder="含其他负荷"></label>
+</div>
+<div id="result" role="status"></div>
+</section>
+<section class="box" id="evidence">
+<div class="line"><h2>外部试验的全天费用</h2><a href="https://docs.nlr.gov/docs/fy16osti/65009.pdf#page=35" rel="noreferrer">NREL 原报告</a></div>
+<p>美国同一超市低温机组的 7 个试验日，按七月电价重算图中实测功率与原报告回归基线。每一列都用对应时段的基线费用作分母。</p>
+<div class="facts"><div>预冷和调节期降费达标<strong>4 / 7 天</strong></div><div>再计入后两小时达标<strong>1 / 7 天</strong></div><div>全天降费达标<strong>0 / 7 天</strong></div></div>
+<p>7 个完整日合计费用比回归基线低 3.04%。全天还包含试验以外的用电变化。该结果只用于核对计费方法。</p>
+<details><summary>查看各日降幅</summary><div class="explain" id="days"></div></details>
+<details><summary>用外部实测曲线比较两种排法</summary><div class="explain"><p>再以这 7 天已经调节过的实测曲线为起点，计算等量移峰的理论上限。每日单独计算，时差最多 4 小时，调整后的每 15 分钟平均功率不超过当日实测最大值。</p><p>只移谷电，合计费用最多再降 8.94%。放开到所有更低价时段，上限为 15.10%。后者若要再省 10%，至少有一个时段须能移走原电量的 34.10% 左右。</p><p>这里放宽了实际温控和启停限制。两项上限均为外部样本的数学结果，与上方的全天降幅分开核算。</p></div></details>
+</section>
+</main><script src="target-data.js?v=ten1"></script><script src="target.js?v=ten1"></script></body></html>
