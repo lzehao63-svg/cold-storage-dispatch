@@ -62,20 +62,24 @@ const Thermal=(()=>{
     const [a,b]=points.sort((x,y)=>cost(x)-cost(y))[0];
     return r=>w+a*(r.m-u)+b*(r.f-v);
  }
- function hybrid(data,pred,trainResidual){
+ function features(data,offset=0){
     const m=data.map(x=>mean(x.slice(0,4))),f=data.map(x=>mean(x.slice(4,8)));
     const mx=data.map(warm),fr=data.map(x=>Math.max(...x.slice(4,8)));
     const s=[0,...data.slice(1).map((r,j)=>signal(data[j],r).dir)];
     const rows=[];
     for(let i=23;i<data.length;i++){
        const day6=m.slice(i-5,i+1),day24=m.slice(i-23,i+1);
-       const w=mx.slice(i-5,i+1),wmean=mean(w),phase=2*Math.PI*(i%24)/24;
+       const w=mx.slice(i-5,i+1),wmean=mean(w),phase=2*Math.PI*((i+offset)%24)/24;
        const x=[mx[i]-m[i],fr[i]-f[i],fr[i]-mx[i],mx[i]-Math.min(...data[i].slice(0,4)),
           fr[i]-Math.min(...data[i].slice(4,8)),mean(day6),mean(day24),Math.max(...w.slice(-3)),
           Math.sqrt(mean(w.map(v=>(v-wmean)**2))),m[i]-m[i-1],f[i]-f[i-1],m[i]-m[i-3],f[i]-f[i-3],
           Math.sin(phase),Math.cos(phase),s[i],s[i-1]];
        rows.push({x,i,m:m[i],f:f[i],next:m[i+1],y:i+3<data.length?Math.max(...mx.slice(i+1,i+4)):null});
     }
+    return rows;
+ }
+ function hybrid(data,pred,trainResidual){
+    const rows=features(data),mx=data.map(warm);
     const out=[];
     for(let d=8;d<data.length/24;d++){
        const cut=d*24,fit=rows.filter(r=>r.i+3<cut),base=response(fit);
@@ -95,6 +99,6 @@ const Thermal=(()=>{
     });
     return out;
  }
- return {scan,signal,median,month,hybrid};
+ return {scan,signal,median,month,hybrid,response,features};
 })();
 if(typeof module!=='undefined')module.exports=Thermal;

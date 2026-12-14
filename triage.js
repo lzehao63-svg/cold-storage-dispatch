@@ -111,6 +111,6 @@ const Triage=(()=>{
     for(let d=16;d<data.length/24;d++)rows.push(forDay(data,d,step));
     return rows;
  }
- return {run,forDay};
+ return {run,forDay,train,at,x,label};
 })();
 if(typeof module!=='undefined')module.exports=Triage;

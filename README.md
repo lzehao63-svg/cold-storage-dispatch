@@ -1,6 +1,12 @@
 # 冷库制冷降费评估
 
-[制冷电费评估](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=pilot1)　[库温回测](https://lzehao63-svg.github.io/cold-storage-dispatch/history.html?v=pilot1)　[需求文档与原始记录](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=pilot1)
+[制冷电费评估](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1)　[库温回测](https://lzehao63-svg.github.io/cold-storage-dispatch/history.html?v=roll1)　[需求文档与原始记录](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=roll1)
+
+[谷电前的值班建议](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1#forward)
+
+从 7 月 17 日起，午间与夜间谷电前各回放 4 个整点。选 [7 月 19 日 07 时](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1&day=19&hour=7#forward)，分别查看热响应模型和双模型，再点「查看后续实测」。选 [7 月 30 日 22 时](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1&day=30&hour=22#forward)可核对一个跨日时段。切换方法或修改参考线会重新生成核定表并清除上一次的排程。
+
+同一批 116 个已回验窗口中，只有降温概率筛选时选 31 段、21 段同步降温、4 段后续偏暖。叠加热响应筛选后为 14、10、1 段。双模型与基础模型均为 6、5、0 段。双模型中按相同谷电起点只保留首次核表，4 次中有 3 次同步降温。5 个偏暖窗口集中于两天，参考线为前 16 日实测分位数 −18.6 ℃。复盘采用原运行条件，不推算停止制冷后的温度或电费。
 
 首页按四档电价计算降费 10% 的必要条件。只有月账单时，输入同期制冷用电量与对应电量电费即可查看理论上限。输入同一回路、同一期间的四档实际电量，或导入连续整天的 15 分钟或小时制冷区间电量后，计算原电费、等电量错峰的理论上限和所需最低转移量。最高价差优先只用于计算极限，未分配机组动作。所有上传文件在本地处理。
 
@@ -19,7 +25,7 @@
 热响应模型先对库房和回风均温做有约束的一小时回归，再用岭回归预测未来三个整点的最高温相对该估计的偏差。双模型复核取修正后两种估计中更高的一个。没有从温度倒算开机时长、可停机时间或功率。热模型的验证参考 [DTU 冷库灰箱研究](https://orbit.dtu.dk/en/publications/grey-box-modelling-of-supermarket-refrigeration-room/) 与 [LBNL 冷库现场验证](https://eta-publications.lbl.gov/sites/default/files/drrc-drqat-rw_final_report_lbnl-1003910.pdf#page=42)。本项目的简化回归只用七月实测，未套用其他设施的参数或收益。
 ## 移峰排程与现场核对
 
-[比较提前时间和调节门槛](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=pilot1#shift)　[逐日选时](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=pilot1#watch)　[外部实测检验](https://lzehao63-svg.github.io/cold-storage-dispatch/history.html?v=pilot1#evidence)
+[比较提前时间和调节门槛](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1#shift)　[逐日选时](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1#watch)　[外部实测检验](https://lzehao63-svg.github.io/cold-storage-dispatch/history.html?v=roll1#evidence)
 
 浏览器复用 [HiGHS](https://github.com/ERGO-Code/highs-js) 求解，参考 [oemof 的可转移负荷模型](https://oemof-solph.readthedocs.io/en/v0.5.6/_modules/oemof/solph/components/experimental/_sink_dsm.html) 把提前时间、补冷与小时容量分别表示。现场试验设计参考 [伯克利实验室的冷库需求响应指南](https://eta-publications.lbl.gov/publications/refrigerated-warehouse-demand-respons)。
 
@@ -30,10 +36,39 @@
 
 ## 跨日移峰与试点核算
 
-[跨日移峰核对](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=pilot1&scope=both#shift)　[午谷预判](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=pilot1#noon)　[试点电费核算](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=pilot1)
+[跨日移峰核对](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1&scope=both#shift)　[午谷预判](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=roll1#noon)　[试点电费核算](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=roll1)
 
 前后移峰模式仅在已加载账期内取候选。同一接收小时共用补冷额度。按 4 小时间隔，七月 169 个非谷同步降温小时里有 146 个能在价格上匹配谷段。取最近候选后，50 个跨午夜，归并至 28 晚。146 个候选只代表核对线索，现场先核对跨日补冷与货物温控，设备指令不在该页面下发。
 
 试点页用两组分档电量按同一组价格重算。按日核查时导入累计制冷电量或时段明细，再导入对照表。每行包括原方式和调整方式首日、相同的运行期和跟踪期长度、现场核查项。手工录入仅核算金额，配对时保留未确认与不合格组，检查时间重叠与读数缺失。按原方式含跟踪期的总电费计算百分比。参考 [EVO 节能量测量与验证](https://www.evo-world.org/en/products-services-mainmenu-en/protocols/ipmvp) 与 [美国能源部的测量与验证选项](https://www.energy.gov/cmei/femp/measurement-and-verification-options-federal-energy-and-water-saving-projects)。本工具未开展现场验收。
 
 页面提供两例外部实测的电费重算。加州能源委员会 [报告表 G-1 与 G-4](https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124) 提供当地试验计划与阶段电量变化。按计划时点，将一小时通知期作为预冷期，使用当前页面单价，只计算两段增量，不代入本库。
+
+
+## 十五分钟试点记录
+
+[实测记录表](history_template.csv)　[计划与许可表](plan_template.csv)
+
+现场模板供离线算法使用，网页按整点预测。
+
+两份空 CSV 模板采用 UTF-8。时间以现场本地时间填写，格式为 `YYYY-MM-DD HH:MM`，对齐 00、15、30、45 分钟。每行对应从 start 起的 15 分钟。scope 是同一制冷电表及服务库区范围的固定代号。设备共用时按共同范围核算。
+
+| history_template.csv | 单位和含义 |
+|---|---|
+| room_c、return_c | 开始时的库房最高温、固定定义的回风温度，单位 ℃ |
+| end_room_c、end_return_c | 同口径结束温度。相邻区间共用同一端点 |
+| min_c、max_c | 区间内所有库房探头的实测最低和最高温，含两个端点。取后台高频记录，不能用两端读数代替 |
+| meter_kwh | 同一回路本区间实测电量，单位度。累计表须先按相邻读数差分 |
+| mode | 操作记录确认的面板档位或固定设定组合。整段保持同一档。不能根据降温或功率倒填档位 |
+| normal | 整段可比且档位、时间、测量均核实填 1。含切换、化霜、故障等不可比区间填 0。缺行留缺口，不补值 |
+
+| plan_template.csv | 单位和含义 |
+|---|---|
+| price_per_kwh | 该时段适用电价，元/度 |
+| reference_mode | 师傅原本计划执行的档位，保留现有谷电错峰 |
+| allowed_modes | 按现场许可列出可选档位，用竖线分隔，必须含原档位。只允许维持时只填写原档位 |
+| ramp_kw | 相邻两段平均功率的允许变化幅度，单位 kW |
+| min_c、max_c | 现场批准的温度下限及上限，单位 ℃ |
+| permitted | 已核定当前工况、货品、湿度、开门、化霜与设备保护要求且允许比较时填 1。存在未确认时段填 0，整次停止 |
+
+计划从最新历史结束时刻开始，覆盖调节和恢复，共 2 至 96 段。档位代码前后一致，支持手动面板。只能记录开机总时长、档位不能区分，或现场不允许调整时，保留原业务操作，不推导控制指令。

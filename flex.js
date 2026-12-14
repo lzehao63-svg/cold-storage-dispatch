@@ -9,7 +9,12 @@ const Flex=(()=>{
  const fieldsFor=c=>c.both?bothFields:fields;
  const direction=a=>a.i>a.j?'提前':'延后';
  const text=(dates,i)=>dates[day(i)]+' '+String(i%24).padStart(2,'0')+':00';
- function links({src,price,wide,both,dates},h){
+ function links({src,price,wide,both,dates,forward},h){
+   if(forward){
+     // Only the first hour of the next valley is eligible. No pairs from future temperature deltas.
+     return forward.filter(a=>a.j>a.i&&a.j-a.i<=h&&a.j<dates.length*24&&price[a.i%24]>price[a.j%24])
+       .map(({i,j})=>({i,j,r:1}));
+   }
    const list=[],lo=Math.min(...price);
    if(both){
      const end=24*dates.length;

@@ -77,6 +77,6 @@ const Field=(()=>{
     }
     return out;
  }
- return {assess,forecast,train,names,warm,air,gap};
+ return {assess,forecast,train,point,names,warm,air,gap};
 })();
 if(typeof module!=='undefined')module.exports=Field;

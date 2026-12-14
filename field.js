@@ -14,7 +14,7 @@
  const sensorNames=['库房最高温','回风最高温','回风测点温差'];
  const month=observations.power.slice(1,4).reduce((s,n)=>s+n,0);
  const stamp=i=>'2026-07-'+String(i+1).padStart(2,'0');
- let monthly=true,method="base",view="afternoon",scan=null,chosen=null,state=null,chart=null,bill=null,serial=0;
+ let monthly=true,method="guard",view="afternoon",scan=null,chosen=null,state=null,chart=null,bill=null,serial=0;
  let meterInfo=null;
  const jump=i=>{
     $('date').value=Math.floor(i/24);$('hour').value=i%24;draw();
@@ -22,7 +22,8 @@
  };
  const panel=ShiftPanel({$,fmt,msg,show,metric,time,band,csv,jump});
  const noonPanel=NoonPanel({$,show,metric,fmt,time,csv,jump});
- if(['shift','heat','noon','watch','valley','replay'].includes(location.hash.slice(1))){
+ const ahead=ForwardPanel({$,fmt,metric,show,msg,time,csv,band,jump,switchMethod:k=>{method=k;ahead.method(k);draw()}});
+ if(['forward','shift','heat','noon','watch','valley','replay'].includes(location.hash.slice(1))){
    const anchor=$(location.hash.slice(1)),start=location.hash;
    let active=true;
    const cancel=()=>{active=false};for(const event of ['pointerdown','wheel','touchstart','keydown'])window.addEventListener(event,cancel,{once:true,passive:true});
@@ -56,7 +57,8 @@
  $('monthly').oninput=()=>{serial++;msg('notice','');assess()};
  function assess(){
     assessBill();
-    panel.update({state,scan,meterInfo,monthly,rates,readings,bill,base:month,step:+$('sensitivity').value})
+    const options={state,scan,meterInfo,monthly,rates,readings,bill,base:month,step:+$('sensitivity').value};
+    panel.update(options);ahead.update(options,method)
  }
  function assessBill(){
     const p=rates(),e=readings();$('save').disabled=true;
@@ -107,7 +109,7 @@
  }
  $('method').onclick=e=>{
     if(!e.target.dataset.method)return;
-    method=e.target.dataset.method;draw()
+    method=e.target.dataset.method;ahead.method(method);draw()
  };
  function draw(){
     const d=+$('date').value,h=+$('hour').value,idx=d*24+h,pt=prediction(idx),arr=state.values.slice(d*24,d*24+24);
@@ -160,7 +162,7 @@
     $('date').value=d;$('hour').value=16;assess();draw();
  }
  function restore(){
-   serial++;meterInfo=null;panel.reset();$('noonTime').value='13';$('q').value='';$('c').value='';mode(true);method='base';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
+   serial++;meterInfo=null;panel.reset();$('noonTime').value='13';$('q').value='';$('c').value='';mode(true);method='guard';view='afternoon';$('sensitivity').value='0.1';valuesToForm(defaults);msg('notice','');msg('source','同一制冷回路，同一账期');
    const log={};
    for(const [key,arr] of [['incoming',observations.inbound],['outgoing',observations.outbound]])for(const [d,v]of arr){
       const rec=log[stamp(d-1)]??={};rec[key]=(rec[key]??0)+v
