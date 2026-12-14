@@ -85,3 +85,5 @@ a{color:#1256b8;font-weight:540;text-decoration:none;transition:color .18s,backg
  .steps li:before{content:counter(flow,decimal-leading-zero);font-size:12px;color:#386fb3;font-variant-numeric:tabular-nums}
  .steps li:not(:last-child):after{display:none}
 }
+
+.raw-day{display:inline-block;margin-top:9px;padding:4px 0;text-underline-offset:4px;transition:color .15s, transform .15s}.raw-day:hover{text-decoration:underline;transform:translateY(-1px)}.raw-day:active{transform:scale(.99)}

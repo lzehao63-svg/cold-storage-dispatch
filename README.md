@@ -12,4 +12,4 @@
 
 切换库温变化速度、每小时可调范围和排程方案。选择任意工况与日期，查看每 15 分钟的运行时长、用电量、电费和模拟库温。
 
-页面展示预先完成的仿真与温度预测汇总。客户原始表格、测点序列、后台和控制接口均未公开。图表使用 [Chart.js](https://github.com/chartjs/Chart.js)，许可见 [CHART-LICENSE.md](CHART-LICENSE.md)。
+页面展示预先完成的仿真与温度预测汇总。[已有数据](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html#temperature) 可按日期核对脱敏后的整点读数、出入库箱数、月用电量及分时电价。未公开原始附件、客户和货位标识、后台或控制接口。图标使用 [Lucide](https://lucide.dev/)，许可见 [LUCIDE-LICENSE](LUCIDE-LICENSE)。图表使用 [Chart.js](https://github.com/chartjs/Chart.js)，许可见 [CHART-LICENSE.md](CHART-LICENSE.md)。

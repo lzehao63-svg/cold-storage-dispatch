@@ -4,12 +4,11 @@
 <title>冷库节能算法优化需求文档 - ZiYor</title>
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="比较六种冷库制冷排程的模拟电费、运行时长和库温，查看试点需求、技术路线与现场验证方法。">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css"></head><body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./">排程对比</a><a aria-current="page" href="requirements.html">需求文档</a></div></nav></header><main class="doc">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="viewer.css"></head><body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./">排程对比</a><a aria-current="page" href="requirements.html">需求文档</a></div></nav></header><main class="doc">
 <div class="head"><h1>冷库节能算法优化需求文档</h1><div class="downloads"><a href="冷库节能算法优化需求文档.pdf" download>下载 PDF</a><a href="冷库节能算法优化需求文档.docx" download>下载 Word</a></div></div>
 <article class="box">
 <h2>客户需求</h2><p>师傅已按峰谷电价安排制冷。沿用现有机组和控制面板，算法每 15 分钟建议下一段开机时长，由师傅确认执行。在满足货品温湿度和设备保护要求的前提下，目标是比现行排程少付至少 10% 的制冷电费。</p>
-<h2>已有数据</h2>
-<p>客户提供了一个月的用电量及分摊电费、分时电价、744 条整点库温和回风记录，以及 146 条入库、716 条出库明细。</p><p>机组功率、启停、开门、化霜及分时用电采用模拟值，原排程按师傅已错峰的方式模拟。</p>
+<h2 class="src-head"><a href="#temperature" aria-haspopup="dialog">已有数据<span>查看明细<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></h2><div class="src-list"><a href="#temperature" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg><span>整点库温与回风</span><b>744 条</b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a href="#power" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg><span>月用电量及分摊</span><b>4 项</b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a href="#tariff" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg><span>分时电价</span><b>4 档</b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a href="#inbound" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg><span>入库明细</span><b>146 条</b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a href="#outbound" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg><span>出库明细</span><b>716 条</b><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div><p>机组功率、启停、开门、化霜及分时用电采用模拟值，原排程按师傅已错峰的方式模拟。</p>
 <h2>标准工况模拟降费 <em>9.14%</em>，距目标还差 <em>0.86</em> 个百分点</h2>
 <p>标准工况下，每小时最多增减 30 分钟。8 组模拟均未超出设定温度范围。</p>
 <table class="brief-table"><thead><tr><th>运行方式</th><th>14 天平均电费</th><th>电费降幅</th><th>达标组数</th></tr></thead><tbody><tr><td>原错峰排程</td><td>26,679.90 元</td><td>基准</td><td>—</td></tr><tr><td>按时段均值滚动排程</td><td>24,333.51 元</td><td>8.79%</td><td>0 / 8</td></tr><tr><td>线性预测与滚动排程</td><td>24,241.31 元</td><td>9.14%</td><td>2 / 8</td></tr></tbody></table>
@@ -21,4 +20,23 @@
 <p>另设 LightGBM 对照组，记录建议时长、执行时长与温度偏差。每 4 天重训一次，用最近 3 天的数据比较新旧模型。平均误差降低且高温低估风险未增加时，下一轮启用新模型。标准工况共评估 32 次，采纳 12 次。</p>
 <h2>现场验证</h2><p>补齐同一制冷回路的 15 分钟电量、启停、化霜、开门及温湿度记录。选天气和作业量相近的班次交替试跑。温湿度合格且含补冷的制冷电费下降至少 10% 即达标。</p>
 <div class="foot"><a href="./">查看六种排程的模拟结果</a></div>
-</article></main></body></html>
+</article></main><dialog id="viewer" aria-labelledby="viewHeading">
+<div class="v-shell">
+<div class="v-top"><div><h2 id="viewHeading">7 月客户数据</h2><span class="v-chip" id="vChip">已脱敏</span></div><button type="button" id="done" aria-label="关闭数据明细" autofocus><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<div class="v-nav" role="group" aria-label="查看数据">
+<button data-view="temperature">库温与回风</button><button data-view="power">用电量</button><button data-view="tariff">分时电价</button><button data-view="inbound">入库</button><button data-view="outbound">出库</button>
+</div>
+<div id="vBody" tabindex="0">
+<div class="v-filter"><div><h3 id="vCaption"></h3><p id="vData" aria-live="polite"></p></div>
+<div class="v-mode"><select id="vDate" aria-label="业务日期"></select>
+<div class="toggle" id="vKind" role="group" aria-label="测点类型"><button aria-pressed="true" data-k="room">库房</button><button aria-pressed="false" data-k="air">回风</button></div>
+</div></div>
+<div id="vPlot"><canvas id="vChart" aria-label="实测记录趋势图" role="img"></canvas></div>
+<div id="vLinks"></div>
+<p id="vNote"></p>
+<div class="v-table" tabindex="0"><table aria-labelledby="vCaption" id="vTable"><thead id="vColumns"></thead><tbody id="vRows"></tbody></table></div>
+<div id="vPager"><span id="vRange"></span><button id="vPrev">上一页</button><button id="vNext">下一页</button></div>
+</div>
+<div id="vSource" hidden><span id="fileName"></span><button id="vDownload">下载原表</button></div>
+</div></dialog>
+<script src="chart.umd.js"></script><script src="observations.js"></script><script src="viewer.js"></script></body></html>
