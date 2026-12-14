@@ -1,0 +1,42 @@
+#cycle{scroll-margin-top:16px}
+#cycle .cy-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px}
+#cycle .cy-grid{display:grid;grid-template-columns:80px repeat(2,minmax(0,1fr));gap:9px 12px;align-items:center}
+#cycle .cy-grid span:nth-child(-n+3){color:var(--dim);font-size:13px}
+#cycle .cy-grid span:nth-child(2),#cycle .cy-grid span:nth-child(3){text-align:right}
+#cycle input[type=text]{height:39px;width:100%;min-width:0;padding:6px 10px;color:var(--fg);font-size:15px;text-align:right;background:#f8fbff;border:1px solid #c9d8ea;border-radius:8px;cursor:text}
+#cycle input[type=text]:hover,#cycle input[type=text]:focus{border-color:var(--blue);background:white}
+#cycle input[type=text][aria-invalid=true]{border-color:#b7631e;background:#fff7ea}
+#cycle .cy-extra{display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1fr) minmax(110px,43%);margin:13px 0 7px;padding-top:13px;border-top:1px solid var(--line)}
+#cycle .cy-checks{display:grid;gap:3px}
+#cycle .cy-checks label{display:flex;gap:9px;align-items:baseline;line-height:1.65;padding:4px 0;cursor:pointer;color:#36516e;font-size:14px}
+#cycle .cy-checks label:hover{color:var(--blue)}
+#cycle input[type=checkbox]{width:16px;height:16px;margin:0;flex-shrink:0;align-self:flex-start;margin-top:3px;cursor:pointer;padding:0}
+#cycle .cy-out{margin-top:13px;background:#f1f6fd;padding:14px 16px;border-radius:10px;line-height:1.7;color:#234c7b}
+#cycle .cy-totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px;color:#405d7b}
+#cycle .cy-totals b{display:block;line-height:1.35;color:#164da1;font-size:21px;overflow-wrap:anywhere;margin:3px 0 6px}
+#cycle .cy-out p{overflow-wrap:anywhere}
+#cycle .cy-out[data-result=alert] #cycle-status,#cycle .cy-out[data-result=alert] #cycle-net{color:#95420d}
+#cycle .cy-hint{font-size:13px;color:#50677f;line-height:1.7}
+#cycle .cy-footer{margin:15px 0 0;border-top:1px solid var(--line);padding-top:11px}
+#cycle button:not(:disabled):hover{border-color:#8fb0e9;transform:translateY(-1px)}
+#cycle button:not(:disabled):active{transform:scale(.98)}
+#cycle-save:not(:disabled){background:#175fd3;border-color:#175fd3;color:white}
+#cycle-save:not(:disabled):hover{background:#104aab}
+@media(max-width:925px){#cycle .cy-pair{grid-template-columns:1fr;gap:14px}}
+@media(max-width:560px){
+  #cycle .cy-grid{grid-template-columns:58px repeat(2,minmax(0,1fr));gap:9px 6px}
+  #cycle .cy-grid span,#cycle .cy-checks label{font-size:13px}
+  #cycle input[type=text]{font-size:16px;padding:6px}
+  #cycle .cy-out{padding:12px}
+  #cycle .cy-totals b{font-size:18px}
+  #cycle .cy-totals div{font-size:12px}
+  #cycle .cy-out p{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #cycle input,#cycle button,#cycle .cy-checks label,#cycle .cy-out b{transition:color .16s,transform .16s,background-color .16s,border-color .16s,opacity .16s}
+  #cycle .cy-out{view-transition-name:cycle-result}
+  #cycle .cy-out[data-result=done],#cycle .cy-out[data-result=alert]{animation:cycle-in .18s ease both}
+  #cycle .cy-checks label:hover input{transform:scale(1.06)}
+  #cycle .cy-checks label:active input{transform:scale(.97)}
+  @keyframes cycle-in{from{transform:translateY(3px);opacity:.35}to{transform:none;opacity:1}}
+}

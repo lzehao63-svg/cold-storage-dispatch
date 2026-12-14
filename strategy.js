@@ -75,8 +75,8 @@ for(const id of ['old','new','extra'])$(id).oninput=showFees;
 $('show').onclick=()=>change(()=>{$('show').setAttribute('aria-pressed',String($('show').getAttribute('aria-pressed')!=='true'));scores()});
 $('period').onchange=()=>change(scores);
 $('clear').onclick=()=>change(()=>{
- for(const el of document.querySelectorAll('input,select')){if(el.tagName==='INPUT')el.value='';else el.selectedIndex=0}
- $('show').setAttribute('aria-pressed','false');review();showFees();scores();
+ for(const el of document.querySelectorAll('.split input,.split select,#period')){if(el.tagName==='INPUT')el.value='';else el.selectedIndex=0}
+ $('show').setAttribute('aria-pressed','false');review();showFees();scores();$('experiment').value='7';renderEvent();
 });
 $('export').onclick=()=>{
  const grid=read('action')==='target_c';
@@ -93,3 +93,27 @@ $('export').onclick=()=>{
 };
 for(const [day,...w] of reviewData.weights)row('weights',['7 月 '+day+' 日',...w.map(x=>(100*x).toFixed(1)+'%')]);
 review();scores();showFees();
+function renderEvent(){
+ const r=reviewData.events.find(v=>v.test===Number(read('experiment')));
+ if(!r)return;
+ const net=r.net_yuan_by_post_hours,maximum=Math.max(...net.map(Math.abs),0.01);
+ text('eventDate',r.date+'　按不同截止时点累计，正数为节省，负数为增支。');
+ $('aftercost').replaceChildren();
+ for(const [idx,y] of net.entries()){
+   const div=document.createElement('div'),title=document.createElement('span'),bar=document.createElement('i'),value=document.createElement('b'),filled=document.createElement('em');
+   title.textContent=idx?'再计 '+idx+' 小时':'调节结束';
+   if(y<0)div.className='debit';
+   filled.style.width=(Math.abs(y)/maximum*50)+'%';
+   bar.append(filled);
+   value.textContent=(y>=0?'+':'−')+fee(Math.abs(y))+' 元';
+   div.append(title,bar,value);$('aftercost').append(div);
+ }
+ const describe=x=>(x>=0?'省下 ':'多花 ')+fee(Math.abs(x))+' 元';
+ text('explainCost','计入后两小时，'+describe(net[2]));
+ text('later','调节结束时'+describe(net[0])+'。后两小时比基线'+(r.post2_extra_kwh>=0?'多用 ':'少用 ')+fee(Math.abs(r.post2_extra_kwh))+' 度电。');
+ text('uncertainty',r.test===7?'这次削峰功率的 95% 区间包含零，基线误差可能改变结论。':'实际恢复时间需结合温度、运行和功率记录判断。');
+ $('figure').href='https://docs.nlr.gov/docs/fy16osti/65009.pdf#page='+r.page;
+ text('figure','查看原报告图 '+r.figure);
+}
+for(const r of reviewData.events)$('experiment').add(new Option('第 '+r.test+' 次',r.test));
+$('experiment').value='7';$('experiment').onchange=()=>change(renderEvent);renderEvent();

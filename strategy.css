@@ -65,3 +65,19 @@ main .note{border:0;padding:0}#models table td:first-child,#models table th:firs
 #models table td:nth-child(2){text-align:left}#models table td:nth-child(3){text-align:center}
 #models #weights tr{grid-template-columns:repeat(2,minmax(0,1fr))}#models #weights td:nth-child(even){text-align:left}#models #weights td:nth-child(odd):not(:first-child){text-align:right}
 }
+#evidence{scroll-margin-top:16px}
+.recovery-grid{display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:36px;margin:12px 0 19px}
+.aftercost{display:grid;gap:11px}
+.aftercost div{display:grid;grid-template-columns:84px 1fr 88px;gap:10px;align-items:center}
+.aftercost i{display:flex;align-items:center;position:relative;background:#f3f7fc;height:24px;border-radius:5px}
+.aftercost i:after{position:absolute;left:50%;content:"";height:100%;border-left:1px solid #a6b8ce}
+.aftercost em{position:absolute;left:50%;background:#2469d4;height:14px;border-radius:0 3px 3px 0;transform-origin:left}
+.debit i em{left:auto;right:50%;background:#c86421;border-radius:3px 0 0 3px;transform-origin:right}
+.aftercost b{font-weight:580;color:#1452a9;text-align:right}
+.aftercost .debit b{color:#9b490f}
+.takeaway{padding:16px;background:#f2f7fd;border-radius:11px;color:#385778;line-height:1.78}
+.takeaway h3{color:#173e72;font-size:17px}.takeaway a{display:inline-block;margin-top:5px}
+#evidence details p{line-height:1.8}
+@media(max-width:925px){.recovery-grid{grid-template-columns:1fr;gap:18px}}
+@media(max-width:570px){.aftercost div{grid-template-columns:70px 1fr 78px;gap:4px;font-size:13px}.takeaway{padding:12px}.takeaway h3{font-size:15px}#evidence .titles{flex-wrap:wrap;gap:6px}}
+@media(prefers-reduced-motion:no-preference){.aftercost em{animation:grow .32s ease both}}

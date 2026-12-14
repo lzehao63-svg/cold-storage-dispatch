@@ -1,11 +1,11 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>调参核对 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="strategy.css?v=cost1"><link rel="stylesheet" href="tabs.css?v=cost1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=cost1">降费评估</a><a href="history.html?v=cost1">库温回测</a><a href="requirements.html?v=cost1">需求文档</a><a href="trial.html?v=cost1">试点核算</a><a href="meter.html?v=cost1">核表测算</a><a aria-current="page" href="strategy.html?v=cost1">调参核对</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="strategy.css?v=recovery1"><link rel="stylesheet" href="cycle.css?v=recovery1"><link rel="stylesheet" href="tabs.css?v=cost1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=recovery1">降费评估</a><a href="history.html?v=recovery1">库温回测</a><a href="requirements.html?v=recovery1">需求文档</a><a href="trial.html?v=recovery1">试点核算</a><a href="meter.html?v=recovery1">核表测算</a><a aria-current="page" href="strategy.html?v=recovery1">调参核对</a></div></nav></header>
 <main>
 <div class="head"><div class="titles"><h1>调参核对</h1><span class="pill">离线评估</span></div>
-<div class="tools"><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置</button><button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出现场核对表</button></div></div>
+<div class="tools"><a href="#cycle">核对补冷费用</a><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置</button><button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出现场核对表</button></div></div>
 <div class="split">
 <section class="box">
 <div class="line"><h2>面板可调范围</h2><span class="tag" id="level">待现场确认</span></div>
@@ -29,7 +29,7 @@
 <p class="intro">按等量转到谷电计算。实际收益还需扣除预冷、补冷额外用电及其他增支。</p>
 <div id="spreads"></div>
 <p id="billing" class="note"></p>
-<div class="line subhead"><h2>整段电费对照</h2><a href="trial.html?v=cost1">按四档电量核算</a></div>
+<div class="line subhead"><h2>账单差额速算</h2><a href="trial.html?v=recovery1">按四档电量核算</a></div>
 <div id="fees">
 <label>原操作电费 · 元<input id="old" type="number" min="0" step="any" placeholder="含预冷和补冷"></label>
 <label>试点电费 · 元<input id="new" type="number" min="0" step="any" placeholder="同回路、同周期"></label>
@@ -40,6 +40,68 @@
 <p class="note" id="verifier"></p>
 </section>
 </div>
+<section class="box" id="cycle" aria-labelledby="cycle-title">
+  <div class="line">
+    <h2 id="cycle-title">补冷前后电费对照</h2>
+    <div class="tools">
+      <button type="button" id="cycle-reset">清空本组</button>
+      <button type="button" id="cycle-save" disabled>导出本组记录</button>
+    </div>
+  </div>
+  <p class="intro">按两个可比班次的实测电量电费填写。三段连续、不重叠，跨日补冷计至恢复完成。无费用填 0。</p>
+  <div class="cy-pair">
+    <div>
+      <div class="cy-grid" role="group" aria-label="三阶段电量电费，单位元">
+        <span>阶段</span><span>原操作 · 元</span><span>试点 · 元</span>
+        <span>预冷</span>
+        <input type="text" inputmode="decimal" id="cycle-before0" aria-label="原操作预冷电量电费，元">
+        <input type="text" inputmode="decimal" id="cycle-after0" aria-label="试点预冷电量电费，元">
+        <span>峰段</span>
+        <input type="text" inputmode="decimal" id="cycle-before1" aria-label="原操作峰段电量电费，元">
+        <input type="text" inputmode="decimal" id="cycle-after1" aria-label="试点峰段电量电费，元">
+        <span>补冷恢复</span>
+        <input type="text" inputmode="decimal" id="cycle-before2" aria-label="原操作补冷电量电费，元">
+        <input type="text" inputmode="decimal" id="cycle-after2" aria-label="试点补冷电量电费，元">
+      </div>
+      <label class="cy-extra">需量等其他费用增减 · 元<input id="cycle-extra" type="text" placeholder="试点减原操作"></label>
+      <p class="cy-hint">金额最多两位小数。其他费用减少时填负数，无变化填 0。</p>
+    </div>
+    <div>
+      <div class="cy-checks" role="group" aria-label="现场确认">
+        <label><input type="checkbox" id="cycle-meter">同一计量范围、同一套电价，班次与货量可比</label>
+        <label><input type="checkbox" id="cycle-recovered">两组均完成补冷，达到约定的恢复条件</label>
+        <label><input type="checkbox" id="cycle-temp">全程温湿度、货温与设备运行符合要求</label>
+      </div>
+      <div class="cy-out" role="status" aria-atomic="true">
+        <div class="cy-totals">
+          <div>整段电量电费降幅<b id="cycle-rate">—</b></div>
+          <div>扣除增支后净节省<b id="cycle-net">—</b></div>
+        </div>
+        <p id="cycle-status">填写三段电费与其他费用，核对现场条件后显示结果。</p>
+        <p id="cycle-limit"></p>
+      </div>
+    </div>
+  </div>
+  <p class="cy-hint cy-footer">10% 按本组原操作的三段电量电费合计核算。其他费用只影响净节省，整月降幅按完整账期另核。</p>
+</section>
+
+<section class="box" id="evidence">
+<div class="line"><div class="titles"><h2>调节结束后还省多少</h2><span class="pill">外部实店试验</span></div>
+<label for="experiment">试验记录　<select id="experiment"></select></label></div>
+<p class="intro" id="eventDate"></p>
+<div class="recovery-grid">
+<div class="aftercost" id="aftercost" role="group" aria-label="各个截止时点累计节省金额"></div>
+<div class="takeaway">
+<h3 id="explainCost" aria-live="polite"></h3>
+<p id="later"></p>
+<p id="uncertainty"></p>
+<a href="https://docs.nlr.gov/docs/fy16osti/65009.pdf" target="_blank" rel="noopener" id="figure">查看原试验</a>
+</div></div>
+<p class="note">按美国超市原试验的当地时刻和项目七月分时价换算，采用研究报告的回归基线。每行均从预冷或调节开始累计。后续用电差额还受现场负荷和基线误差影响。</p>
+<details><summary>试验筛选与计费</summary>
+<p class="intro">从 NREL 报告 9 次现场试验的图中按 15 分钟读取机组功率。第 5 次图表数字不一致，第 9 次仅预冷，余下 7 次中有 3 次后两小时用电高于基线。两小时为统一观察窗口，现场以实际恢复为准。</p>
+<p>每段节省金额 =（基线功率 − 实测功率）× 0.25 小时 × 该段单价。正值表示省钱，负值表示多花。<a href="https://doi.org/10.2172/1226469" target="_blank" rel="noopener">研究报告</a></p></details>
+</section>
 <section class="box" id="models">
 <div class="line"><h2>七月实测 · 模型交叉回验</h2><div class="tools"><label for="period">预测起点</label><select id="period"><option value="peak">16–22 时</option><option value="all">全天</option></select><button id="show" aria-pressed="false">全部 12 种方案</button></div></div>
 <p id="message" class="intro"></p>
@@ -52,10 +114,10 @@
 <section class="box" id="plan"><h2>从预测到调参</h2>
 <div class="stepset">
 <div><h3>01　确定可选动作</h3><p>按原计划、批准档位和历史转换记录取交集。缺少许可或电量时保留原操作。</p></div>
-<div><h3>02　交叉计算电费</h3><p>离线程序用全段、前半段、后半段分别估计温度响应和档位功率。九种组合都满足约束时，按其中最低的净节省选方案。</p></div>
-<div><h3>03　回到原档复核</h3><p>锁定恢复时段，核对末端库温和回风。师傅确认后再试点，每 15 分钟用新读数复算，按整段同表电费验收。</p></div>
+<div><h3>02　交叉计算电费</h3><p>根据上段功率、两组温度和当前档位，逐段推算功率。九组结果均满足限制，且预计节省超过历史费用误差时才进入复核。</p></div>
+<div><h3>03　回到原档复核</h3><p>恢复原档后继续算电费，核对末端库温、回风与功率。师傅确认后再试点，每 15 分钟用新读数复算，按整段同表电费验收。</p></div>
 </div>
 <p class="note">当前缺少同回路 15 分钟电量、面板档位与许可记录。现场调参和实测降费待验证。页面只做核对，数据保留在当前页面。</p>
-<div class="links"><a href="history_template.csv" download>实测记录表</a><a href="plan_template.csv" download>计划与许可表</a><a href="permit_template.json" download>算法参数模板</a><a href="meter.html?v=cost1">先核对 24 个小时</a></div>
+<div class="links"><a href="history_template.csv" download>实测记录表</a><a href="plan_template.csv" download>计划与许可表</a><a href="permit_template.json" download>算法参数模板</a><a href="meter.html?v=recovery1">先核对 24 个小时</a></div>
 </section>
-</main><script src="strategy-data.js?v=cost1"></script><script src="strategy.js?v=cost1"></script></body></html>
+</main><script src="strategy-data.js?v=recovery1"></script><script src="strategy.js?v=recovery1"></script><script src="cycle.js?v=recovery1"></script></body></html>
