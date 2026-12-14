@@ -1,0 +1,50 @@
+[hidden]{display:none!important}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:500}
+button svg{width:16px;height:16px;flex-shrink:0}button:disabled{opacity:.55;cursor:default;transform:none}a{color:var(--blue);text-underline-offset:3px}
+.workspace{display:grid;grid-template-columns:326px minmax(0,1fr);gap:16px}
+.report{display:flex;flex-direction:column;min-width:0;padding-bottom:16px}.controls{align-self:start}.controls.box{padding:19px 20px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 14px;margin-top:14px}
+.fields label{display:grid;gap:4px;min-width:0;color:#405977;font-size:13px}
+.wide{grid-column:1/-1}label.fieldline{grid-template-columns:1fr 49%;align-items:center}.controls select{padding:0 8px;width:100%}
+input[type=number]{display:block;width:100%;font-size:14px;line-height:1.25;height:36px;border-radius:7px;padding:6px 8px;border:1px solid #c8d8ea;background:#f9fbff;color:#142f53;cursor:text;transition:background .18s,box-shadow .18s,border-color .18s}
+input[type=number]:hover{border-color:#729cdf}input[type=number]:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px #165fe21a;outline:none}
+.controls h3{font-size:15px;margin:16px 0 0;border-top:1px solid var(--line);padding-top:12px}.controls h3 span{font-size:12px;color:var(--dim);font-weight:450;margin-left:5px}
+.prices{margin-top:9px;gap:9px 12px}.prices label{grid-template-columns:30px 1fr;align-items:center}
+.extra{margin:10px 0}.extra summary{color:var(--blue);font-size:13px;font-weight:500;padding:7px 1px;border-radius:6px}.extra .fields{margin:5px 4px 14px}.extra .fieldline{grid-template-columns:1fr 29%}
+.primary{background:var(--blue);width:100%;color:#fff;min-height:41px;border:1px solid #155ad4;box-shadow:0 3px 7px #1664d01a}
+.primary:hover{color:#fff;background:#104eb6}
+.summary{background:linear-gradient(107deg,#f5f9ff,#fff 55%)}.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+.numbers div{padding-left:clamp(12px,1.6vw,22px);display:grid;gap:5px}.numbers div+div{border-left:1px solid var(--line)}.numbers div:first-child{padding-left:0}
+.numbers span,#state,.hint,.origin,.legend{color:var(--dim);font-size:13px}.numbers b{font-size:clamp(21px,2.16vw,29px);line-height:1.2;letter-spacing:-.4px;overflow-wrap:anywhere;font-weight:620}
+.numbers div:first-child b{color:var(--blue)}
+#verdict,#insight,#notice{border-radius:9px;background:#ecf4ff;color:#214f88;padding:10px 13px;font-size:13px;line-height:1.7;min-height:42px}
+#notice{margin:0 0 14px}#verdict.bad,#notice.bad{background:#fff2e2;color:#944616}
+.plot{flex:1;display:flex;flex-direction:column;margin-bottom:10px}.legend{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;margin-top:12px}.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:'';width:11px;height:9px;border-radius:2px;background:#a9c1e0}.legend span+span:before{background:#1968df}
+.legend b{font-weight:580;color:var(--fg)}.canvas{position:relative;min-height:210px;flex:1;margin:15px 0 10px}
+.canvas canvas{position:absolute;inset:0}#pending{position:absolute;inset:0;display:grid;place-items:center;background:#fffc;color:var(--dim);font-size:14px}
+#insight{background:#f4f7fb;color:#345273}.origin{padding:0 4px;line-height:1.75}.origin a{white-space:nowrap}.hint{margin-top:10px}
+#sheet{scroll-margin-top:12px}.scroll{max-height:490px;position:relative;margin-top:12px}th,td{padding:8px 9px}thead th{position:sticky;top:0;z-index:3}tbody td:first-child,thead th:first-child{position:sticky;left:0;background:white;z-index:2;box-shadow:1px 0 #e9eef6}thead th:first-child{background:#f6f9fd;z-index:4}
+#edit input[type=number]{width:83px;margin-left:auto;text-align:right;height:32px}#edit select{width:80px;min-height:32px;padding:0 8px}#edit input[type=checkbox]{display:block;margin:auto}#edit td:nth-child(6),#ticks td:nth-child(4){color:var(--blue);font-weight:630}
+#edit tr:focus-within td{background:#f0f6ff}
+@media(min-width:751px) and (max-width:1000px){.workspace{grid-template-columns:296px minmax(0,1fr);gap:12px}.controls.box{padding:16px}.numbers{grid-template-columns:1fr 1fr;gap:16px}.numbers div:nth-child(3){padding-left:0;border:0}}
+@media(max-width:750px){
+ .workspace{display:block}.controls.box{padding:16px}.fields{gap:10px 12px}.controls .fields input,.controls .fields select{font-size:16px}
+ .tools{gap:6px}.tools button,#download{font-size:13px;padding:0 9px;gap:5px}.tools button{flex:1 0 auto}
+ .plot .line{gap:10px}.numbers{grid-template-columns:1fr 1fr;gap:14px 6px;margin:15px 0}.numbers div:nth-child(3){padding-left:0;border:0}
+ .numbers b{font-size:23px}.canvas{min-height:220px}.legend{gap:7px 14px;font-size:12px}.titles,.line{gap:9px}
+ #detail button,#tabs button{padding:0 10px}.hint{line-height:1.75}.scroll{max-height:55vh}
+ #hour th,#hour td{padding:8px}#sheet .titles{flex-wrap:wrap}.extra .fieldline{grid-template-columns:1fr 29%}
+}
+@media(max-width:430px){.tools button{font-size:12px;padding:0 7px}.tools button svg{width:14px}.prices label{grid-template-columns:28px 1fr}.prices input[type=number]{padding:4px}}
+@media(max-width:365px){.tools button svg{display:none}.controls.box{padding:14px 12px}.controls .fields.prices label{display:grid;grid-template-columns:1fr}#tabs button,#detail button{padding:0 8px}}
+@media(prefers-reduced-motion:no-preference){
+ .workspace>.box,.report>.box,#sheet,.extra[open] .fields,.scroll:not([hidden]),#notice:not([hidden]){animation:entry .22s ease both}
+ .extra::details-content{block-size:0;overflow:clip;transition:block-size .23s ease,content-visibility .23s allow-discrete;interpolate-size:allow-keywords}
+ .extra[open]::details-content{block-size:auto}
+ .origin a{transition:color .16s}.origin a:hover{color:#0a418d}#edit input[type=checkbox]{transition:transform .18s}#edit input[type=checkbox]:hover{transform:scale(1.1)}#edit input[type=checkbox]:active{transform:scale(.95)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#tableState{font-size:14px;font-weight:530;margin-top:13px;color:#184e9e}#sheet .hint{margin-top:5px}
+#edit input:invalid{border-color:#c56e34}#edit input[type=number]{max-width:none}
+@media(max-width:750px){.summary{scroll-margin-top:15px}.numbers b{letter-spacing:-.2px}}

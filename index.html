@@ -1,31 +1,81 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>冷库制冷排程对比 - ZiYor</title>
-<meta name="referrer" content="no-referrer">
-<meta name="description" content="比较六种冷库制冷排程的模拟电费、运行时长和库温，查看试点需求、技术路线与现场验证方法。">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=excel-23a7a6af"></head><body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=excel-23a7a6af">排程对比</a><a href="requirements.html?v=excel-23a7a6af">需求文档</a></div></nav></header><main>
-<div class="head"><div class="titles"><h1>制冷排程效果对比</h1><span class="status">14 天模拟</span></div>
-<div class="tools"><label>库温变化速度<select id="speed"><option value="1">标准 · 1.00 倍</option><option value=".75">较慢 · 0.75 倍</option><option value="1.25">较快 · 1.25 倍</option><option value="0">全部工况</option></select></label>
-<label>每小时调整<select id="limit"><option value="15">最多增减 15 分钟</option><option value="30">最多增减 30 分钟</option></select></label></div></div>
-<div class="box kpis" id="kpis" aria-live="polite"></div>
-<section class="box"><div class="line"><h2>14 天制冷电费</h2>
-<div class="tools"><label class="check"><input type="checkbox" id="clean">只看六种方案均未越界的工况</label>
-<label>对比方案<select id="focus"></select></label></div></div>
-<div class="scroll" tabindex="0" aria-label="六种算法的温度和电费">
-<table class="results"><thead><tr><th>运行方式</th><th>平均电费（元）</th><th>电费降幅 · 目标 10%</th><th>平均用电（度）</th><th>库温越界组数</th><th>达标组数</th></tr></thead><tbody id="scores"></tbody></table></div>
-<p id="insight" class="note"></p></section>
-<section class="box">
-<div class="line"><h2>各组降费率</h2><div class="sub" id="scope"></div></div>
-<div id="key" class="keys"></div><div class="chart"><canvas id="bars" role="img" aria-label="分组节费对比"></canvas></div>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>制冷排程试算 - ZiYor</title>
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=day01"><link rel="stylesheet" href="planner.css?v=day01">
+</head><body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=day01">排程试算</a><a href="history.html?v=day01">14 天回放</a><a href="requirements.html?v=day01">需求文档</a></div></nav></header>
+<main>
+<div class="head"><div class="titles"><h1>制冷排程试算</h1><span class="status">单日模拟</span></div>
+<div class="tools"><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入文件">
+<button id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入 Excel / CSV</button><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>导出输入</button><button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>恢复示例</button></div></div>
+<noscript>请启用 JavaScript 以运行排程试算。</noscript>
+<p id="notice" role="status" hidden></p>
+<div class="workspace">
+<section class="box controls">
+<div class="line"><h2>运行条件</h2><span id="source" class="pill">七月样本</span></div>
+<div class="fields">
+<label class="wide fieldline">试算日期<select id="date"></select></label>
+<label>入库量 · 箱<input type="number" id="incoming" min="0" max="100000" step="1"></label>
+<label>出库量 · 箱<input type="number" id="outgoing" min="0" max="100000" step="1"></label>
+<label>起始库温 · ℃<input type="number" id="initial" step="0.1"></label>
+<label>机组功率 · kW<input type="number" id="kw" min="1" max="3000" step="1"></label>
+<label>温度下限 · ℃<input type="number" id="lower" min="-35" max="-5" step="0.1"></label>
+<label>温度上限 · ℃<input type="number" id="upper" min="-35" max="-5" step="0.1"></label>
+<label class="wide fieldline">每小时可调时长<select id="adjust"></select></label>
+</div>
+<h3>分时电价 <span>元 / 度</span></h3>
+<div class="fields prices">
+<label>谷<input id="rate0" type="number" min="0" max="20" step="any"></label>
+<label>平<input id="rate1" type="number" min="0" max="20" step="any"></label>
+<label>高峰<input id="rate2" type="number" min="0" max="20" step="any"></label>
+<label>尖峰<input id="rate3" type="number" min="0" max="20" step="any"></label>
+</div>
+<details class="extra"><summary>环境与作业参数</summary><div class="fields">
+<label>室外日均温 · ℃<input id="outside" type="number" min="-25" max="50" step="0.5"></label>
+<label>相对湿度 · %<input id="humidity" type="number" min="0" max="100" step="1"></label>
+<label>作业开始 · 时<input id="begin" type="number" min="0" max="23" step="1"></label>
+<label>作业结束 · 时<input id="finish" type="number" min="1" max="24" step="1"></label>
+<label class="wide fieldline">180 kW 每 10 分钟降温 · ℃<input id="cooling" type="number" min="0.01" max="1" step="0.01"></label>
+</div></details>
+<button class="primary" id="run"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>重新试算</button>
 </section>
-<section class="box"><div class="line"><h2>每 15 分钟运行记录</h2><div class="tools"><select id="trial" aria-label="回放工况"></select><select aria-label="回放日期" id="day"></select><div class="toggle" id="metric"><button data-i="1" aria-pressed="false">时长</button><button data-i="2" aria-pressed="true">用电量</button><button data-i="3" aria-pressed="false">电费</button><button data-i="4" aria-pressed="false">库温</button></div></div></div><div id="legend" class="keys"></div><div class="chart"><canvas id="line" role="img" aria-label="当天原排程和选中策略的变化"></canvas></div><p id="daily" class="note"></p><a class="raw-day" id="raw-day" href="requirements.html?v=excel-23a7a6af#temperature">查看当天实测库温</a></section>
-<details class="box"><summary>分组明细与温度记录</summary><div class="detail"><div class="scroll" tabindex="0"><table><thead><tr><th>工况</th><th>原排程电费（元）</th><th>所选方案电费（元）</th><th>降费率</th><th>原排程越界点</th><th>方案越界点</th><th>判定</th></tr></thead><tbody id="checks"></tbody></table></div></div></details>
-<details class="box"><summary>客户实测库温与仿真条件</summary><div class="detail">
-<p><b>实测库温</b>　使用客户一个月内 744 个整点的库温和回风记录。前 8 天训练，后 15 天选取 103 个峰段起报窗口，预测随后 3 个整点的最高温。</p>
-<div class="scroll"><table><thead><tr><th>实测回放</th><th>平均绝对误差</th><th>低估超过 0.3 °C</th><th>最大低估</th></tr></thead><tbody id="real"></tbody></table></div>
-<p><b>排程仿真</b>　使用客户分时电价、起始库温和历史参考温度。出入库箱数用于生成模拟作业计划。天气、门开时长的替代变量、机组功率、运行时间、化霜和后续库温均为模拟。温度范围设为 −21 至 −18 °C。仿真只跟踪一个代表最暖测点的温度，未模拟货物芯温。</p>
-<p><b>运行条件</b>　每种热响应速度各运行 8 次，三种速度共用 8 组天气和作业扰动。库温变化速度倍数同时改变降温与回温速度。标准档设定等效功率 180 kW，每多运行 10 分钟，温度降低 0.12 °C。每 15 分钟重新计算一次，运行时长以 5 分钟为单位。</p>
-<p><b>对照方式</b>　原排程按师傅的错峰方式模拟，叠加各方案共用的温控保护。放宽可调时长也会改变原排程的补冷用电。旧版动态规划用前 16 天的平均库温提前排程。四种滚动方案共用相同的热模型和约束，分别使用时段均值、线性模型、LightGBM 及定期重训的 LightGBM 预测热负荷。线性模型与树模型使用相同的天气及作业计划。</p>
-<p><b>计费与达标</b>　电费按电量乘以对应电价逐时累加。期末比起点偏暖的部分按谷价折算补冷，偏冷部分不计收益。降费率取各组电费合计的差额除以原排程电费（元）合计。达标要求费用下降至少 10%，且原排程和对比方案均无温度越界。机组状态与电表实测仍待现场校准。</p>
-</div></details></main><script src="chart.umd.js"></script><script src="simulation.js"></script><script src="compare.js?v=excel-23a7a6af"></script></body></html>
+<div class="report">
+<section class="box summary">
+<div class="line"><h2>当日电费</h2><span id="state" role="status">正在加载求解器</span></div>
+<div class="numbers" id="kpis">
+<div><span id="pctLabel">模拟降费率</span><b id="pct">—</b></div><div><span>原排程 · 元</span><b id="before">—</b></div>
+<div><span>优化后 · 元</span><b id="after">—</b></div><div><span id="deltaLabel">节省 · 元</span><b id="delta">—</b></div>
+</div>
+<p id="verdict" role="status">正按当前输入计算 96 个时段</p>
+</section>
+<section class="box plot">
+<div class="line"><h2 id="chartTitle">逐时开机时长</h2>
+<div class="toggle" id="tabs" aria-label="对比指标"><button data-mode="minutes" aria-pressed="true">开机</button><button data-mode="cost" aria-pressed="false">电费</button><button data-mode="kwh" aria-pressed="false">用电</button><button data-mode="temp" aria-pressed="false">库温</button></div></div>
+<div class="legend"><span>原排程 <b id="oldTotal"></b></span><span>优化后 <b id="newTotal"></b></span></div>
+<div class="canvas"><canvas id="graph" role="img" aria-label="原排程与优化排程对比，数值可在下表查看"></canvas><p id="pending">正在计算</p></div>
+<p id="insight"></p>
+</section>
+<p class="origin"><span id="explain"></span> <a id="raw" href="requirements.html?v=day01#temperature">查看已有数据</a></p>
+</div>
+</div>
+<section id="sheet" class="box">
+<div class="line"><div class="titles"><h2 id="tableTitle">逐时输入与排程</h2><div class="toggle" id="detail"><button aria-pressed="true" data-view="hour">逐小时</button><button aria-pressed="false" data-view="quarter">15 分钟</button></div></div>
+<button id="download" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出排程</button></div>
+<p id="tableState"></p>
+<p class="hint" id="hint">可以直接修改下表。原开机时长按 5 分钟递增，勾选化霜时段后保留该小时原排程。</p>
+<div class="scroll" id="hour" tabindex="0" aria-label="逐小时输入与结果"><table><thead><tr><th>时段</th><th>电价档位</th><th>原开机 · 分</th><th>固定用电 · 度</th><th>化霜锁定</th><th>优化后 · 分</th><th>增减 · 分</th><th>原电费 · 元</th><th>优化后 · 元</th><th>期末库温 · ℃</th></tr></thead><tbody id="edit"></tbody></table></div>
+<div class="scroll" id="quarter" tabindex="0" aria-label="15 分钟排程明细" hidden><table><thead><tr><th>时段</th><th>元 / 度</th><th>原开机 · 分</th><th>优化后 · 分</th><th>原用电 · 度</th><th>优化后 · 度</th><th>原电费 · 元</th><th>优化后 · 元</th><th>原库温 · ℃</th><th>优化后 · ℃</th></tr></thead><tbody id="ticks"></tbody></table></div>
+</section>
+<details class="box"><summary>导入格式与试算规则</summary>
+<div class="detail">
+<p><b>更换数据</b>　导出输入可获得当前 24 行 CSV。修改后单独导入，日期和运行参数各行保持一致。也可同时选择原格式的用电及库温、入库、出库 Excel。文件仅在本机读取，单个不超过 5 MB。刷新后恢复示例。</p>
+<p><b>数据来源</b>　起始库温取当天零点四个库房测点的最高值，出入库量按当日明细求和。月度分摊表没有逐时电量。切换日期仅更新库温和箱数，其余输入沿用当前设置。固定用电指与开机时长无关的用电。</p>
+<p><b>计算方式</b>　线性热负荷模型按室外温湿度、作业时段、箱数和化霜预测库温。模型系数来自仿真实验。机组功率和降温能力按比例折算。原开机时长均摊到每小时的四个时段。混合整数规划按 5 分钟分配开机时间，以全天电费最低为目标。</p>
+<p><b>比较条件</b>　逐段电费等于机组与固定用电量之和乘当段电价。优化排程需满足每 15 分钟的温度限制，且日末库温不高于原排程。原排程越界时改用起始库温作为日末上限，仅展示费用差。单日试算未连接设备，14 天回放使用独立的历史仿真结果。</p>
+</div></details>
+</main>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="chart.umd.js"></script>
+<script src="engine.js?v=day01"></script><script src="inputs.js?v=day01"></script><script src="planner.js?v=day01"></script>
+</body></html>
