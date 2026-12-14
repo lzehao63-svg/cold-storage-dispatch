@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="forward.css?v=roll1"><title>冷库制冷降费评估 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=pilot1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=roll1">降费评估</a><a href="history.html?v=roll1">库温回测</a><a href="requirements.html?v=roll1">需求文档</a><a href="trial.html?v=roll1">试点核算</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=meter1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=meter1">降费评估</a><a href="history.html?v=meter1">库温回测</a><a href="requirements.html?v=meter1">需求文档</a><a href="trial.html?v=meter1">试点核算</a><a href="meter.html?v=meter1">核表测算</a></div></nav></header>
 <main>
 <div class="head"><div class="titles"><h1>制冷电费评估</h1><span class="pill">目标降费 10%</span></div>
 <div class="tools"><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入电表或库温文件">
@@ -37,7 +37,7 @@
  <div class="metric wide" id="fCurrent"></div>
  <p id="fReason"></p><div class="line" id="fFoot"><span id="fRef"></span><button id="fSee" aria-expanded="false" aria-controls="fOutcome">查看后续实测</button></div>
  <div id="fOutcome" hidden></div></div>
- <div class="line"><strong id="fSummary"></strong><div class="tools"><button id="fExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>逐时回测</button><button id="fJump">查看温度曲线</button></div></div>
+ <div class="line"><strong id="fSummary"></strong><div class="tools"><a href="meter.html?v=meter1">等次数核表对比</a><button id="fExport"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>逐时回测</button><button id="fJump">查看温度曲线</button></div></div>
  <div id="fCompare" class="scroll" tabindex="0" aria-label="相同历史记录下三种方法的筛选结果"></div>
  <p id="fDetail" class="scope"></p>
  <details id="fCandidates"><summary>逐段核对电表与谷电时段</summary>

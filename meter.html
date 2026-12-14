@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>核表测算 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="meter.css?v=meter1"><link rel="stylesheet" href="tabs.css?v=meter1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=meter1">降费评估</a><a href="history.html?v=meter1">库温回测</a><a href="requirements.html?v=meter1">需求文档</a><a href="trial.html?v=meter1">试点核算</a><a aria-current="page" href="meter.html?v=meter1">核表测算</a></div></nav></header>
+<main>
+<div class="head"><div class="titles"><h1>核表测算</h1><span class="pill" id="scopeName">七月实测</span></div>
+<div class="tools"><button id="combined" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载合并取数表</button><button id="pickTemp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>更换库温表</button><input type="file" hidden id="temperature" accept=".csv,.xlsx" aria-label="导入整点温度表"><button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>恢复七月记录</button></div></div>
+<p class="readout" role="status" id="notice">正在按决策时点重算</p>
+<div id="body" hidden>
+<section class="box" id="sampling">
+<div class="line"><h2>每个谷段前只查一次</h2>
+<div class="tools"><label>同步降温至少<select id="step"><option value="0.1">0.1 ℃</option><option value="0.2">0.2 ℃</option><option value="0.3">0.3 ℃</option></select></label>
+<button id="comparison"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出逐次对照</button></div></div>
+<p class="scope" id="checkRange"></p>
+<div class="bars" id="comparisonRows"></div>
+<div class="compare"><p id="compareNote"></p><button id="jumpDuel">核对分歧时段</button></div>
+<details><summary>逐次查看选中的时段和实测结果</summary><div class="scroll" tabindex="0" aria-label="逐次核表结果" id="runs"></div></details>
+<details><summary>选时依据</summary><div class="detail">
+<p>谷电前 4 个整点有一次核表机会，未提前选中则查最后一小时。命中要求下一小时库房和回风两组各至少 3 支探头达到所选降幅。只查表，保持原操作。偏暖按选中后至谷电首小时结束的实测最高温超过前 16 日第 95 百分位统计。</p>
+<p>固定时刻取前 16 日各组命中最多的时刻。历史均温法在当时四支库房探头的均温不低于此前完整日平均值时核表。概率法在预测降温概率至少 50% 时核表。动态选时按各时点的历史打分估计继续等待的价值。</p>
+<p>相似工况法查询此前日期里八支探头温度最接近的时刻，用这些时刻下一小时的同步降温比例乘以当时至谷电的价差。达到继续等待的参考值即选中。第 9 日起积累历史打分，第 17 日起对照。价差仅影响选择顺序。</p></div></details>
+</section>
+<section class="box" id="check">
+<div class="line"><h2 id="checkTitle">核对可移峰时段的电费上限</h2><label>核表清单<select id="model"><option value="guard">双模型复核</option><option value="candidate">热响应模型</option><option value="duel" id="duel">对比两种方法</option></select></label></div>
+<p id="explain" class="scope"></p>
+<div class="layout2">
+<div class="meterInput">
+<div class="line"><div class="toggle" id="method"><button data-type="hour" aria-pressed="true">小时用电量</button><button data-type="counter" aria-pressed="false">累计表读数</button><button data-type="quarter" aria-pressed="false">15 分钟电量</button></div><span id="progress"></span></div>
+<div id="entries" aria-label="同一回路实测度数"></div>
+<div class="tools imports"><button id="blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载取数表</button><button id="pickMeter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入电表</button><input type="file" hidden id="meter" accept=".csv,.xlsx" aria-label="导入核表明细"><button id="clear">清空本组</button></div>
+<p class="scope" role="status" id="fileMsg"></p>
+</div>
+<div class="bill">
+<h2 id="billTitle">同一制冷回路月账单</h2>
+<div class="billFields" id="billFields"><label>电量电费 · 元<input id="cost" type="text" inputmode="decimal" placeholder="未含基本费等"></label><label>月电量 · 度<input id="q" type="text" inputmode="decimal" placeholder="可单独填写"></label></div>
+<label class="confirm"><input type="checkbox" id="same"><span id="confirmText">已核对电表范围和账期一致</span></label>
+<div class="metric" id="summary"></div>
+<p class="readout" role="status" id="decision"></p>
+<button id="download" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出测算明细</button>
+</div></div>
+<details><summary>计量范围与计算依据</summary><div class="detail">
+<p>这里沿用<a href="./?v=meter1#forward">谷电前的值班建议</a>，按默认 0.1 ℃ 同步降温判据和历史温度参考线筛选，限定每个谷段前 4 小时。上方等次数比较仅用于验证查表方法。合并取数表包含双模型清单和两种方法选时不同的小时。上传一次后可直接切换清单，刷新页面清空。上传支持 Excel 或 UTF-8 CSV。15 分钟明细可直接导入已填电量及回路编号的现场记录表。</p>
+<p>按七月电价，谷、平、高峰、尖峰分别为 0.345960、0.632043、1.037326、1.132687 元/度。累计表按实际电量度数抄录，先核实倍率。不同电表、换表和读数倒退的记录需分开核对。</p>
+<p>设这些小时全部等电量移到谷段能省 S 元。S 等于各小时实测电量与各自谷电价差乘积之和。有电量电费 C 时上限为 S ÷ C。只有同回路月电量 Q 时，原电费至少为 Q 乘谷电价再加 S，据此得到宽松上限。若容量、补冷和温控有额外要求，实际可移量仍需现场核实。</p></div></details>
+</section>
+<section class="box" id="capacity">
+<div class="line"><h2>仅靠这批时段实现整月降费 10% 的门槛</h2><span class="pill" id="source"></span></div>
+<p class="scope" id="powerInfo"></p>
+<div id="capacityRows"></div>
+<details><summary>功率下限的含义</summary><div class="detail">
+<p>假定总用电量不变，每个原小时最多延后 4 小时，同一谷电小时的补冷量共用额度。表中是整批移峰对任一小时最大增量或减量所要求的最低值。扩展接收时段仅用于容量比较，超出原预测截止时间的部分需重新核对温控。</p>
+<p>若原电费未知，谷电价乘整月用电量再除以 9，得到降费 10% 至少需要的价差金额。将其除以各谷段可共同使用的最高价差之和，得到共同调节功率的必要下限。未计入前半月未筛选的其他机会。</p>
+</div></details>
+</section>
+</div></main>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script>
+<script src="assessment.js?v=roll1"></script><script src="field-input.js?v=meter1"></script><script src="cumulative.js?v=pilot1"></script><script src="thermal.js?v=roll1"></script>
+<script src="partial.js?v=meter1"></script><script src="meter-ui.js?v=meter1"></script></body></html>

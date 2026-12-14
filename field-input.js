@@ -148,5 +148,5 @@ const Logs=(()=>{
     if(byBand){ret.volumes=byBand.e;ret.p=byBand.p;ret.period='四档汇总'}
     return ret;
  }
- return {template,four,monthly,roomHeader,read};
+ return {template,four,monthly,roomHeader,read,iso,sheets};
 })();
