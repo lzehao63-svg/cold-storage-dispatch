@@ -1,0 +1,29 @@
+#workbooks{margin:15px 0 13px;border-top:1px solid #e3eaf3;padding-top:9px;scroll-margin-block:20px}
+.book-bar,.book-list,.book-list button,.get-all{display:flex;align-items:center}
+.book-bar{justify-content:space-between;gap:8px}
+.book-bar h3{font-size:16px;margin:0;color:#173352;line-height:1.5}
+.book-bar h3 small{font-size:13px;color:#5c718a;font-weight:500;padding-left:4px}
+.book-list{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:10px;margin-top:7px}
+.book-list button,.get-all{gap:9px;color:#1559ba;font-size:14px;font-weight:540}
+.get-all{border:none;min-height:34px;padding:5px 8px}
+.book-list button{min-height:43px;background:#fff;border:1px solid #d5e1f1;justify-content:flex-start;color:#203c5c;padding:9px 12px;text-align:left}
+.book-list svg:first-child{color:#0d8667}.book-list svg:last-child{margin-left:auto;color:#195fca}
+#workbooks button:hover{background:#edf5ff;border-color:#a8c8fa;color:#114fb1}
+.book-list button:hover svg:last-child{transform:translateY(2px)}
+.book-list svg{transition:transform .2s;flex:none}
+#book-status{color:#44607b;font-size:13px;margin-top:8px}
+#book-status:empty,#book-error:empty{display:none}
+#book-status.failed,#book-error{color:#a84217}
+#book-status:not(:empty){animation:entry .18s ease-out}
+#book-access{border:0;border-radius:16px;padding:23px 25px;width:min(425px,92vw);color:#163351;box-shadow:0 15px 60px #0a244127}
+#book-access[open]{animation:entry .18s ease-out}
+#book-access::backdrop{background:#10233e66;backdrop-filter:blur(2px)}
+#book-access p{font-size:14px;line-height:1.75;margin:13px 0;color:#45607d}
+#book-access label{display:block;margin:15px 0 6px;color:#263f5e;font-weight:530}
+#book-code{font:inherit;color:inherit;cursor:text;display:block;width:100%;height:42px;padding:7px 10px;background:white;border:1px solid #b5c8e0;border-radius:8px}
+#book-accept{width:100%;margin-top:15px;background:#185ed0;border-color:#185ed0;color:white;font-weight:550}
+#book-accept:hover{background:#0d4fb5}
+#book-dismiss{display:grid;place-items:center;padding:5px;width:32px;min-height:32px;background:#f1f6fc;border:none}
+#book-error{margin-top:9px;font-size:13px}
+@media(max-width:660px){.book-list{grid-template-columns:1fr;gap:6px}.book-list button{min-height:40px;padding:7px 11px}.book-bar h3{font-size:15px}.get-all{padding:4px 2px}#book-access{padding:17px}#book-code{font-size:16px}}
+@media print{#workbooks,#book-access{display:none}}

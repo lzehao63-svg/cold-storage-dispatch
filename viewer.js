@@ -94,6 +94,7 @@ function render(){
  dialog.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===(air?'air':'room'))));
  el('vTable').className=t?'temp-table':s?'stock-table':mode;
  if(t)temp();else if(mode==='power')power();else if(mode==='tariff')price();else stock();
+ if(!original && window.attachWorkbook)window.attachWorkbook(mode);
  if(original){
     el('viewHeading').textContent=original.title;
     el('vChip').textContent=original.room+' 库';el('vSource').hidden=false;
