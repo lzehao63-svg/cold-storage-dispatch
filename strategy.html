@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>调参核对 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="strategy.css?v=cost1"><link rel="stylesheet" href="tabs.css?v=cost1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=cost1">降费评估</a><a href="history.html?v=cost1">库温回测</a><a href="requirements.html?v=cost1">需求文档</a><a href="trial.html?v=cost1">试点核算</a><a href="meter.html?v=cost1">核表测算</a><a aria-current="page" href="strategy.html?v=cost1">调参核对</a></div></nav></header>
+<main>
+<div class="head"><div class="titles"><h1>调参核对</h1><span class="pill">离线评估</span></div>
+<div class="tools"><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置</button><button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出现场核对表</button></div></div>
+<div class="split">
+<section class="box">
+<div class="line"><h2>面板可调范围</h2><span class="tag" id="level">待现场确认</span></div>
+<p class="intro">沿用师傅现有的谷电错峰操作，每次只比较一类调整。</p>
+<div id="items">
+<label><span>电费结算</span><select id="bill"><option value="">待确认</option><option value="tou">同回路分时计费</option><option value="flat">固定均价结算</option><option value="shared">共用机组分摊待核</option></select></label>
+<label><span>批准的调整</span><select id="action"><option value="">待确认</option><option value="locked">保持原操作</option><option value="timing_only">仅移动运行时段</option><option value="duration">调整时段与时长</option><option value="target_c">单独比较温度设定值</option></select></label>
+<div id="targets" hidden>
+<label>最低设定 ℃<input id="low" type="number" step="any"></label>
+<label>最高设定 ℃<input id="high" type="number" step="any"></label>
+<label>步长 ℃<input id="step" type="number" step="any" min="0"></label>
+</div>
+</div>
+<p id="allowed" class="readout" role="status"></p>
+<dl><div><dt>现场定限</dt><dd>货温、库温、湿度、最短启停间隔、切换次数和功率上限。现场确认后作为约束。</dd></div>
+<div><dt>本轮锁定</dt><dd>报警、保护联锁、压力保护、化霜终止条件、探头校准。回差、风机频率和机组级别参数保留现值。</dd></div>
+<div><dt>只读记录</dt><dd>电价、开门、出入库、环境温度和实测电量。</dd></div></dl>
+</section>
+<section class="box">
+<div class="line"><h2>每移出一度电的价差</h2><span class="pill">七月价表</span></div>
+<p class="intro">按等量转到谷电计算。实际收益还需扣除预冷、补冷额外用电及其他增支。</p>
+<div id="spreads"></div>
+<p id="billing" class="note"></p>
+<div class="line subhead"><h2>整段电费对照</h2><a href="trial.html?v=cost1">按四档电量核算</a></div>
+<div id="fees">
+<label>原操作电费 · 元<input id="old" type="number" min="0" step="any" placeholder="含预冷和补冷"></label>
+<label>试点电费 · 元<input id="new" type="number" min="0" step="any" placeholder="同回路、同周期"></label>
+<label>其他费用增减 · 元<input id="extra" type="number" step="any" placeholder="无变化填 0"></label>
+</div>
+<p class="note">前两项填可比班次的电量电费。需量等其他费用按试点减原操作填写。</p>
+<div class="return" role="status"><div><span>电量电费降幅</span><b id="saving">—</b></div><div><span>净节省金额</span><b id="net">—</b></div></div>
+<p class="note" id="verifier"></p>
+</section>
+</div>
+<section class="box" id="models">
+<div class="line"><h2>七月实测 · 模型交叉回验</h2><div class="tools"><label for="period">预测起点</label><select id="period"><option value="peak">16–22 时</option><option value="all">全天</option></select><button id="show" aria-pressed="false">全部 12 种方案</button></div></div>
+<p id="message" class="intro"></p>
+<div class="scroll" tabindex="0" aria-label="模型回验结果"><table><thead><tr><th>三小时最高库温预测</th><th>平均误差 ℃</th><th>低估超过 0.3℃</th><th>最大低估 ℃</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note">7 月 17–31 日逐日更新，平均误差取绝对值。0.3℃ 用于比较预测偏差，现场温限单独确认。原操作记录只能回验温度预测。</p>
+<details><summary>每日组合权重</summary><div class="detail">
+<p>第一层按前八天已经完成的预测误差分配权重。第二层把复核结果一起比较，提高低估高温的代价。15 天中有 13 天全部沿用原高温复核。</p>
+<div class="scroll" tabindex="0" aria-label="每日模型权重"><table><thead><tr><th>七月</th><th>岭回归</th><th>随机树</th><th>梯度提升</th><th>支持向量</th><th>第二层原复核占比</th></tr></thead><tbody id="weights"></tbody></table></div></div></details>
+</section>
+<section class="box" id="plan"><h2>从预测到调参</h2>
+<div class="stepset">
+<div><h3>01　确定可选动作</h3><p>按原计划、批准档位和历史转换记录取交集。缺少许可或电量时保留原操作。</p></div>
+<div><h3>02　交叉计算电费</h3><p>离线程序用全段、前半段、后半段分别估计温度响应和档位功率。九种组合都满足约束时，按其中最低的净节省选方案。</p></div>
+<div><h3>03　回到原档复核</h3><p>锁定恢复时段，核对末端库温和回风。师傅确认后再试点，每 15 分钟用新读数复算，按整段同表电费验收。</p></div>
+</div>
+<p class="note">当前缺少同回路 15 分钟电量、面板档位与许可记录。现场调参和实测降费待验证。页面只做核对，数据保留在当前页面。</p>
+<div class="links"><a href="history_template.csv" download>实测记录表</a><a href="plan_template.csv" download>计划与许可表</a><a href="permit_template.json" download>算法参数模板</a><a href="meter.html?v=cost1">先核对 24 个小时</a></div>
+</section>
+</main><script src="strategy-data.js?v=cost1"></script><script src="strategy.js?v=cost1"></script></body></html>

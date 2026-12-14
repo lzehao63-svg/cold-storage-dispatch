@@ -1,0 +1,19 @@
+{
+  "scope": "",
+  "approval_ref": "",
+  "start": "",
+  "until_exclusive": "",
+  "adjustment": "",
+  "billing": "",
+  "operation_reviewed": false,
+  "limits_reviewed": false,
+  "recovery_quarters": null,
+  "max_changes": null,
+  "min_hold_quarters": null,
+  "max_average_kw": null,
+  "min_room_c": null,
+  "max_room_c": null,
+  "target_grid_c": null,
+  "approved_modes": {},
+  "approved_edges": []
+}
