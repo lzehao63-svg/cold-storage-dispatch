@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>压缩机与风机联合核算 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="joint.css?v=joint1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
+<main class="ten joint">
+<div class="head"><div class="titles"><h1>压缩机与风机联合核算</h1></div><div class="tools"><a href="target.html?v=joint1">移峰门槛</a><a href="joint-review.csv?v=joint1" download="三段核对清单.csv">下载核对清单</a></div></div>
+<section class="box opening">
+<h2>七月制冷用电 <span id="total"></span></h2>
+<div class="facts" id="power"></div>
+<p>压缩机与风机合计占表列制冷电量的 <b id="share"></b>。月表只给了风机一项独立电量，压缩机和蒸发冷的分时能耗仍待核实。</p>
+<div class="basis"><label>电费结算<select id="basis"><option value="unknown">待核实</option><option value="flat">固定均价，沿用表内分摊</option><option value="tou">同一制冷回路分时计费</option></select></label>
+<div id="billing" role="status"></div></div>
+</section>
+<section class="box">
+<div class="line"><h2>优先核查 7 月 5、28、29 日</h2><span class="pill">原始温度与电价</span></div>
+<p>这三天的 15 时和 23 时都在平电时段，库温与回风同步上升。19 时正值尖峰，两组温度同步下降。</p>
+<div class="picker"><label>核对时段<select id="pick"></select></label><span>每段 1 小时 · 原始读数</span></div>
+<div id="stages"></div>
+<p id="condition"></p>
+<details><summary>选取记录的依据</summary><div class="explain">
+<p>七月共 744 个整点。库温与回风各 4 支探头，每组至少 3 支在一小时内同向变化 0.1 ℃ 或以上。以高价降温小时为中心，前后各 4 小时内分别找有同步回温的低价小时。三处都要有完整起止读数。</p>
+<p>39 个高价小时共匹配 64 种组合。按两端中较高的电价计算每度价差，兼顾整个核查区间不重叠，选出 29 组。手记用来确认实际开机、化霜和开门情况。</p>
+<p>按两端较高的电价计算，3 组平电与尖峰的价差为每度 0.500644 元。另有 14 组上午平电前后都能对上谷价时段，价差为每度 0.286083 元。两组价差都不受前后电量分配的影响。</p>
+<p>仅靠这 39 个小时等量移峰，即使用电分布和两端分配都最有利，达到 10% 也需要每小时约 271.31 度的移动能力。此门槛只适用于这组筛选条件。</p>
+</div></details>
+</section>
+<section class="box" id="book">
+<div class="line"><h2>预冷、调节和补冷费用</h2><button id="clear" type="button">清空本组</button></div>
+<p>填写与师傅原操作相比的电量变化。增加填正数，减少填负数，无变化填 0。切换总表与分项会清空本组，刷新会清空所有记录。</p>
+<div class="picker"><label>计量方式<select id="meter"><option value="whole">同一制冷总表</option><option value="split">压缩机、风机及其余负荷分表</option></select></label><span id="focusday"></span></div>
+<div id="ledger"></div>
+<div id="balance" role="status"></div>
+<div id="byPart" hidden></div>
+<details id="allmonth"><summary>核对全月 10% 目标</summary><div class="explain">
+<p>全月只累计填完整的时段。其余时段包括间隔小时、延迟补冷及其他操作变化，费用增加填正数。</p>
+<div class="billinputs"><label>师傅原操作全月制冷电量电费 · 元<input type="text" id="base" inputmode="decimal" placeholder="同一制冷回路"></label>
+<label>其余时段电量电费变化 · 元<input type="text" id="rest" placeholder="含恢复到原工况前的费用"></label></div>
+<label class="check"><input type="checkbox" id="valid">已核对同一回路、同一电价、相近货量及天气，预冷与恢复完整，温湿度和设备保护符合要求</label>
+<div id="month" role="status"></div>
+</div></details>
+</section>
+<section class="box"><h2>现场可调范围</h2>
+<p>先比较面板已批准、历史记录中实际用过的压缩机与风机组合及运行时间。整段成本以制冷总表计算，共用机组按共同服务范围核算。</p>
+<p>温度设定、独立变频、化霜和保护参数保持现场设置。当前尚缺联合档位记录和分时电量，页面只做核算。</p>
+</section>
+</main><script src="joint-data.js?v=joint1"></script><script src="joint.js?v=joint1"></script>
+</body></html>

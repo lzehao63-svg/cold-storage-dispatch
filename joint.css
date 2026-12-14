@@ -1,0 +1,32 @@
+.joint .basis,.joint .picker,.joint .billinputs{display:grid;gap:18px;align-items:end;margin:16px 0;grid-template-columns:1fr 1fr}
+.joint .picker{grid-template-columns:minmax(245px,1.25fr) 1fr}
+.joint .basis{grid-template-columns:minmax(250px,1fr) 2fr;align-items:center;margin-bottom:0}
+.basis #billing,.joint #balance,.joint #month{padding:13px 15px;border-radius:10px;background:#eef5ff;color:#163d75;line-height:1.75}
+.joint #balance,.joint #month{margin-top:16px}
+.joint .picker span{font-size:13px;text-align:right;color:var(--dim);padding-bottom:8px}
+.joint #stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 14px}
+#stages article{border-radius:12px;display:grid;gap:6px;background:#f4f7fb;padding:17px;font-size:13px;color:#466383}
+#stages article:nth-child(2){background:#eaf3ff}
+#stages b{font-size:15px;color:var(--fg)}
+#stages strong{font-size:19px;letter-spacing:-.2px;color:#1555ad;font-weight:600}
+#stages span{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#stages em{font-style:normal}
+.joint .amounts{display:grid;grid-template-columns:1.05fr repeat(3,minmax(0,1fr));gap:12px;margin-top:8px;align-items:center;text-align:center}
+.joint .amounts>:first-child{text-align:left;color:var(--dim)}
+.joint .amounts input{text-align:right;cursor:text}
+.joint .amounts span{font-size:13px;color:var(--dim)}
+.joint .amounts output{padding:7px 9px;background:#f2f6fc;border-radius:7px;overflow-wrap:anywhere;text-align:right}
+.joint .check{display:flex;flex-direction:row;align-items:start;gap:9px;cursor:pointer}
+.joint .check input{width:17px;height:17px;min-height:17px;flex:none;margin:2px 0 0}
+.joint #month.issue,.joint #balance.issue{background:#fff4e5;color:#904a17}
+@media(max-width:760px){.joint #stages,.joint .basis,.joint .billinputs,.joint .picker{grid-template-columns:1fr;gap:10px}.joint .picker span{text-align:left;padding:0}.joint .amounts{gap:5px;grid-template-columns:minmax(48px,.9fr) repeat(3,minmax(0,1fr))}.joint .amounts input,.joint .amounts output{padding:6px 4px;font-size:13px}.joint .amounts span,.joint .amounts>:first-child{font-size:12px}.joint .picker label,.joint .basis label{min-width:0}.joint .basis select,.joint .picker select{padding:0 5px;font-size:14px}.joint .tools{flex-wrap:wrap}.joint .facts strong{font-size:22px}#stages article{padding:14px 16px}}
+@media(prefers-reduced-motion:no-preference){
+ .joint article,.joint .amounts{animation:tenIn .23s ease both}
+ .joint #balance,.joint #month,.joint #billing,.joint output{transition:background .18s,color .18s}
+ #stages{view-transition-name:readings}#ledger{view-transition-name:meter-table}#billing{view-transition-name:method}
+ ::view-transition-old(readings),::view-transition-new(readings),::view-transition-old(meter-table),::view-transition-new(meter-table),::view-transition-old(method),::view-transition-new(method){animation-duration:.18s}
+}
+
+#byPart{display:flex;flex-wrap:wrap;gap:10px 22px;color:var(--dim);padding:12px 0 0}#byPart div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#byPart b{color:var(--fg);overflow-wrap:anywhere;font-weight:560}
+@media(prefers-reduced-motion:no-preference){#byPart div{animation:tenIn .21s ease both}}
+@media(max-width:630px){#byPart{display:grid}#byPart div{justify-content:space-between}}
