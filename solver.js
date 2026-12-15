@@ -97,7 +97,7 @@ const JulyShift = (() => {
   }
   const close=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(a),Math.abs(b));
   function verify(m,before,val,objective,read) {
-    const out=Array(N).fill(0),inc=Array(N).fill(0),selected=[];
+    const out=Array(N).fill(0),inc=Array(N).fill(0),selected=[],moves=[];
     for (const c of m.choices) {
       const active=val(c.key)>.5;
       let gain=0;
@@ -106,6 +106,7 @@ const JulyShift = (() => {
         ok(Number.isFinite(moved)&&moved>=-1e-6);
         if (!active) {ok(moved<1e-6); continue;}
         moved=Math.max(moved,0);
+        if(moved>1e-9)moves.push([c.record.a,arc.i,arc.j,moved]);
         out[arc.i]+=moved; inc[arc.j]+=moved; gain+=moved*arc.gain;
       }
       if (active&&gain>1e-10) selected.push({record:c.record,step:c.v,gain});
@@ -119,7 +120,7 @@ const JulyShift = (() => {
     // Both charges use one solution and exactly the same energy denominator.
     // The scale of 1000 is an optimisation unit, never a customer's invoice.
     const quantity=sum(before);
-    return {ratio:gain/scale,selected,unitBefore:bill(before)/quantity,unitAfter:bill(after)/quantity};
+    return {ratio:gain/scale,selected,unitBefore:bill(before)/quantity,unitAfter:bill(after)/quantity,before,after,moves,quantity};
   }
 
   // Full-month constant heat input. The 743 complete intervals have E_i=u+beta*(d_i-minD).
@@ -198,6 +199,14 @@ const JulyShift = (() => {
           ok(close(saving,before*answer.ratio)&&close(saving,q*(answer.unitBefore-answer.unitAfter)));
           estimate={kwh:q,before,after,saving,peakAtEnd:answer===last,
             earlierPeakSaving:q*(first.unitBefore-first.unitAfter),earlierPeakRatio:first.ratio};
+          // Build-time explanation of this very solution, never an input to the meter path.
+          if(options.explain){
+            const units=x=>q*x/answer.quantity;
+            estimate.trace={
+              original:answer.before.map(units),scheduled:answer.after.map(units),
+              moves:answer.moves.map(([start,i,j,x])=>[start,i,j,units(x)])
+            };
+          }
         }
       }
     }
