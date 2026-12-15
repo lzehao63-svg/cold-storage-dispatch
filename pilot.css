@@ -1,0 +1,47 @@
+.energy .pilotHeading{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.energy .pilotHeading h2{font-size:20px;display:block}.energy #eventCount{color:var(--blue)}
+.energy .pilotHeading p,.energy #fan p,.energy #exampleText,.energy .potential p{font-size:14px;margin-top:4px;line-height:1.65}
+.energy .pilotHeading button{flex-shrink:0}
+.pilotGrid{display:grid;grid-template-columns:1.12fr 1fr;gap:26px;padding-top:19px}
+.pilotGrid>div{min-width:0}
+.energy .pilotGrid h3{margin:0;line-height:1.6}
+.energy .pilotGrid .row{gap:6px 12px;min-height:30px}
+.sparkWrap{height:176px;position:relative;margin-top:8px}
+#fan{scroll-margin-top:18px;padding-left:25px;border-left:1px solid var(--line)}
+#copyNote{margin-top:7px;color:#1254a5;font-size:14px}
+.energy .counterInputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0;align-items:center}
+.counterInputs label{min-width:0;color:#203b61;font-weight:530;font-size:14px}
+.counterInputs input{background:white;width:100%;border-radius:8px;color:#152b48;height:39px;display:block;margin-top:5px;font:inherit;font-weight:450;padding:7px 10px;border:1px solid #c5d3e5;transition:box-shadow .2s,border-color .2s}
+.counterInputs input::placeholder{color:#697c92}
+.counterInputs input:hover{border-color:#8cb2e4}
+.counterInputs input:focus{outline:0;border-color:#2164d1;box-shadow:0 0 0 3px #e1edff}
+.counterInputs input[aria-invalid=true]{border-color:#b37825}
+.fanActions span{color:#5e7085;font-size:13px;margin-left:auto}
+.energy #fanResult{margin-top:13px;color:#164e95;overflow-wrap:anywhere}
+.energy #fanResult p{line-height:1.6;color:inherit}
+#fanResult[data-state=warn]{color:#8b4805}
+#fanResult[data-state=review]{color:#006650}
+#fanValues{color:var(--fg);margin-top:5px}
+#scenarioRows{display:grid;gap:10px;margin-top:16px}
+#scenarioRows>div,.scaleLine{display:grid;grid-template-columns:184px 1fr 64px;align-items:center;gap:14px}
+#scenarioRows strong{text-align:right;color:#123f85;font-size:16px}
+.meterTrack{height:12px;background:#eaf0f9;border-radius:3px;position:relative}
+.meterTrack i{display:block;height:100%;border-radius:3px;background:#4e86cf;transform-origin:left}
+#scenarioRows>div+div i{background:#1a60c4}
+.meterTrack:after{content:"";position:absolute;left:var(--goal);height:22px;top:-5px;border-left:2px solid #122d4f}
+.scaleLine span{grid-column:2;text-align:center;justify-self:start;position:relative;width:80px;margin-left:-40px;left:var(--goal);font-size:13px;color:#264569;font-weight:550}
+.energy .potential details{margin-top:3px}
+.energy .potential .row h2{font-size:18px}
+.energy .potential .row{gap:8px}
+.energy #plan .bar{row-gap:8px}
+@media(max-width:1050px){.pilotGrid{gap:18px;grid-template-columns:1fr 1fr}#fan{padding-left:16px}.energy .counterInputs{gap:9px}.energy .pilotGrid .ink{padding-inline:0}.energy .pilotGrid h3{font-size:15px}}
+@media(max-width:855px){.pilotGrid{grid-template-columns:1fr}.energy .pilotHeading{flex-wrap:wrap;padding-bottom:14px;gap:10px}.energy .pilotHeading h2{font-size:18px}#fan{padding:15px 0 0;border:0;border-top:1px solid var(--line)}.sparkWrap{height:196px}.energy .counterInputs{max-width:560px}}
+@media(max-width:550px){.energy .pilotHeading button{min-height:33px}.energy .pilotGrid h3{font-size:15px}.energy .pilotGrid .row{gap:5px}.energy .pilotGrid a,.energy #copyRequest{font-size:13px}.sparkWrap{height:163px}.energy .counterInputs{gap:7px}.counterInputs input{font-size:16px;padding:5px 7px}.counterInputs input::placeholder{font-size:13px}#scenarioRows>div,.scaleLine{grid-template-columns:1fr 60px;gap:4px 8px}#scenarioRows>div>span{grid-column:1/-1}.scaleLine span{grid-column:1;font-size:12px}.meterTrack{height:10px}.meterTrack:after{height:18px;top:-4px}.energy .potential summary{margin-top:7px}.energy .pilotHeading h2{font-size:17px}.energy #fan .row{flex-wrap:wrap}.energy .numbers>div>span{font-size:12px}}
+@media(max-width:365px){.energy .counterInputs{gap:6px}.counterInputs input{padding:5px}.counterInputs input::placeholder{font-size:12px}.fanActions span{font-size:12px}.energy .pilotGrid svg{width:15px;height:15px}}
+@media(prefers-reduced-motion:no-preference){
+ .meterTrack i{animation:spread .3s ease-out both}
+ @keyframes spread{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+ #fanResult[data-state=warn],#fanResult[data-state=review],#copyNote:not([hidden]),#clearFan:not([hidden]){animation:enterEnergy .18s ease-out both}
+ #copyNote,#clearFan,#fanValues{transition:opacity .18s,display .18s allow-discrete}
+ #copyNote[hidden],#clearFan[hidden],#fanValues[hidden]{opacity:0}
+}

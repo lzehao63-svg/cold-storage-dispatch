@@ -1,27 +1,69 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>301 库节电优化 · ZiYor</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="energy.css?v=kwh1"><link rel="stylesheet" href="tabs.css?v=kwh1"><script src="routes.js?v=kwh1"></script></head>
-<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=kwh1">节电优化</a><a href="dispatch.html?v=kwh1">错峰调度</a><a href="requirements.html?v=kwh1#workbooks">原始数据</a><a href="requirements.html?v=kwh1">需求文档</a><a href="trial.html?v=kwh1">试点验收</a><a href="analysis.html?v=kwh1">技术分析</a></div></nav></header>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="energy.css?v=handoff1"><link rel="stylesheet" href="pilot.css?v=handoff1"><link rel="stylesheet" href="tabs.css?v=handoff1"><script src="routes.js?v=handoff1"></script></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=handoff1">节电优化</a><a href="dispatch.html?v=handoff1">错峰调度</a><a href="requirements.html?v=handoff1#workbooks">原始数据</a><a href="requirements.html?v=handoff1">需求文档</a><a href="trial.html?v=handoff1">试点验收</a><a href="analysis.html?v=handoff1">技术分析</a></div></nav></header>
 <main class="energy">
 <div class="head"><div class="bar"><h1>301 库节电优化</h1><time datetime="2026-07">2026 年 7 月</time></div>
-<div class="bar"><a class="btn" href="requirements.html?v=kwh1#workbooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>查看原表</a><button id="import" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入制冷电表</button></div></div>
+<div class="bar"><a class="btn" href="requirements.html?v=handoff1#workbooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>查看原表</a><a class="btn" href="#plan">查看 AI 排程 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div></div>
 <section class="panel totals" aria-label="节电目标">
 <div class="numbers" aria-live="polite">
 <div><span id="basis">7 月制冷用电 · 含分摊</span><strong id="total"></strong></div>
 <div><span>节电 10% 需少用</span><strong id="saving"></strong></div>
 <div><span>目标月用电量约</span><strong id="target"></strong></div>
-<div><span>实际节电率</span><a href="trial.html?v=kwh1">待试点验收 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+<div><span>实际节电量与节费金额</span><a href="trial.html?v=handoff1">待试点验收 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
 </div>
-<div class="annotation"><span id="source"></span><button class="ink" id="remove" hidden>恢复月表</button><a href="billing.html?v=kwh1">查看分摊明细 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div class="annotation"><span id="source"></span><button class="ink" id="remove" hidden>恢复月表</button><a href="billing.html?v=handoff1">查看分摊明细 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 </section>
+<section class="panel pilot" aria-label="七月节电分析">
+<div class="pilotHeading">
+<div><h2>7 月有 <span id="eventCount"></span> 个时段值得核查</h2>
+<p>从 744 条记录中筛出降温后很快又回温的时段。先核对风机用电和现场操作，再判断能否缩短制冷时间。</p></div>
+<button id="exportWindows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出时段清单</button>
+</div>
+<div class="pilotGrid">
+<div class="trace">
+<div class="row"><h3>7 月 17 日的两次回温</h3><a href="requirements.html?v=handoff1#temperature-17">查看测点 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div class="sparkWrap"><canvas id="exampleChart" role="img" aria-label="7 月 17 日 10 到 17 时四支库温探头实测均值"></canvas></div>
+<p id="exampleText"></p>
+</div>
+<div id="fan" aria-labelledby="fanTitle">
+<div class="row"><h3 id="fanTitle">核对 7 月 17 日风机电表</h3><button class="ink" id="copyRequest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>复制取数要求</button></div>
+<p>填写同一块风机表的累计读数，按电表倍率折算为度。</p>
+<div id="copyNote" role="status" hidden></div>
+<div class="counterInputs">
+<label>11:00<input id="read11" inputmode="decimal" autocomplete="off" maxlength="28" placeholder="累计读数" aria-label="11 点风机表累计读数，度"></label>
+<label>12:00<input id="read12" inputmode="decimal" autocomplete="off" maxlength="28" placeholder="累计读数" aria-label="12 点风机表累计读数，度"></label>
+<label>13:00<input id="read13" inputmode="decimal" autocomplete="off" maxlength="28" placeholder="累计读数" aria-label="13 点风机表累计读数，度"></label>
+</div>
+<div class="bar fanActions"><button id="screen" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>核对用电</button><button id="clearFan" class="ink" hidden>清空</button><span>仅在本页计算</span></div>
+<div id="fanResult" role="status" aria-live="polite"><strong id="fanVerdict"></strong><div id="fanValues" hidden></div><p id="fanMessage">对比 11–12 点和 12–13 点用电，初步判断节电 10% 的假设是否成立。</p></div>
+</div>
+</div>
+</section>
+<section class="panel potential" id="limitsJuly">
+<div class="row"><h2>节电 10% 仍需现场验证</h2><a href="trial.html?v=handoff1">试点验收 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
+<p>按 7 月原表，每天最多选 5 段调整，计入下一小时补冷。两种热负荷假设给出不同的理论上限。</p>
+<div id="scenarioRows" aria-label="两种假设下全月理论节电率上限">
+<div><span>假设全月热负荷参数相同</span><div class="meterTrack" aria-hidden="true"><i></i></div><strong id="monthLimit"></strong></div>
+<div><span>假设每天热负荷参数不同</span><div class="meterTrack" aria-hidden="true"><i></i></div><strong id="dayLimit"></strong></div>
+</div>
+<div class="scaleLine" aria-hidden="true"><span>目标 10%</span></div>
+<details id="method"><summary>计算依据与取数说明</summary>
+<p>四支库温和四支回风探头中，每组至少三支在一小时内下降 0.1 ℃ 或以上，且下一小时库温均值回升。每段取降温和回升幅度中的较小值，按开始日选前五段，不足五段按实际记录统计。</p>
+<p id="limitText"></p>
+<p>风机月用电按原表 22,917.30 度计算。读数核对使用这块风机表，整月制冷总表用于下方作业日对比。分摊电量、风机表和制冷总表分别核算。</p>
+<p>现场作业、化霜和控制权限会影响可调时间。即使初筛符合条件，实际节电率和节省金额仍需同一制冷回路的试点用电及账单确认。</p>
+</details>
+</section>
+
 <section class="panel stages" aria-label="节电流程">
-<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>现有数据</h2><p>744 条整点库温与回风，146 条入库、716 条出库记录，另有月用电量和分时电价。</p><a href="#compare">对比相近作业日 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
-<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>AI 调节制冷时间</h2><p>保留出入库安排和温控要求。根据电表和面板记录，自动选出何时开、开多久以及可用档位。</p><a href="#plan">补齐数据并排程 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
-<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17V9"/><path d="M18 17v-3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17V5"/></svg>先省电，再省钱</h2><p>把预冷、补冷和恢复期一起算。电费不增加时选总用电量最低的方案，节电量相同时选电费更低的方案。</p><a href="trial.html?v=kwh1">核算节电量和电费 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>客户提供的数据</h2><p>744 条整点库温与回风，146 条入库、716 条出库记录，另有月用电量和分时电价。</p><a href="#compare">对比相近作业日 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>AI 选择制冷时段</h2><p>保留出入库计划和温控要求。补齐运行记录后，AI 在允许的档位内选择开机时间和运行时长，由师傅确认。</p><a href="#plan">查看排程所需数据 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17V9"/><path d="M18 17v-3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17V5"/></svg>先省电，再省钱</h2><p>计入预冷、补冷和恢复用电。试点期间温湿度合格、出入库照常，节电达到 10% 且电费不增加才达标。</p><a href="trial.html?v=handoff1">核算节电量和电费 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 </section>
 <section class="panel" id="compare">
-<div class="row"><h2>相近作业日对比</h2>
+<div class="row"><div class="bar"><h2>相近作业日对比</h2><button id="import"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入制冷电表</button></div>
 <div class="bar"><select id="days" aria-label="选择两个日期"></select><div class="toggle"><button id="day" aria-pressed="false">当天</button><button id="next" aria-pressed="true">到次日 7 点</button></div></div></div>
 <p id="why"></p>
 <div class="comparison">
@@ -37,7 +79,7 @@
 <button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出逐时对照</button></div>
 </section>
 <section class="panel" id="plan">
-<div class="row"><h2>AI 节电排程</h2><div class="bar"><a class="btn" download href="planner.zip?v=kwh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载算法和模板</a>
+<div class="row"><h2>AI 节电排程 · 离线计算</h2><div class="bar"><a class="btn" download href="planner.zip?v=handoff1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载算法和模板</a>
 <button id="loadPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入排程结果</button><input id="resultFile" type="file" hidden accept=".json" aria-label="选择本地结果文件"></div></div>
 <p id="planState" role="status">需补充同回路至少 8 个有效日的 15 分钟电量、同期温度与面板操作，以及设备允许的调节范围。设备保持现场控制。</p>
 <div id="planView" hidden><h3 id="planName"></h3><p id="planScore"></p><div class="scroll" tabindex="0"><table id="schedule" aria-label="候选排程"></table></div></div>
@@ -47,12 +89,12 @@
 <li>在本机按压缩包内的使用说明运行算法。用不同时段的历史记录分别拟合温度和功率，交叉比较 9 组预测，扣除历史误差后仍能节电且电费不增加才给出候选。</li>
 <li>将 result.json 导入本页查看候选，由师傅复核。试点完成后用同回路的原策略和试点实测数据验收。</li></ol></details>
 </section>
-<section class="panel row shift"><div><h2>错峰节费</h2><p>假设热负荷固定，前后移动最多 2 小时，未计额外预冷和补冷，按库温推算的理论节费上限为 10.89%。这项试算保持总用电量不变，节电量为 0 度。</p></div><a class="btn" href="dispatch.html?v=kwh1">调整错峰时段 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></section>
+<section class="panel row shift"><div><h2>错峰节费</h2><p>假设热负荷固定，前后移动最多 2 小时，未计额外预冷和补冷，按库温推算的理论节费上限为 10.89%。这项试算保持总用电量不变，节电量为 0 度。</p></div><a class="btn" href="dispatch.html?v=handoff1">调整错峰时段 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></section>
 </main>
 <dialog aria-labelledby="mt" id="meter"><div class="row"><h2 id="mt">导入 7 月制冷电表</h2><button class="ink" id="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
 <p>同一制冷回路，2026 年 7 月全月，每小时或每 15 分钟一条。累计表另含 8 月 1 日零点读数。</p>
 <div class="bar"><a download href="rhythm-meter.csv">区间电量模板</a><a download href="data/july-counter.csv">累计读数模板</a></div>
 <p>导入后按实测电量重算目标、两天用电和分时费用。文件只在本页读取。</p>
 <p id="error" role="alert" hidden></p><button id="choose" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>选择 Excel 或 CSV</button><input id="file" type="file" hidden accept=".xlsx,.csv" aria-label="选择电表文件"></dialog>
-<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=direct1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="chart.umd.js"></script><script src="energy.js?v=kwh1"></script>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=direct1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="chart.umd.js"></script><script src="energy.js?v=handoff1"></script><script src="screening.js?v=handoff1"></script><script src="pilot.js?v=handoff1"></script>
 </body></html>

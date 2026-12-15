@@ -27,7 +27,7 @@
    }
    txt('basis',meter?'7 月制冷用电 · 电表':'7 月制冷用电 · 含分摊');
    txt('source',meter?'按导入的 744 小时用电量重算。按 7 月分时电价折合 '+n(sum(meter.map((q,i)=>q*prices[i])))+' 元。':
-    '月表不含照明。风机用电 '+n(power[1])+' 度，压缩机和蒸发冷按比例分摊，合计 '+n(power[2]+power[3])+' 度。');
+    '沿用现有面板和出入库计划。补齐运行记录后，AI 在温控要求内选择何时开机、开多久，由师傅确认。');
    $('remove').hidden=!meter;
    $('meterOption').disabled=!meter;$('meterOption').textContent=meter?'用电量 度':'用电量（需电表）';
    if(!meter&&$('probe').value==='8')$('probe').value='0';
