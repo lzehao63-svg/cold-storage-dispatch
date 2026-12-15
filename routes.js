@@ -5,7 +5,7 @@
  if(['','index.html'].includes(name)&&/^#(forward|shift|heat|noon|watch|valley|replay)$/.test(location.hash)){
    location.replace('analysis.html?v=brief1'+location.hash);
  }
- if(name==='rhythm.html'&&!location.hash&&new URLSearchParams(location.search).get('v')!=='brief1'){
-   location.replace('./?v=brief1');
+ if(name==='rhythm.html'&&!location.hash&&!['brief1','shift1'].includes(new URLSearchParams(location.search).get('v'))){
+   location.replace('./?v=shift1');
  }
 })();

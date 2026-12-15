@@ -204,3 +204,8 @@ body:has(dialog[open]){overflow:hidden}
  .middle .paper{padding-block:12px}.docs>a{min-height:42px}.how{margin:6px 0 9px}.legends{margin:6px 0 10px}
  .case{padding-block:8px;margin-bottom:6px}.upload{padding-block:13px 10px;gap:8px}.rates{padding-block:3px}
 }
+
+.intro .jump{margin-left:auto;color:#fff;text-decoration:none}
+.intro .jump:hover{background:#0f52bc;transform:translateY(-1px)}
+#message a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:620px){.intro .jump{width:100%;margin:0;padding:6px 12px}.intro{flex-wrap:wrap}}

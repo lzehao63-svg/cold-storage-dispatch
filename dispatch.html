@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'wasm-unsafe-eval';worker-src 'self';connect-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>301 库制冷调度 · ZiYor</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="dispatch.css?v=shift1"><link rel="stylesheet" href="tabs.css?v=shift1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=shift1">节费概览</a><a aria-current="page" href="dispatch.html?v=shift1">调度试算</a><a href="requirements.html?v=shift1#workbooks">原始数据</a><a href="requirements.html?v=shift1">需求文档</a><a href="trial.html?v=shift1">试点验收</a><a href="analysis.html?v=shift1">技术分析</a></div></nav></header>
+<main class="planner">
+<div class="pagebar">
+<div class="flex"><h1>301 库制冷调度</h1><span class="date">2026 年 7 月</span></div>
+<div class="flex"><button id="importMeter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入电表</button><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>保存方案</button><button class="primary" id="export" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出排程</button></div>
+</div>
+<div class="alert" id="report" role="status" hidden></div>
+<div class="workspace">
+<aside class="card config">
+<div class="lineup"><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg> 调度条件</h2><button class="link" id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>恢复默认</button></div>
+<fieldset><legend>允许移动的时间</legend><div id="span" class="group"><button data-value="0">不调整</button><button data-value="1">1 小时内</button><button data-value="2" aria-pressed="true">2 小时内</button></div></fieldset>
+<fieldset><legend>移动方向</legend><div id="direction" class="group"><button data-value="both" aria-pressed="true">自动选择</button><button data-value="early">只提前</button><button data-value="late">只推后</button></div></fieldset>
+<div class="shortlist">
+<label for="probe">计算依据</label><select id="probe"><option value="room">库温变化</option><option value="return">回风变化</option><option value="meter" disabled>分时电表</option></select>
+<span>每天保留时段</span><button id="exclude" class="edge"><span id="blocked">全部可调</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+<span>单段限制</span><button id="limits" class="edge"><span id="lockCount">0 段</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<div class="costHeader lineup"><h3>折算电费</h3><span id="billKind">选填</span></div>
+<label class="cash"><span>7 月制冷电费</span><span><input id="bill" inputmode="decimal" autocomplete="off" placeholder="原账单" aria-label="7 月制冷电费，元"> 元</span></label>
+<label class="cash"><span>预冷和补冷增费</span><span><input id="extra" inputmode="decimal" autocomplete="off" placeholder="待核实" aria-label="预冷补冷及恢复增费，元"> 元</span></label>
+<p class="err" id="billError" role="alert" hidden></p>
+<p id="origin">依据 744 条温度记录，假设全月热负荷固定</p>
+</aside>
+<div class="right">
+<section class="card result">
+<div class="lineup"><h2 id="headline">整月错峰节费</h2><a class="link" href="#basis">计算依据 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a></div>
+<div class="stats" aria-live="polite">
+<div><span id="rateLabel">理论节费上限</span><strong id="ratio">计算中</strong></div>
+<div><span id="marginLabel">与 10% 目标相比</span><strong id="margin">—</strong></div>
+<div><span id="moneyLabel">节费金额上限</span><strong id="amount">待填账单</strong></div>
+</div>
+<div id="track"><div id="fill"></div><i id="targetMark"></i></div>
+<p id="conclusion" role="status">正在计算可调整的降温时段…</p>
+<div id="failure" role="alert" hidden><span id="failReason"></span><button class="link" id="retry">重新计算</button></div>
+</section>
+<section class="card day">
+<div class="lineup"><h2>当日时段对比</h2><div class="pager"><button id="prev" aria-label="前一天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><select id="day" aria-label="查看日期"></select><button id="next" aria-label="后一天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+<div class="lineup chartsub"><a id="temperature" class="link" target="_blank" rel="noopener" href="requirements.html?v=shift1#temperature">最高库温</a><div id="legend"><span>谷</span><span>平</span><span>高峰</span><span>尖峰</span></div></div>
+<div id="timeline"></div>
+<div id="hourInfo" role="status"></div>
+</section>
+</div>
+</div>
+<section class="card schedule">
+<div class="lineup"><h2><span id="listTitle">调度明细</span><span id="summary"></span></h2>
+<div class="flex"><select id="scope" aria-label="排程范围"><option value="day">当天全部</option><option value="changed">全月建议移动</option><option value="special">全月单独指定</option><option value="all">全月全部</option></select><button id="clearRules" class="link" hidden>取消单独指定</button></div></div>
+<div class="row heading"><span>原降温时段</span><span>候选时段</span><span>时间变化</span><span id="gainHeading">每度最大价差</span><span>本段设置</span></div>
+<div id="rows"></div>
+<div id="paginate" class="pager" hidden><button id="back">上一页</button><span id="page"></span><button id="forward">下一页</button></div>
+<p class="footer" id="instructions">灰色对应原降温，蓝色对应调时建议。温度下降与实际开机可能有时间差，候选排程供师傅复核。</p>
+</section>
+<section class="card" id="stash" hidden><div class="lineup"><h2>已保存的方案</h2><span>本机浏览器</span></div><div id="cards"></div></section>
+<details class="card" id="basis"><summary>计算依据与试点条件</summary>
+<div class="article">
+<h3>原始数据与可调范围</h3>
+<p><a href="requirements.html?v=shift1#workbooks">查看客户原表</a>。7 月有 744 个整点。4 支库温和 4 支回风探头各有至少 3 支在一小时内下降 0.1 ℃ 或以上，算作同步降温。连续合并后有 233 段完整记录，温度下降与设备开机可能有时间差。</p>
+<p>只移动时间，保留每段时长。整段移动后每个小时的电价都不升，至少一个小时更便宜。前后 2 小时内有 141 段符合，剔除只能移入其他降温段或缺少温度区间的方向后剩 113 段，前后 1 小时内有 91 段。每段至多采用一个偏移，目标时段互不重合。单独指定方向后，若没有收益或与其他时段冲突，可保留原时段。</p>
+<h3>按温度计算理论上限</h3>
+<p>参考 <a href="https://arxiv.org/pdf/1510.06855#page=6">Sossan 等的制冷热平衡模型</a>，小时用电等于基础热负荷折算电量加温降系数乘以该小时温降。两个系数均未知，当前试算假设全月固定。末小时缺少次月零点读数，电量保持未知。求解器从满足这些条件的用电分布中选取最有利结果，允许移动每段的部分电量，总电量保持不变，调后最大小时用电不增加。</p>
+<p>默认条件下，若排除最后一小时为唯一用电峰值，2 小时调度上限从 10.89% 降到 10.17%。若允许每日热负荷不同，上限可升至 15.62%。这些差异体现了模型对假设的敏感程度。<a target="_blank" rel="noopener" href="shift-evidence.html?v=shift1">对照不同热负荷假设</a></p>
+<h3>按电表核算</h3>
+<p>导入同一制冷回路的完整 7 月分时电量，求解器改用每小时实测电量。分时电量乘各时段单价汇总得到原电费。只填账单时，按录入金额乘理论比例折算。额外预冷、补冷和跨日恢复费用从上限中扣除，留空时未扣除。固定均价结算且总电量不变时，单纯调时节费为零。</p>
+<p>实际启停、可调电量、温湿度限制和化霜条件需现场核对。用同回路、同价表、可比作业量及完整恢复期的账单做<a href="trial.html?v=shift1">试点验收</a>。</p>
+</div></details>
+</main>
+<dialog id="blockDialog" aria-labelledby="blockTitle"><div><div class="lineup"><h2 id="blockTitle">每天保留时段</h2><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<p>选择需要保留原操作的小时。原时段或目标时段只要涉及选中的小时，整段都不移动。</p>
+<div id="hourButtons"></div><div class="lineup"><button class="link" id="unblock">清空选择</button><button class="primary" id="applyBlock">应用时段</button></div></div></dialog>
+<dialog id="meterDialog" aria-labelledby="meterTitle"><div><div class="lineup"><h2 id="meterTitle">导入 7 月制冷电表</h2><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<p>使用同一制冷回路的 Excel 或 CSV，每小时或每 15 分钟一条。区间电量覆盖 7 月 1 日零点至 8 月 1 日零点，累计读数另含 8 月 1 日零点。</p>
+<div class="flex templates"><a href="rhythm-meter.csv" download>区间电量模板</a><a href="data/july-counter.csv" download>累计读数模板</a></div>
+<p id="meterState">文件只在当前浏览器中计算。</p><p id="meterError" class="err" role="alert" hidden></p>
+<div class="lineup"><button class="link" id="removeMeter" hidden>移除电表数据</button><button id="chooseMeter" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>选择文件</button></div>
+<input hidden type="file" id="meterFile" accept=".csv,.xlsx" aria-label="选择 7 月分时电表"></div></dialog>
+<dialog id="saveDialog" aria-labelledby="saveTitle"><div><div class="lineup"><h2 id="saveTitle">保存调度条件</h2><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<label for="planName">方案名称</label><input id="planName" maxlength="36" autocomplete="off">
+<p>保存在这台设备的浏览器中。保存调度条件及温度模式下的理论上限。导入的电量和填写的金额仅供当前页面使用。</p>
+<p id="saveError" class="err" role="alert" hidden></p><div class="flex"><button id="confirmSave" class="primary">保存到本机</button></div></div></dialog>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=direct1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="dispatch.js?v=shift1"></script>
+</body></html>

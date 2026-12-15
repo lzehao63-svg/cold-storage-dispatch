@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>301 库错峰分析 · ZiYor</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><style>
+:root{--bg:#f5f8fc;--fg:#152b48;--blue:#175fd3;--dim:#556d88;--line:#dce6f2;--good:#007356;--warm:#994c16;font:14px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--fg);background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}main,nav{width:min(1190px,94%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}
+nav,.head,.toolbar,.line,.sub,.tools,.titles{display:flex;align-items:center;gap:14px}nav{height:60px;color:var(--dim)}nav strong{font-size:23px;letter-spacing:-.8px;color:#143b77}nav b{font-weight:530;padding-left:16px;border-left:1px solid var(--line)}
+nav time{margin-left:auto;font-size:13px}
+main,nav{width:min(94%,950px)}main{padding:25px 0 48px}h1{font-size:26px}h2,summary{font-size:18px;font-weight:650}
+h3{font-size:16px;margin:20px 0 4px}p{line-height:1.75;font-size:15px;color:#3e5671}h1+p,h2+p,p+p{margin-top:6px}
+section,details{border:1px solid var(--line);background:#fff;border-radius:15px;margin-top:16px;box-shadow:0 2px 4px #26486703}section,summary{padding:20px 23px}
+.top,.options,label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top{justify-content:space-between}label{color:#415b7c;font-size:14px;gap:6px}select{max-width:100%;padding:7px;border-radius:8px;border:1px solid #cadbf2;background:white;color:#15345e;font:inherit;cursor:pointer}
+select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #8fb8f8;outline-offset:3px}
+summary{cursor:pointer}details>div{padding:0 23px 20px}
+.note{border-radius:10px;margin-top:16px;padding:12px 15px;background:#eef5ff;color:#194879}
+#msg{font-weight:560}.hint{font-size:14px;color:var(--dim);margin-top:10px}.options{margin-top:16px}
+.chart{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:15px 16px;margin-top:28px;font-weight:560}
+.chart strong{font-size:20px;color:#113869;text-align:right}
+.track{background:#eff3fa;border-radius:5px;height:17px;position:relative}
+.fill{height:100%;border-radius:5px;background:#729eda}.alt{background:#125acd}
+.track:after{position:absolute;content:'';height:calc(100% + 17px);top:-9px;left:50%;width:0;border-left:1.5px dashed #394d64}
+#label{position:absolute;left:50%;transform:translateX(-50%);top:-29px;font-size:12px;color:#445b77;white-space:nowrap}
+#night{min-width:119px}.curve{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;background:#f6f9fe;border-radius:10px;padding:15px 0}
+.curve div{text-align:center;color:#4b6481;font-size:13px}.curve div+div{border-left:1px solid var(--line)}.curve b{display:block;color:#193b6c;font-size:20px;margin-top:4px}
+a{color:#155ab8;text-underline-offset:3px}a:hover,summary:hover{color:#0d50ad}select:hover{border-color:#6f9ddb}summary:active,select:active{transform:scale(.991)}
+code{word-break:break-word;font-size:14px}.muted{color:var(--dim);font-size:13px}
+@media(max-width:610px){section,summary{padding:15px}details>div{padding:0 15px 14px}nav{gap:8px;height:51px}nav b{padding-left:8px}nav strong{font-size:19px}nav time{font-size:12px}main{padding-top:17px}h1{font-size:22px}h2,summary{font-size:16px}p{font-size:14px}.options{gap:9px}.chart{gap:13px 9px;font-size:13px}.chart strong{font-size:16px}.chart small{display:block}.curve b{font-size:16px}.curve div{font-size:12px}.top{gap:9px}.note{padding:10px}.curve{margin:12px 0}#label{top:-25px}}
+@media(max-width:365px){.curve b{font-size:14px}label{font-size:13px}nav b{font-size:13px}.chart{gap:13px 6px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .26s ease}select,a,summary{transition:color .16s,transform .16s,border-color .16s}header,h1,main>p,section,details{animation:enter .28s ease both}details::details-content{transition:opacity .18s,content-visibility .18s allow-discrete;opacity:0}details[open]::details-content{opacity:1}@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+header nav{width:min(1160px,94%)}main details>div{padding-top:0}main select{min-height:36px}main .chart{height:auto;position:static;margin:32px 0 0}main .track{height:17px;width:100%;max-width:none;display:block;overflow:visible;margin:0}main .track>span{display:inline}main .track .fill{display:block}main section{margin-bottom:0}</style><link rel="stylesheet" href="tabs.css?v=shift1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=shift1">节费概览</a><a aria-current="page" href="dispatch.html?v=shift1">调度试算</a><a href="requirements.html?v=shift1#workbooks">原始数据</a><a href="requirements.html?v=shift1">需求文档</a><a href="trial.html?v=shift1">试点验收</a><a href="analysis.html?v=shift1">技术分析</a></div></nav></header>
+<main>
+<a href="dispatch.html?v=shift1">返回调度试算</a><h1>热负荷假设与节费上限</h1><p>以下对比使用默认调度条件，不含自定义时段和录入金额。</p>
+<p>优先查 7 个晚上的操作记录。把比价范围从前后 1 小时放宽到 2 小时，多找到 22 段候选。实际节费仍待电表验证。</p>
+<section>
+<div class="top"><h2>仅调整时间的理论节费上限</h2><span class="muted">按分时计费 · 总电量不变 · 小时峰值不增加</span></div>
+<div class="options">
+<label>热负荷<select id="model"><option value="744">全月固定</option><option value="24">每天可变</option><option value="12">每半天可变</option></select></label>
+<label>温度依据<select id="probe"><option>库温</option><option>回风</option></select></label>
+<label>原用电峰值<select id="peak"><option value="0">出现时间未知</option><option value="1">排除最后 1 小时</option></select></label>
+</div>
+<div class="chart">
+<div>前后 1 小时 <small>91 段</small></div><div class="track"><span id="label">目标 10%</span><div class="fill" id="a"></div></div><strong id="av"></strong>
+<div>前后 2 小时 <small>113 段</small></div><div class="track"><div class="fill alt" id="b"></div></div><strong id="bv"></strong>
+</div>
+<p id="msg" class="note" role="status"></p>
+<p class="hint">模型在符合所选假设的所有用电分布中寻找最有利的结果。热负荷指外部传入、作业带入等需要移走的热量。客户没有逐时功率，暂时无法判断哪种变化规律符合现场。</p>
+</section>
+<section>
+<div class="top"><h2>22 时到零点价差 0.691366 元/度</h2><label>优先查手记<select id="night"></select></label></div>
+<p id="case"></p>
+<div class="curve" id="readings" aria-live="polite"></div>
+<p id="history"></p>
+<p class="hint">以上是原操作下各整点的最高库温。14 晚的降温段包含 22 时。整段推后两小时，7 晚会与其他降温段重合。其余 7 晚仍需确认用电、温控和恢复时间。</p>
+</section>
+<details><summary>数据、公式和计算限制</summary><div>
+<h3>温度记录能确认的内容</h3>
+<p>7 月 4 支库温和 4 支回风探头共 744 个整点，形成 743 个完整小时。两组各有至少 3 支探头一小时下降 0.1 ℃ 或以上，记为同步降温。去掉月界不完整段，合并为 233 段。后半月只看回风，识别出 154 个库温下降小时中的 145 个，另有 12 次误报。这个结果衡量两组测点的一致性。</p>
+<h3>从温差推算用电范围</h3>
+<p><code>Eₜ = H组 + β × (Tₜ − Tₜ₊₁)</code>。E 为小时用电，H 为折算成电量的热负荷及基础用电，β 为未知的温降系数。三者均非负。最后一小时缺 8 月 1 日零点温度，保留为未知量。第二个峰值选项排除了它是唯一最大值的情况。</p>
+<p>候选段整体移动后，每小时单价均不升，至少一个小时更便宜。2 小时内共 141 段，剔除只能移入其他降温段或缺记录时段的方向后剩 113 段。每段至多选一个偏移，目标不重叠，允许只移动部分用电。可用冷量、温度变化、最短启停和额外耗电仍待现场验证。</p>
+<h3>10% 的验收条件</h3><p>原电费减去调整后的完整电费，再除以原电费。费用包含预冷、运行、补冷和跨日恢复，使用相同计费范围和价表。固定均价且用电量不变时，只错峰节费为 0 元。</p>
+<h3>研究依据</h3>
+<p><a href="https://arxiv.org/pdf/1510.06855#page=6">Sossan 等的制冷灰箱模型</a>使用实测功率校准。这里沿用热平衡结构，节费上限来自本项目的约束求解。另用 <a href="https://doi.org/10.6084/m9.figshare.13232627.v1">ORNL 公开台架数据</a>分组检验，温降单独反推功率的误差高于同小时历史均值。<a href="https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124">工业冷库调节试验</a>单列预冷和恢复的耗电影响。</p>
+</div></details></main>
+<script src="shift-evidence.js?v=shift1"></script></body></html>
