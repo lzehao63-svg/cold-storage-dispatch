@@ -1,6 +1,8 @@
-# 冷库制冷降费评估
+# 301 库制冷节费分析
 
-[智能体回验](./rhythm.html?v=direct1)　[需求文档](./requirements.html?v=direct1)　[原始数据](./requirements.html?v=direct1#workbooks)　[下载三份 Excel](./data/july-workbooks.zip)
+七月表列制冷用电 104,586.31 度，包含按比例分摊的用电。233 段完整降温中，47 段提前一小时有较低电价，44 段推后一小时有较低电价。现有月表缺少各小时电量，实际节费与 10% 目标的差距尚不能确定。导入同回路七月电表明细可计算 91 段的调时节费上限。原策略与试点的可比账单可核算实际节费额。
+
+[节费概览](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=brief1)　[技术分析](./analysis.html?v=brief1)　[需求文档](./requirements.html?v=brief1)　[原始数据](./requirements.html?v=brief1#workbooks)　[下载三份 Excel](./data/july-workbooks.zip)
 
 本地 Qwen3.5 9B 用七月前 16 天的汇总指标选择两个方向的预测方案。17–31 日逐日回验 119 次，原模型命中 13 次、误报 7 次。智能体方案命中 12 次、误报 7 次，未替换原模型。加上智能体的新提示，核表清单覆盖 14 次实测同步降温和 8 次误报。网页展示回验结果，可导入真实逐时电量比较四份清单的降费上限。没有向设备下发指令。
 

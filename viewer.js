@@ -50,7 +50,7 @@ function temp(){
 }
 function power(){
  const [light,fan,comp,evap,total]=D.power;
- title('7 月总用电量',fmt(total,2)+' 度','压缩机用电量按制冷风机电量的 3.126 倍分摊，蒸发冷按压缩机电量的 14% 分摊。原表按月统计，缺少分时制冷电量。');
+ title('7 月总用电量',fmt(total,2)+' 度','总用电含照明 '+fmt(light,2)+' 度。扣除照明后，制冷用电为 '+fmt(fan+comp+evap,2)+' 度。压缩机按风机的 3.126 倍分摊，蒸发冷按压缩机的 14% 分摊。原表没有分时电量。');
  const names=['照明','制冷风机','压缩机','蒸发冷'];
  plot('bar',names,[['电量',[light,fan,comp,evap],['#a7b8cf','#1b6ce1','#5d9af0','#8cb8f5']]],' 度',2);
  const items=D.power.map((n,i)=>[names[i]||'合计',fmt(n,2),fmt(100*n/total,2)+'%',['表列','表列','比例分摊','比例分摊','合计'][i]]);

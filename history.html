@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="forward.css?v=roll1"><title>七月库温回测 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=direct1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=direct1">降费评估</a><a href="rhythm.html?v=direct1">智能体回验</a><a href="requirements.html?v=direct1#workbooks">原始数据</a><a href="requirements.html?v=direct1">需求文档</a><a aria-current="page" href="history.html?v=direct1">库温回测</a><a href="strategy.html?v=direct1">调参核对</a><a href="meter.html?v=direct1">核表测算</a><a href="trial.html?v=direct1">试点核算</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=brief1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=brief1">节费概览</a><a href="requirements.html?v=brief1#workbooks">原始数据</a><a href="requirements.html?v=brief1">需求文档</a><a href="trial.html?v=brief1">试点验收</a><a aria-current="page" href="analysis.html?v=brief1">技术分析</a></div></nav></header><div class="technical" role="navigation" aria-label="技术分析"><a href="analysis.html?v=brief1">账单分析</a><a href="rhythm.html?v=brief1">模型对比</a><a aria-current="page" href="history.html?v=brief1">库温预测</a><a href="target.html?v=brief1">降费门槛</a><a href="joint.html?v=brief1">机组联调</a><a href="strategy.html?v=brief1">参数调整</a><a href="meter.html?v=brief1">电量核算</a></div>
 <main class="report"><div class="head"><div class="titles"><h1>七月库温回测</h1><span class="pill">原始测点</span></div><a href="./?v=pilot1">查看逐时记录</a></div>
 <section class="box">
   <h2>八测点热响应模型</h2>
@@ -12,7 +12,7 @@
   <tr><td>热响应模型</td><td>0.220</td><td>2 次</td><td>3 次</td><td>0.393</td></tr>
   <tr class="sel"><td>双模型复核</td><td>0.255</td><td>1 次</td><td>2 次</td><td>0.322</td></tr></tbody></table></div>
   <p class="bodycopy">热响应模型先从四路库温和四路回风拟合下一小时的库温均值，再用岭回归学习与随后三个整点最高温的差。7 月 30 日 20 时仍有明显低估。双模型复核在全天 357 个窗口的平均误差为 0.295 ℃，原复核为 0.292 ℃。本次同月比较不用于判定现场安全或节费。</p>
-  <div class="foot"><a href="./?v=therm1#heat">按时段核对降温记录</a></div>
+  <div class="foot"><a href="analysis.html?v=brief1#heat">按时段核对降温记录</a></div>
 </section>
 <section class="box" id="evidence"><h2>公开实测数据交叉检验</h2>
 <p class="bodycopy">美国橡树岭国家实验室的商超制冷试验中，5 组工况共 111 个小时有可用功率记录。轮流留出一组测试，只用送回风温差估计压缩机平均功率，平均绝对误差为 0.0404 kW。按其余组相同时刻取均值，误差为 0.0271 kW。现场核对优先看电表和操作记录。</p>
