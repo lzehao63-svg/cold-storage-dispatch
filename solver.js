@@ -116,7 +116,10 @@ const JulyShift = (() => {
     ok(before.every((x,i)=>x>=-1e-6&&out[i]<=x+1e-6)&&
        Math.max(...after)<=Math.max(...before)+1e-6&&close(sum(before),sum(after))&&
        close(bill(before),scale)&&close(gain,objective)&&close(gain,bill(before)-bill(after)));
-    return {ratio:gain/scale,selected};
+    // Both charges use one solution and exactly the same energy denominator.
+    // The scale of 1000 is an optimisation unit, never a customer's invoice.
+    const quantity=sum(before);
+    return {ratio:gain/scale,selected,unitBefore:bill(before)/quantity,unitAfter:bill(after)/quantity};
   }
 
   // Full-month constant heat input. The 743 complete intervals have E_i=u+beta*(d_i-minD).
@@ -181,12 +184,21 @@ const JulyShift = (() => {
   }
   function solve(H,options) {
     const m=prepare(options);
-    let answer={ratio:0,selected:[]};
+    let answer={ratio:0,selected:[]},estimate=null;
     if (m.choices.length) {
       if (m.hourly!=null) answer=measured(H,m);
       else {
         const first=thermal(H,m,false),last=thermal(H,m,true);
         answer=first.ratio>=last.ratio?first:last;
+        if(options.billingKwh!=null){
+          const q=options.billingKwh;
+          ok(Number.isFinite(q)&&q>0);
+          const before=q*answer.unitBefore,after=q*answer.unitAfter;
+          const saving=before-after;
+          ok(close(saving,before*answer.ratio)&&close(saving,q*(answer.unitBefore-answer.unitAfter)));
+          estimate={kwh:q,before,after,saving,peakAtEnd:answer===last,
+            earlierPeakSaving:q*(first.unitBefore-first.unitAfter),earlierPeakRatio:first.ratio};
+        }
       }
     }
     for (const {record,step,gain} of answer.selected) {
@@ -195,7 +207,7 @@ const JulyShift = (() => {
       if (m.cost!=null) record.saving=gain*m.cost/scale;
     }
     ok(answer.ratio>=0&&answer.ratio<=1);
-    return {id:options.id,ratio:answer.ratio,cost:m.cost,kwh:m.kwh,candidates:m.candidates};
+    return {id:options.id,ratio:answer.ratio,cost:m.cost,kwh:m.kwh,estimate,candidates:m.candidates};
   }
   // A whole cooling interval can span both price changes, even across midnight.
   function nightHours({a,b,chosen}) {

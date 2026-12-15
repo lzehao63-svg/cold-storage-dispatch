@@ -2,10 +2,22 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>301 库制冷优化 · ZiYor</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="summary.css?v=july31"><link rel="stylesheet" href="tabs.css?v=focus1"><script src="routes.js?v=focus1"></script></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="summary.css?v=yuan1"><link rel="stylesheet" href="tabs.css?v=focus1"><script src="routes.js?v=focus1"></script></head>
 <body class="review"><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=focus1">节能概览</a><a href="data.html?v=focus1">原始数据</a><a href="requirements.html?v=focus1">需求文档</a></div></nav></header>
 <main>
 <div class="opening"><h1>301 库制冷优化</h1><time datetime="2026-07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>2026 年 7 月</time></div>
+<section class="report savings" id="fees" aria-label="7 月同等用电量下的电费测算">
+<div class="billHeading"><h2>7 月制冷电费测算</h2><p>错峰前后均用电 <b>104,586.31 度</b>（含分摊）</p></div>
+<div class="billGrid">
+<div><span>原时段电费</span><strong>67,597.91 <small>元</small></strong></div>
+<div><span>AI 错峰后电费</span><strong>60,235.41 <small>元</small></strong></div>
+<div class="estimate"><span>理论节费上限</span><strong>7,362.50 <small>元</small></strong><b>10.89%</b></div>
+</div>
+<div class="basis">
+<p>按 7 月分时电价，AI 将 112 个制冷时段的部分用电提前或推后最多 2 小时，平均每度少付约 <b>7 分钱</b>。</p>
+<p>两笔电费均按库温和固定热负荷推算，未扣额外预冷和补冷费用。缺少 8 月 1 日零点的库温，模型假设 7 月最后一小时用电最高。若峰值更早，节费上限约为 <b>6,875 元</b>。</p>
+</div>
+</section>
 <section class="report modes" aria-label="三种制冷方式对比">
 <div class="comparison">
 <div class="phase">
@@ -26,13 +38,6 @@
 </div>
 <div class="validation"><p>7 月 17–31 日共核对 357 次预测，比较未来 3 小时的最高库温。逐日更新后，平均误差比固定模型低 <b>8.0%</b>。</p>
 <p>现有记录中没有师傅的预测值，第一栏用当时的实测库温作对照。</p></div>
-</section>
-<section class="report savings">
-<div class="estimate"><h2>全月错峰节费理论上限</h2><strong>10.89<span>%</span></strong></div>
-<div class="basis">
-<p>7 月制冷用电 <b>104,586.31 度</b>（含分摊）。全月共选出 <b>112 个时段</b>，每段最多提前或推后 2 小时。错峰前后总用电量不变，节电量为 <b>0 度</b>。</p>
-<p>按 7 月分时电价、全月热负荷固定测算，上限比 10% 的节费目标高 <b>0.89 个百分点</b>，未扣除额外预冷和补冷费用。按固定均价结算时，等量错峰节费为 0 元。</p>
-</div>
 </section>
 <section class="report schedule" id="nightShift">
 <div class="nightIntro">
@@ -107,7 +112,7 @@
 <section class="nextStep">
 <div><h2>7 月电价已知，还需核对 301 库的电费分摊</h2>
 <p>分时电价随地区和购电方式而异。这里按客户给的 7 月四档电价测算。月表按风机用电量分摊压缩机和蒸发冷的电量，没有列出各时段的费用。</p>
-<p>用 7 月电费账单、301 库费用分摊明细和同一制冷回路的逐时用电量，核算总表省下的电费有多少能计入 301 库。</p></div>
+<p>核对 7 月电费账单、301 库分摊明细和同一制冷回路的逐时用电量，才能确定实际少付多少。若按固定均价结算，用电量相同，电费也相同。</p></div>
 <a href="tools.html?v=focus1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>试点工具<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
 </section>
 <footer>已用数据<span>7 月用电表及分时电价</span><span>744 条库温与回风记录</span><span>146 条入库、716 条出库记录</span></footer>

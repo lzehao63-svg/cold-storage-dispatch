@@ -3,6 +3,7 @@
  const $=id=>document.getElementById(id),txt=(id,v)=>{$(id).textContent=v},html=(id,v)=>{$(id).innerHTML=v};
  const list=n=>Array.from({length:n},(_,i)=>i);
  const {temperature:T,tariff}=observations;
+ const billingKwh=observations.power.slice(1,4).reduce((s,v)=>s+v,0);
  const P=WindowAudit.stamps(744,tariff);
  const warm=T.map(t=>Math.max(...t.slice(0,4))), cool=list(743).map(i=>[0,4].every(k=>list(4).filter(j=>Math.round(10*T[i][k+j])-Math.round(10*T[i+1][k+j])>=1).length>=3));
  const fmt=(x,d=2)=>x.toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -45,10 +46,10 @@
   txt('conclusion','正在重新计算全月可调整的时段…');
   const locked=[],picks={};
   for(const [k,v]of Object.entries(cfg.rules)){if(v===0)locked.push(+k);else picks[k]=v}
-  const args={id,temperatures:T,tariff,span:cfg.span,direction:cfg.direction,probe:cfg.probe,locked,picks,blocked:cfg.blocked,hourly:useMeter?meter.hourly:null};
+  const args={id,temperatures:T,tariff,billingKwh,span:cfg.span,direction:cfg.direction,probe:cfg.probe,locked,picks,blocked:cfg.blocked,hourly:useMeter?meter.hourly:null};
   try{
    if(!worker){
-    worker=new Worker('solver-worker.js?v=slot1');
+    worker=new Worker('solver-worker.js?v=yuan1');
     worker.onerror=()=>fail('求解器未载入，请检查网络后重试。');
     worker.onmessage=e=>{
      if(e.data.id!==seq)return;
@@ -72,14 +73,15 @@
  function costs(){
    const clean=s=>/^\d{1,3}(?:[,，]\d{3})+(?:\.\d{1,2})?$/.test(s)?s.replace(/[,，]/g,''):s;
    const b=clean($('bill').value.trim()),e=clean($('extra').value.trim());
-   const cost=run.cost??(b!==''?Number(b):null),extra=e===''?null:Number(e);
+   const modelOnly=run.cost==null&&b===''&&run.estimate!=null;
+   const cost=run.cost??(b!==''?Number(b):run.estimate?.before??null),extra=e===''?null:Number(e);
    const error=!useMeter&&b&&(!amount(b)||+b<=0)?'请填写大于 0 的月电费，最多两位小数。':
      e&&!amount(e)?'增费应为非负金额，最多两位小数。':e&&cost==null?'请填写原电费或导入电表，再扣除增费。':'';
-   return {cost,extra,error,net:cost===null?null:cost*run.ratio-(extra||0),ratio:run.ratio-(error||!cost?0:(extra||0)/cost)}
+   return {modelOnly,cost,extra,error,net:cost===null?null:cost*run.ratio-(extra||0),ratio:run.ratio-(error||!cost?0:(extra||0)/cost)}
  }
  function paintMoney(){
    if(!run)return;
-   const {cost,extra,error,ratio,net}=costs();
+   const {modelOnly,cost,extra,error,ratio,net}=costs();
    const diff=100*ratio-10,chosen=run.candidates.filter(c=>c.chosen),active=chosen.length;
    note('billError',error);$('export').disabled=!!error;
    txt('headline',useMeter?'按电表测算整月错峰':'整月错峰节费');
@@ -87,13 +89,14 @@
    txt('ratio',fmt(100*ratio)+'%');
    txt('marginLabel',diff<0?'距 10% 至少还差':'高出 10% 的理论空间');
    txt('margin',(Math.abs(diff)>1e-7&&Math.abs(diff)<.005?'不足 0.01':fmt(Math.abs(diff)))+' 个百分点');
-   txt('moneyLabel',net!=null&&net<0?'费用至少增加':useMeter?'按电表计算的金额上限':'按账单折算的节费上限');
+   txt('moneyLabel',net!=null&&net<0?'费用至少增加':useMeter?'按电表计算的金额上限':modelOnly?'按月表测算的节费上限':'按账单折算的节费上限');
    txt('amount',error?'检查金额':net===null?'待填账单':fmt(Math.abs(net))+' 元');
    $('amount').classList.toggle('compact',$('amount').textContent.length>10);
    const scale=Math.max(15,ratio*110);$('fill').style.width=Math.max(0,ratio*10000/scale)+'%';$('targetMark').style.left=1000/scale+'%';
    const allowed=run.candidates.filter(c=>c.steps.length&&(!has(c.a)||c.steps.includes(cfg.rules[c.a]))).length;
    let brief='可选 '+allowed+' 段，选中 '+active+' 段。提前 '+chosen.filter(c=>c.chosen<0).length+' 段，推后 '+chosen.filter(c=>c.chosen>0).length+' 段。';
    if(!active)brief='当前条件下保留原排程。';
+   if(!error&&cost!==null)brief+=(modelOnly?'同样用 '+fmt(billingKwh)+' 度（含分摊），模型电费':useMeter?'按电表测算，电费':'按录入账单折算，电费')+'由 '+fmt(cost)+' 元变为 '+fmt(cost-net)+' 元。';
    if(error)brief+='金额未计入。';
    else if(extra!==null)brief+='已扣除 '+fmt(extra)+' 元增费。';
    else brief+='未扣额外预冷和补冷费用。';
@@ -258,10 +261,10 @@
  $('planName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('confirmSave').click()};
  $('export').onclick=()=>{
   if(!run)return;
-  const {cost,extra,error,ratio,net}=costs();if(error)return;
+  const {modelOnly,cost,extra,error,ratio,net}=costs();if(error)return;
   const rows=[['301 库 2026 年 7 月候选调度','现场复核用，未执行'],['计算依据',useMeter?'分时电量':cfg.probe==='room'?'库温 · 固定折算热负荷':'回风 · 固定折算热负荷'],
    ['调时范围',cfg.span+' 小时',directions[cfg.direction]],['每天保留的起始小时',cfg.blocked.map(clock).join('、')||'无'],
-   ['原电费(元)',cost===null?'未录入':cost.toFixed(2)],['额外预冷补冷及恢复费用(元)',extra===null?'未扣除':extra.toFixed(2)],['调时理论上限',(100*run.ratio).toFixed(4)+'%'],['本次节费上限',(100*ratio).toFixed(4)+'%'],['对应金额(元)',net===null?'待核算':net.toFixed(2)],['节费目标','10%'],['条件','小时峰值不增加，电量不变，保留每段时长。按现场温湿度和启停限制复核。'],[],
+   ['电费来源',modelOnly?'7 月分摊电量及库温模型测算':useMeter?'导入的分时电表':cost===null?'待补':'录入账单'],[modelOnly?'模型原电费(元)':'原电费(元)',cost===null?'未录入':cost.toFixed(2)],['额外预冷补冷及恢复费用(元)',extra===null?'未扣除':extra.toFixed(2)],['调时理论上限',(100*run.ratio).toFixed(4)+'%'],['本次节费上限',(100*ratio).toFixed(4)+'%'],['对应金额(元)',net===null?'待核算':net.toFixed(2)],['节费目标','10%'],['条件','小时峰值不增加，电量不变，保留每段时长。按现场温湿度和启停限制复核。'],[],
    ['原降温开始','原降温结束','候选开始','候选结束','时段变化','本段设置','原段起点最高库温(℃)','原段终点最高库温(℃)','最大价差(元/度)','毛节费上限(元)']];
   const stamp=h=>'2026-07-'+String(Math.floor(h/24)+1).padStart(2,'0')+' '+clock(h);
   for(const c of run.candidates){

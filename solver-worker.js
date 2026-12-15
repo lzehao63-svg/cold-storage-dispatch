@@ -1,5 +1,5 @@
 'use strict';
-importScripts('highs.js','solver.js?v=slot1');
+importScripts('highs.js','solver.js?v=yuan1');
 let ready;
 self.onmessage=async({data})=>{
   try {

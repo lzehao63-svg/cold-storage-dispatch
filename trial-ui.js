@@ -10,7 +10,9 @@
  const tag=(key,i,label)=>'<input type="number" min="0" inputmode="decimal" step="any" id="'+key+i+'" aria-label="'+Trial.names[i]+label+'" placeholder="待填">';
  const quantity=x=>x>0&&x<.005?'不足 0.01':n(x);
  const money=x=>quantity(x)+' 元';
- const summaryLine=r=>stat(r?.saved<0?'多付电费 · 元':'净节费 · 元',r?quantity(Math.abs(r.saved)):'—',r?.saved<0)+
+ const summaryLine=r=>r?.energySaved===0&&r.saved>0?
+    stat('原电费 · 元',n(r.b))+stat('调整后 · 元',n(r.a))+stat('错峰少付 · 元',quantity(r.saved)):
+    stat(r?.saved<0?'多付电费 · 元':'净节费 · 元',r?quantity(Math.abs(r.saved)):'—',r?.saved<0)+
     stat(r?.energySaved<0?'多用电 · 度':'净节电 · 度',r?quantity(Math.abs(r.energySaved)):'—',r?.energySaved<0)+
     stat('节电率',r?pct(r.energyRatio):'—',r?.energySaved<0);
  let fileMode=false,days=null,pairs=null,result=null;
@@ -56,7 +58,7 @@
    result=r;$('report').disabled=false;
    $('topline').innerHTML=summaryLine(r);
    const shiftOnly=r.energySaved===0&&r.saved>0;
-   const note=shiftOnly?'错峰省下 '+money(r.saved)+'，节电 0 度。总用电量持平，均为 '+n(r.q0)+' 度。':
+   const note=shiftOnly?'同样用 '+n(r.q0)+' 度，电费从 '+money(r.b)+'降至 '+money(r.a)+'，错峰少付 '+money(r.saved)+'。':
      '原方式 '+n(r.q0)+' 度，调整后 '+n(r.q1)+' 度。'+(!r.energySaved?'总用电量持平。':'');
    say('outcome',note);
    let check=r.energyPass?'节电率达到 10%'+(r.energyGap<0?'，超出目标 '+quantity(-r.energyGap)+' 度':'')+'。':
