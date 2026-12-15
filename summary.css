@@ -27,9 +27,21 @@
 .estimate strong span{font-size:.62em;padding-left:3px;letter-spacing:-1px}
 .basis{border-left:1px solid var(--line);padding-left:28px}
 .basis p+p{margin-top:5px}.basis b,.validation b{white-space:nowrap}
-.scheduleGrid{grid-template-columns:1.18fr 1fr;align-items:stretch;padding-bottom:21px}
+.nightIntro{padding:22px var(--pad) 0}
+.nightIntro p{margin-top:6px}
+.scheduleGrid{grid-template-columns:1fr 1fr;align-items:stretch;padding:20px var(--pad);gap:30px}
+.schedule h3{font-size:16px;line-height:1.5;font-weight:620;margin:0;color:var(--text)}
+.nightGroup{display:grid;grid-template-columns:57px 1fr;gap:10px;align-items:baseline}
+.nightGroup+.nightGroup{padding-top:12px;margin-top:12px;border-top:1px solid #e7edf6}
+.nightGroup>strong{font-size:18px;color:var(--brand);font-weight:630;white-space:nowrap}
+.nightGroup:nth-last-child(-n+2)>strong{color:var(--muted)}
+.nightGroup p{margin-top:2px}
+.nightBounds{margin:0 var(--pad) 15px;padding:15px 18px;border-radius:11px;background:#f1f6fc}
+.nightBounds p{margin-top:5px}
+.nightBounds b{white-space:nowrap;color:var(--brand)}
+.nightIntro,.schedule,.savings{scroll-margin-top:14px}
 .scheduleGrid>div{min-width:0}
-.opportunities{padding-left:32px;border-left:1px solid var(--line)}
+.case{padding-left:28px;border-left:1px solid var(--line)}
 .graph{margin:15px 0 12px;--name:76px;padding-right:17px;font-size:14px}
 .axis{position:relative;margin-left:var(--name);height:24px;color:var(--muted);font-size:13px}
 .axis span{position:absolute;translate:-50% 0}
@@ -39,11 +51,11 @@
 .lane div{background:repeating-linear-gradient(90deg,#d8e3f1 0 1px,transparent 1px 25%);border-right:1px solid #d8e3f1;padding:4px 0}
 .lane b{display:flex;justify-content:center;align-items:center;min-height:32px;border-radius:5px;background:#e4ebf4;width:50%;color:#395472;font-size:14px;white-space:nowrap;font-weight:570}
 .candidate b{margin-left:50%;background:var(--brand);color:#fff}
-.prices{margin:21px 0 16px}
-.prices>div{min-height:45px;display:grid;grid-template-columns:1fr auto auto;gap:18px;align-items:center;font-size:15px}
+.prices{margin:10px 0 14px}
+.prices>div{min-height:39px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;font-size:15px}
 .prices>div+div{border-top:1px solid #e9eff6}
 .prices strong{color:var(--brand);font-size:16px;font-weight:620}
-.prices span+span{color:var(--muted)}
+
 .review details{border:0;border-top:1px solid #e7edf6;margin:0 var(--pad);padding:0}
 .review summary{background:none;color:var(--brand);justify-content:center;min-height:49px;font-size:15px;font-weight:580;list-style:none;gap:6px;padding:10px;border-radius:8px;cursor:pointer}
 .review summary::-webkit-details-marker{display:none}
@@ -55,8 +67,8 @@
 .review table{width:100%;border-collapse:collapse;table-layout:auto;font-size:14px;text-align:left;white-space:normal}
 .review td,.review th{padding:11px 12px;text-align:left;border-bottom:1px solid #e5ecf5;white-space:normal;color:var(--text);position:static}
 .review th{color:var(--body);background:#f5f8fd;font-weight:540}
-.review td:nth-child(3){color:var(--brand);font-weight:550}.review td:last-child,.review th:last-child{text-align:right}
-.list p{margin-top:12px}
+.review td:nth-child(3){color:var(--brand);font-weight:550}.review td:last-child,.review th:last-child{text-align:left;width:44%;line-height:1.6}.review td:first-child,.review th:first-child{box-shadow:none}.review td:first-child{font-weight:580;white-space:nowrap}.review td:last-child{color:var(--body)}
+.list p{margin-top:12px}.list p:first-child{margin:0 0 14px}.list tr[data-reason="pending"] td:nth-child(3){color:var(--muted)}
 .nextStep{justify-content:space-between;gap:20px;padding:21px var(--pad)}
 .nextStep p{margin-top:5px}
 .nextStep a{justify-content:center;flex-shrink:0;min-height:42px;padding:7px 12px;gap:7px;border-radius:10px;background:#f1f6ff;color:var(--brand);font-size:15px;font-weight:570}
@@ -64,7 +76,7 @@
 .review footer{gap:7px 16px;color:#536c86;flex-wrap:wrap;font-size:14px;padding:4px 2px}
 .review footer span{display:inline-flex;align-items:center;gap:16px}.review footer span:before{content:'';width:3px;height:3px;border-radius:50%;background:#8da4c0}
 @media(max-width:970px){
-.review{--pad:23px}.scheduleGrid{gap:21px}.opportunities{padding-left:20px}.prices>div{gap:10px}.graph{--name:69px}
+.review{--pad:23px}.scheduleGrid{gap:21px}.case{padding-left:20px}.prices>div{gap:10px}.graph{--name:69px}
 .phase{padding:0 17px}.savings{grid-template-columns:191px 1fr;gap:18px}.basis{padding-left:20px}
 }
 @media(max-width:835px){
@@ -72,8 +84,8 @@
 .phase{display:grid;grid-template-columns:1fr 206px;column-gap:20px;align-items:center;padding:0}
 .phase+.phase{border-left:0;border-top:1px solid var(--line);padding-top:16px}
 .phase p{margin:4px 0 0}.reading{grid-column:2;grid-row:1/3;margin:0;text-align:right}.reading strong{font-size:29px}
-.scheduleGrid{grid-template-columns:1fr}.opportunities{border-left:0;border-top:1px solid #e7edf6;padding:17px 0 0}
-.prices{margin:9px 0}.prices>div{grid-template-columns:1fr 1fr 1fr}.prices span+span{text-align:center}.prices strong{text-align:right}
+.scheduleGrid{grid-template-columns:1fr}.case{border-left:0;border-top:1px solid #e7edf6;padding:17px 0 0}
+.prices{margin:9px 0}.prices>div{grid-template-columns:1fr auto}.prices strong{text-align:right}
 .estimate strong{font-size:42px}.nextStep{align-items:flex-start}
 }
 @media(max-width:720px){
@@ -83,7 +95,7 @@
 .review h2{font-size:17px}.review p{font-size:14px}
 .validation{padding:13px 0 15px}.basis{border-left:0;padding:0}
 .graph{--name:62px;font-size:13px}.lane b{font-size:12px}.axis{font-size:12px}
-.prices>div{grid-template-columns:1fr auto auto;gap:16px;font-size:14px}.prices strong{font-size:14px}
+.prices>div{grid-template-columns:1fr auto;gap:16px;font-size:14px}.prices strong{font-size:14px}
 .nextStep{flex-wrap:wrap;gap:12px}.nextStep a{width:100%}.review footer{display:grid;gap:6px;font-size:13px;padding:7px 3px}
 .review footer span{gap:9px}
 .review table,.review tbody,.review tr,.review td{display:block}
@@ -92,7 +104,7 @@
 .review td,.review td:last-child{padding:0;border:0;font-size:14px}
 .review td:nth-child(2),.review td:nth-child(3){grid-row:2;display:flex;flex-direction:column;gap:3px}
 .review td:nth-child(2):before,.review td:nth-child(3):before{content:attr(data-field);font-weight:400;color:var(--muted);font-size:12px}
-.review td:last-child:before{content:'最大价差 ';color:var(--muted);font-size:12px}
+.review td:last-child{width:100%;grid-column:1/-1;grid-row:3}.nightGroup{grid-template-columns:48px 1fr;gap:6px}.nightGroup>strong{font-size:16px}.schedule h3{font-size:15px}.nightBounds{padding:13px}.nightIntro{padding-top:18px}
 }
 @media(max-width:590px){
 .phase{display:block}.reading{flex-direction:row;gap:5px;align-items:baseline;justify-content:space-between;text-align:left;margin-top:6px;font-size:13px}

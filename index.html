@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>301 库制冷优化 · ZiYor</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="summary.css?v=stages1"><link rel="stylesheet" href="tabs.css?v=focus1"><script src="routes.js?v=focus1"></script></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="summary.css?v=july31"><link rel="stylesheet" href="tabs.css?v=focus1"><script src="routes.js?v=focus1"></script></head>
 <body class="review"><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=focus1">节能概览</a><a href="data.html?v=focus1">原始数据</a><a href="requirements.html?v=focus1">需求文档</a></div></nav></header>
 <main>
 <div class="opening"><h1>301 库制冷优化</h1><time datetime="2026-07"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>2026 年 7 月</time></div>
@@ -28,14 +28,24 @@
 <p>现有记录中没有师傅的预测值，第一栏用当时的实测库温作对照。</p></div>
 </section>
 <section class="report savings">
-<div class="estimate"><h2>错峰节费理论上限</h2><strong>10.89<span>%</span></strong></div>
+<div class="estimate"><h2>全月错峰节费理论上限</h2><strong>10.89<span>%</span></strong></div>
 <div class="basis">
-<p>7 月制冷用电 <b>104,586.31 度</b>（含分摊）。制冷时间最多前后移动 2 小时，节电量为 <b>0 度</b>。</p>
+<p>7 月制冷用电 <b>104,586.31 度</b>（含分摊）。全月共选出 <b>112 个时段</b>，每段最多提前或推后 2 小时。错峰前后总用电量不变，节电量为 <b>0 度</b>。</p>
 <p>按 7 月分时电价、全月热负荷固定测算，上限比 10% 的节费目标高 <b>0.89 个百分点</b>，未扣除额外预冷和补冷费用。按固定均价结算时，等量错峰节费为 0 元。</p>
 </div>
 </section>
 <section class="report schedule" id="nightShift">
+<div class="nightIntro">
+<h2>7 月每晚的制冷安排</h2>
+<p>逐晚查看 21:00–23:00 的降温记录。21 点为尖峰，22 点为高峰，23 点转平价，次日零点转谷价。30 晚有完整记录，7 月 31 日缺次日数据。</p>
+</div>
 <div class="scheduleGrid">
+<div class="opportunities">
+<div class="nightGroup"><strong>11 晚</strong><div><h3>建议推后 2 小时</h3><p>推后 2 小时电价更低，也能避开其他降温时段。</p></div></div>
+<div class="nightGroup"><strong>10 晚</strong><div><h3>建议推后 1 小时</h3><p>推后 2 小时会与另一段降温重叠，推后 1 小时仍有价差。</p></div></div>
+<div class="nightGroup"><strong>9 晚</strong><div><h3>改看其他时段</h3><p>21–23 点库温与回风未同步下降，改查当天其他时段。</p></div></div>
+<div class="nightGroup"><strong>1 晚</strong><div><h3>7 月 31 日待补记录</h3><p>补齐 8 月 1 日凌晨的库温、回风和电价再排。</p></div></div>
+</div>
 <div class="case">
 <h2>7 月 16 日的 AI 错峰建议</h2>
 <div class="graph" aria-label="7 月 16 日 21 时至 23 时出现连续降温，候选时段为 23 时至次日 1 时">
@@ -43,38 +53,61 @@
 <div class="lane"><span>实测降温</span><div><b>21:00 – 23:00</b></div></div>
 <div class="lane candidate"><span>建议制冷</span><div><b>23:00 – 01:00</b></div></div>
 </div>
-<p>库温和回风连续下降 2 小时。建议将制冷推后至 23 点，持续到次日 1 点。</p>
-</div>
-<div class="opportunities">
-<h2>7 月筛出 11 晚错峰机会</h2>
+<p>若把这 2 小时的用电等量移到 23 点至次日 1 点，前一小时从尖峰转到平段，后一小时从高峰转到谷段。</p>
 <div class="prices">
-<div><span>22 点 → 次日零点</span><span>7 晚</span><strong>每度低 0.69 元</strong></div>
-<div><span>21 点 → 23 点</span><span>8 晚</span><strong>每度低 0.50 元</strong></div>
+<div><span>21 点 → 23 点</span><strong>每度低 0.50 元</strong></div>
+<div><span>22 点 → 次日零点</span><strong>每度低 0.69 元</strong></div>
 </div>
-<p>其中 4 晚同时涉及两个时段。</p>
+<p class="shortExample"><b>7 月 2 日只推后 1 小时。</b>当晚 22–23 点的降温若推到次日零点，会与零点开始的另一段降温重叠，因此建议改到 23–24 点。</p>
 </div>
+</div>
+<div class="nightBounds">
+<h3>要接近 10% 的节费目标，建议白天和夜间一起排</h3>
+<p>只调能推后 2 小时的 11 晚，整月节费理论上限为 <b>2.54%</b>。再加上能推后 1 小时的 10 晚，上限升至 <b>3.54%</b>。全月 112 个时段一起排，上限为 <b>10.89%</b>。</p>
 </div>
 <details id="evenings">
-<summary><span>查看 11 晚排程</span><span>收起排程</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<summary><span>查看 7 月每天的安排和原因</span><span>收起每日安排</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div class="list">
-<table aria-label="七月夜间候选时段"><thead><tr><th>日期</th><th>实测降温</th><th>候选制冷时段</th><th>每度最大价差</th></tr></thead><tbody><tr><td>7 月 1 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="候选制冷">23:00–24:00</td><td>0.50 元</td></tr>
-<tr><td>7 月 4 日</td><td data-field="实测降温">21:00–次日 01:00</td><td data-field="候选制冷">23:00–次日 03:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 5 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="候选制冷">23:00–24:00</td><td>0.50 元</td></tr>
-<tr><td>7 月 8 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="候选制冷">次日 00:00–01:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 11 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="候选制冷">23:00–24:00</td><td>0.50 元</td></tr>
-<tr><td>7 月 16 日</td><td data-field="实测降温">21:00–23:00</td><td data-field="候选制冷">23:00–次日 01:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 19 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="候选制冷">23:00–24:00</td><td>0.50 元</td></tr>
-<tr><td>7 月 20 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="候选制冷">次日 00:00–01:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 21 日</td><td data-field="实测降温">19:00–23:00</td><td data-field="候选制冷">21:00–次日 01:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 27 日</td><td data-field="实测降温">21:00–24:00</td><td data-field="候选制冷">23:00–次日 02:00</td><td>0.69 元</td></tr>
-<tr><td>7 月 28 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="候选制冷">次日 00:00–01:00</td><td>0.69 元</td></tr></tbody></table>
-<p>时段来自库温与回风记录。现场需按设备启停记录和温控要求确认可调范围。</p>
+<p>每晚保留整段降温时长。21–23 点没有同步降温时，列出当天另一段可优先核对的记录。温度记录用于筛选时段，实际启停以面板记录为准。</p>
+<table aria-label="7 月逐日制冷时段和调整依据"><thead><tr><th>日期</th><th>实测降温</th><th>建议时段</th><th>安排原因</th></tr></thead><tbody><tr data-reason="two"><td>7 月 1 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 2 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 3 日</td><td data-field="实测降温">17:00–19:00</td><td data-field="建议时段">15:00–17:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="two"><td>7 月 4 日</td><td data-field="实测降温">21:00–次日 01:00</td><td data-field="建议时段">23:00–次日 03:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="two"><td>7 月 5 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="other"><td>7 月 6 日</td><td data-field="实测降温">23:00–24:00</td><td data-field="建议时段">次日 00:00–01:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="other"><td>7 月 7 日</td><td data-field="实测降温">17:00–19:00</td><td data-field="建议时段">15:00–17:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="two"><td>7 月 8 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">次日 00:00–01:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 9 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">22:00–23:00</td><td>后移 2 小时会与 23:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 10 日</td><td data-field="实测降温">23:00–次日 01:00</td><td data-field="建议时段">次日 00:00–02:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="two"><td>7 月 11 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 12 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">22:00–23:00</td><td>后移 2 小时会与 23:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="one"><td>7 月 13 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">22:00–23:00</td><td>后移 2 小时会与 23:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 14 日</td><td data-field="实测降温">23:00–次日 01:00</td><td data-field="建议时段">次日 00:00–02:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="other"><td>7 月 15 日</td><td data-field="实测降温">19:00–21:00</td><td data-field="建议时段">21:00–23:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="two"><td>7 月 16 日</td><td data-field="实测降温">21:00–23:00</td><td data-field="建议时段">23:00–次日 01:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 17 日</td><td data-field="实测降温">22:00–24:00</td><td data-field="建议时段">23:00–次日 01:00</td><td>后移 2 小时会与 次日 01:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 18 日</td><td data-field="实测降温">23:00–24:00</td><td data-field="建议时段">次日 00:00–01:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="two"><td>7 月 19 日</td><td data-field="实测降温">21:00–22:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="two"><td>7 月 20 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">次日 00:00–01:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="two"><td>7 月 21 日</td><td data-field="实测降温">19:00–23:00</td><td data-field="建议时段">21:00–次日 01:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 22 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="one"><td>7 月 23 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 24 日</td><td data-field="实测降温">18:00–19:00</td><td data-field="建议时段">16:00–17:00</td><td>21–23 点未见同步降温，另查晚间时段</td></tr>
+<tr data-reason="one"><td>7 月 25 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="other"><td>7 月 26 日</td><td data-field="实测降温">10:00–11:00</td><td data-field="建议时段">11:00–12:00</td><td>21–23 点未见同步降温，另查白天时段</td></tr>
+<tr data-reason="two"><td>7 月 27 日</td><td data-field="实测降温">21:00–24:00</td><td data-field="建议时段">23:00–次日 02:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="two"><td>7 月 28 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">次日 00:00–01:00</td><td>后移 2 小时，电价降低且不与其他降温段重叠</td></tr>
+<tr data-reason="one"><td>7 月 29 日</td><td data-field="实测降温">19:00–23:00</td><td data-field="建议时段">20:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="one"><td>7 月 30 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">23:00–24:00</td><td>后移 2 小时会与 次日 00:00 的降温重叠，改为推后 1 小时</td></tr>
+<tr data-reason="pending"><td>7 月 31 日</td><td data-field="实测降温">22:00–23:00</td><td data-field="建议时段">待补记录</td><td>缺 8 月 1 日凌晨库温和回风，跨月电价也需核对</td></tr></tbody></table>
+<p>一小时内，4 支库温探头和 4 支回风探头各有至少 3 支下降 0.1 ℃ 或以上，记为同步降温。现场排程还需核对温控要求、机组启停限制和补冷用电。</p>
 </div>
 </details>
 </section>
 <section class="nextStep">
-<div><h2>核算三种方式的实际电费</h2>
-<p>先补充 7 月同一制冷回路的分时用电量和结算方式。试点中分别记录三种方式的用电，计入预冷和补冷后对比电费。</p></div>
+<div><h2>7 月电价已知，还需核对 301 库的电费分摊</h2>
+<p>分时电价随地区和购电方式而异。这里按客户给的 7 月四档电价测算。月表按风机用电量分摊压缩机和蒸发冷的电量，没有列出各时段的费用。</p>
+<p>用 7 月电费账单、301 库费用分摊明细和同一制冷回路的逐时用电量，核算总表省下的电费有多少能计入 301 库。</p></div>
 <a href="tools.html?v=focus1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>试点工具<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
 </section>
 <footer>已用数据<span>7 月用电表及分时电价</span><span>744 条库温与回风记录</span><span>146 条入库、716 条出库记录</span></footer>
