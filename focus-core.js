@@ -58,7 +58,7 @@ const WindowAudit=(()=>{
    if(sum(hourly)<=0)throw Error('电量合计为零，请核对回路');
    return {start,hourly};
  }
- async function read(file){
+ async function read(file,parse=aggregate){
    if(file.size>5e6)throw Error('请选择 5 MB 以内的文件');
    let grids;
    if(/\.xlsx$/i.test(file.name))grids=Logs.sheets(new Uint8Array(await file.arrayBuffer()));
@@ -80,7 +80,7 @@ const WindowAudit=(()=>{
        if(!v||!/^\+?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(v))throw Error('第 '+(i+2)+' 行电量为空或格式不正确');
        return [Date.parse(Logs.iso(r[time])),Number(v)];
      });
-     answer=aggregate(rows,matches[0]===CounterLog.head);
+     answer=parse(rows,matches[0]===CounterLog.head);
    }
    if(!answer)throw Error('未找到电表明细，请使用模板中的两列表头');
    return answer;

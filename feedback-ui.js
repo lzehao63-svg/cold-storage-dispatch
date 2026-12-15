@@ -46,6 +46,7 @@ const ReviewCosts=(()=>{
    output.textContent='20 小时原电费 '+money(bill)+' 元，等量延后一小时最多省 '+money(ceiling)+' 元。'+
      (period.value?'占后 15 天电费 '+money(100*ceiling/total)+'%。'+(ceiling+1e-7<.1*total?'与目标还差 '+money(.1*total-ceiling)+' 元。':'理论上限达到 10%，实际降幅待试点验证。'):
      '后 15 天电费若高于 '+money(10*ceiling)+' 元，仅调这 20 小时达不到 10%。');
+   if(period.value)output.textContent+=' '+NetBill.describe(receipt,total);
  }
  function clearReceipt(){seq++;receipt=null;period.value='';output.textContent='';$('pickHours').value=''}
  $('resetHours').onclick=clearReceipt;
@@ -60,6 +61,7 @@ const ReviewCosts=(()=>{
    }catch(err){if(id===seq)output.textContent=/[\u4e00-\u9fff]/.test(err.message)?err.message:'未能读取，请核对表格格式。'}
  };
  function update(hourly){
+   NetPanel.month(hourly);
    if(hourly){clearReceipt();$('sampleMeter').open=false}
    $('sampleMeter').hidden=!!hourly;
    first.value=hourly?+hourly[a].toFixed(8):'';second.value=hourly?+hourly[b].toFixed(8):'';
@@ -77,7 +79,7 @@ const ReviewCosts=(()=>{
      return SampleMeter.measure(intervals,intervals.map(r=>[r.h,hourly[r.h]]),p).ceiling;
    };
    const ceiling=upper('mix'),frozen=upper('frozenMix'),gap=.1*cost-ceiling;
-   box.textContent='7 月 17–31 日制冷电量电费 '+money(cost)+' 元。固定组合最多省 '+money(frozen)+' 元，每日调权最多省 '+money(ceiling)+' 元，占同期电费 '+money(100*ceiling/cost)+'%。'+(gap>1e-7?'后者与 10% 目标还差 '+money(gap)+' 元。':'后者的理论上限达到 10%，实际净降幅待验证。')+'上限放宽了温度、接收功率和补冷限制。';
+   box.textContent='7 月 17–31 日制冷电量电费 '+money(cost)+' 元。固定组合最多省 '+money(frozen)+' 元，每日调权最多省 '+money(ceiling)+' 元，占同期电费 '+money(100*ceiling/cost)+'%。'+(gap>1e-7?'后者与 10% 目标还差 '+money(gap)+' 元。':'后者的理论上限达到 10%，实际净降幅待验证。')+'上限放宽了温度、接收功率和补冷限制。 '+NetBill.describe(SampleMeter.measure(only,only.map(row=>[row.h,hourly[row.h]]),p),cost);
  }
  return {update};
 })();

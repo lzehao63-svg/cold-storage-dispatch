@@ -2,7 +2,7 @@
 const SampleMeter=(()=>{
  // Charge only observed source energy, once per hour. No interpolation of missing intervals.
  function measure(intervals,tablet,price){
-   const seen=new Set();
+   const seen=new Set(),landing=[];
    if(tablet.length!==intervals.length)throw Error('请提供清单中的全部时段，每段只填一次。');
    let bill=0,ceiling=0;
    for(const [h,q]of tablet){
@@ -11,9 +11,9 @@ const SampleMeter=(()=>{
      const row=intervals.find(e=>e.h===h);
      if(!row)throw Error('有时段与原清单不一致，请核对时间。');
      if(!Number.isFinite(price[h])||!Number.isFinite(price[row.j])||price[h]<price[row.j])throw Error('价表或时段不匹配。');
-     bill+=q*price[h];ceiling+=q*(price[h]-price[row.j]);seen.add(h);
+     bill+=q*price[h];ceiling+=q*(price[h]-price[row.j]);seen.add(h);landing.push([q,price[row.j]]);
    }
-   return {bill,ceiling};
+   return {bill,ceiling,landing};
  }
  async function read(file){
    if(file.size>5e6)throw Error('请选择 5 MB 以内的文件。');
