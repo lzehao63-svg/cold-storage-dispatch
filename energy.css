@@ -28,6 +28,12 @@
 .energy p,#meter p,.energy ol{font-size:15px;color:#385372;line-height:1.75;margin:8px 0 0;overflow-wrap:anywhere}
 .stages p{margin:8px 0 12px}
 .stages a{margin-top:auto}
+#nightShift{scroll-margin-top:20px}
+.nightRates{display:grid;grid-template-columns:1fr auto auto;gap:4px 12px;align-items:baseline;width:100%;margin-top:8px;line-height:1.6;font-size:15px;font-variant-numeric:tabular-nums}
+.nightRates strong{font-weight:600;color:var(--blue)}
+#nightShift p{margin-top:3px}
+@media(max-width:1050px) and (min-width:861px),(max-width:380px){.nightRates{font-size:13px;column-gap:6px}}
+@media(max-width:860px) and (min-width:811px){.stages{grid-template-columns:1fr}.stages>div+div{border-top:1px solid var(--line);padding-top:14px}}
 .comparison{display:grid;grid-template-columns:1.38fr 1fr;align-items:center;gap:32px;margin:18px 0 10px}
 .comparison>div{min-width:0}
 .energy select{padding:6px 8px;max-width:100%}

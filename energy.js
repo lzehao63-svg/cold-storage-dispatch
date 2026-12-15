@@ -27,7 +27,7 @@
    }
    txt('basis',meter?'7 月制冷用电 · 电表':'7 月制冷用电 · 含分摊');
    txt('source',meter?'按导入的 744 小时用电量重算。按 7 月分时电价折合 '+n(sum(meter.map((q,i)=>q*prices[i])))+' 元。':
-    '减少不必要的制冷可以省电。按分时电价结算，即使用电总量不变，把尖峰用电移到平段或谷段也能省钱。');
+    '风机用电 '+n(power[1])+' 度，压缩机和蒸发冷分摊 '+n(power[2]+power[3])+' 度。估算错峰节费还需逐时电量。');
    $('remove').hidden=!meter;
    $('meterOption').disabled=!meter;$('meterOption').textContent=meter?'用电量 度':'用电量（需电表）';
    if(!meter&&$('probe').value==='8')$('probe').value='0';

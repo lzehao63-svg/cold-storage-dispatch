@@ -48,7 +48,7 @@
   const args={id,temperatures:T,tariff,span:cfg.span,direction:cfg.direction,probe:cfg.probe,locked,picks,blocked:cfg.blocked,hourly:useMeter?meter.hourly:null};
   try{
    if(!worker){
-    worker=new Worker('solver-worker.js?v=shift1');
+    worker=new Worker('solver-worker.js?v=slot1');
     worker.onerror=()=>fail('求解器未载入，请检查网络后重试。');
     worker.onmessage=e=>{
      if(e.data.id!==seq)return;
@@ -56,6 +56,7 @@
      clearTimeout(timer);run=e.data;document.querySelector('.planner').classList.remove('pending');$('headline').closest('section').setAttribute('aria-busy','false');
      $('rows').inert=false;$('timeline').inert=false;$('save').disabled=false;
      paintMoney();renderDay();renderRows();animate('ratio');
+     if(id===1&&location.hash==='#evenings'&&$('scope').value==='evenings')$('evenings').scrollIntoView({block:'start'});
      if(restoreFocus!=null){const s=document.querySelector('[data-start="'+restoreFocus+'"]');if(s)s.focus({preventScroll:true});restoreFocus=null}
     };
    }
@@ -138,14 +139,17 @@
  function renderRows(){
   if(!run)return;
   const d=+$('day').value,val=$('scope').value;
-  const keep=run.candidates.filter(c=>val==='day'?Math.floor(c.a/24)+1===d:val==='special'?has(c.a):val==='changed'?c.chosen!==0:true);
-  const max=Math.max(1,Math.ceil(keep.length/10));page=Math.min(max-1,Math.max(0,page));
-  txt('listTitle',val==='day'?'7 月 '+d+' 日调度明细':'调度明细');txt('summary',keep.length+' 段');
+  const nights=val==='evenings';
+  const keep=run.candidates.filter(c=>nights?c.nightHours.length>0:val==='day'?Math.floor(c.a/24)+1===d:val==='special'?has(c.a):val==='changed'?c.chosen!==0:true);
+  const size=nights?31:10;
+  const max=Math.max(1,Math.ceil(keep.length/size));page=Math.min(max-1,Math.max(0,page));
+  txt('listTitle',nights?'7 月夜间错峰候选':val==='day'?'7 月 '+d+' 日调度明细':'调度明细');
+  txt('summary',nights?new Set(keep.flatMap(c=>c.nightHours.map(h=>Math.floor(h/24)))).size+' 晚':keep.length+' 段');
   txt('gainHeading',useMeter?'节费金额上限':'每度最大价差');
   $('clearRules').hidden=!Object.keys(cfg.rules).length;
   $('paginate').hidden=max===1;$('back').disabled=page===0;$('forward').disabled=page+1===max;txt('page',(page+1)+' / '+max);
   html('rows',keep.length?'':'<p class="empty">当前范围没有对应的降温段</p>');
-  for(const c of keep.slice(page*10,page*10+10)){
+  for(const c of keep.slice(page*size,(page+1)*size)){
    const a=c.a,k=c.chosen,rule=cfg.rules[a],row=document.createElement('div');row.className='row item';
    const hover=rule&& !c.steps.includes(rule)?'超出当前范围':!c.steps.length?'按条件保留':step(k);
    const gain=useMeter?fmt(c.saving||0)+' 元':fmt(maxDiff(c),6)+' 元';
@@ -269,5 +273,9 @@
  };
  document.querySelector('a[href="#basis"]').onclick=()=>$('basis').open=true;
  addEventListener('storage',e=>{if(e.key===key)stash()});
+ if(location.hash==='#evenings'){
+   $('scope').value='evenings';
+   $('evenings').scrollIntoView({block:'start'});
+ }
  stash();change();
 })();

@@ -197,6 +197,10 @@ const JulyShift = (() => {
     ok(answer.ratio>=0&&answer.ratio<=1);
     return {id:options.id,ratio:answer.ratio,cost:m.cost,kwh:m.kwh,candidates:m.candidates};
   }
-  return {solve};
+  // A whole cooling interval can span both price changes, even across midnight.
+  function nightHours({a,b,chosen}) {
+    return chosen===2?hours(a,b).filter(i=>i%24===21||i%24===22):[];
+  }
+  return {solve,nightHours};
 })();
 if (typeof module!=='undefined') module.exports=JulyShift;
