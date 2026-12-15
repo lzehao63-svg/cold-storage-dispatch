@@ -1,11 +1,25 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>降温起点与时长回放 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=net1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="target.css?v=ten1"><link rel="stylesheet" href="rhythm.css?v=loop1"><link rel="stylesheet" href="tabs.css?v=cost1"></head>
 <body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
 <main class="ten rhythm">
 <div class="head"><div class="titles"><h1>降温起点与时长回放</h1></div><div class="tools"><a href="rhythm-events.csv?v=net1" download="七月同步降温记录.csv">下载降温记录</a><a href="target.html?v=net1">核对 10% 门槛</a></div></div>
-<section class="box opening" id="gate">
+<section id="agents" class="box opening">
+<div class="line"><h2>四个智能体的回验结果</h2><a href="agents-log.csv?v=loop1" download="逐次回验.csv">下载 119 次回验</a></div>
+<p>7 月 17 日至 7 月 31 日，共 45 次高价时段同步降温。下一轮核表采用<strong>原模型</strong>。<a href="#checkPower">导入整月电量</a></p>
+<table><thead><tr><th scope="col">方案</th><th scope="col">提示</th><th scope="col">命中</th><th scope="col">误报</th><th scope="col">漏报</th><th scope="col">峰值门槛</th></tr></thead><tbody><tr><th scope="row">原模型</th><td>20</td><td>13</td><td>7</td><td>32</td><td>2.59 倍</td></tr><tr><th scope="row">四个智能体</th><td>19</td><td>12</td><td>7</td><td>33</td><td>2.78 倍</td></tr><tr><th scope="row">逐日竞选</th><td>21</td><td>12</td><td>9</td><td>33</td><td>2.71 倍</td></tr><tr><th scope="row">合并核表</th><td>22</td><td>14</td><td>8</td><td>31</td><td>2.41 倍</td></tr></tbody></table>
+<p>仅调整各清单中的时段，要省下同期电量电费的 10%，用电最多的一小时至少需达到平均小时用量的相应倍数。每度电最多移一小时，调后不增加小时峰值。达到门槛仍需核对电表。</p>
+<div id="agentMeter" role="status">缺同一制冷回路的分时电量，实际节费率待核实。</div>
+<details><summary>合并核表多出的 2 个时段</summary><div class="explain"><p>将四个智能体与原模型的提示按时段去重。命中表示库温和回风同步下降，未据此计算机组运行分钟数。</p><ul><li>07-19 16:00，未同步降温，相邻时段每度价差 0.405283 元。</li><li>07-19 21:00，同步降温，相邻时段每度价差 0.095361 元。</li></ul></div></details>
+<details><summary>查看四个智能体的选择和回退记录</summary><div class="explain">
+<ol><li><b>运行分析</b>　用前 16 天确定方向。提前判断漏报 8 次，延后判断漏报 4 次。程序按漏报率复核后，将优先方向从延后改为提前。</li>
+<li><b>策略优化</b>　提前判断采用回风温差，回看 6 小时。只标出值得核表的时段。</li>
+<li><b>算法实验</b>　比较线性模型、深度 3 的极端随机树和均权组合。扩展搜索共 22 个候选配置。</li>
+<li><b>自进化</b>　每天重训，提前和延后分开核对。每 3 天复评首轮方案，逐日竞选另外比较。</li></ol>
+<ul><li>20 日起，提前判断由两模型均权改用原模型。</li><li>23 日起，延后判断由线性模型改用原模型。</li></ul><p>本机 Qwen3.5 9B 读取前 16 天的统计摘要。网页展示本地回验结果，导入电表在当前浏览器核算。没有向设备发送指令。</p>
+<a href="agents-days.csv?v=loop1" download="逐日竞选.csv">下载逐日选择记录</a></div></details>
+</section><section class="box opening" id="gate">
 <div class="line"><h2>整月降费 10% 所需的最大小时用电量</h2><a href="#checkPower">核对实际电表</a></div>
 <p>七月表列制冷用电 104,586.31 度，含压缩机和蒸发冷分摊量。按分时价计算，保持总电量不变，每度电最多提前或延后一小时，调后每小时用电不超过原月最大值。</p>
 <div class="gateStats" id="gateStats"></div>
@@ -131,4 +145,4 @@
 <p>最高库温代表每个整点 4 支库温探头中的最高值。“更暖”只描述两天的读数差，不代表温度超限。两个日期的货量、开门和设备工况可能不同。</p>
 </div></details>
 </section>
-</main><script src="observations.js"></script><script src="rhythm-results.js?v=net1"></script><script src="rhythm.js?v=net1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="feedback-meter.js?v=net1"></script><script src="net.js?v=net1"></script><script src="net-ui.js?v=net1"></script><script src="feedback-ui.js?v=net1"></script><script src="focus-ui.js?v=net1"></script></body></html>
+</main><script src="observations.js"></script><script src="rhythm-results.js?v=loop1"></script><script src="rhythm.js?v=net1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="feedback-meter.js?v=net1"></script><script src="net.js?v=net1"></script><script src="net-ui.js?v=net1"></script><script src="agents.js?v=loop1"></script><script src="feedback-ui.js?v=loop1"></script><script src="focus-ui.js?v=net1"></script></body></html>

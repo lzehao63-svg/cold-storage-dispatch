@@ -61,7 +61,7 @@ const ReviewCosts=(()=>{
    }catch(err){if(id===seq)output.textContent=/[\u4e00-\u9fff]/.test(err.message)?err.message:'未能读取，请核对表格格式。'}
  };
  function update(hourly){
-   NetPanel.month(hourly);
+   NetPanel.month(hourly);AgentBill.show(hourly);
    if(hourly){clearReceipt();$('sampleMeter').open=false}
    $('sampleMeter').hidden=!!hourly;
    first.value=hourly?+hourly[a].toFixed(8):'';second.value=hourly?+hourly[b].toFixed(8):'';
