@@ -2,17 +2,18 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>冷库节能算法优化需求文档 - ZiYor</title><meta name="referrer" content="no-referrer">
-<meta name="description" content="七月用电、库温和出入库原表，四个智能体回验结果及制冷电费验收方法。">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="viewer.css?v=direct1"><link rel="stylesheet" href="books.css?v=direct1"><link rel="stylesheet" href="tabs.css?v=shift1"></head>
-<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=shift1">节费概览</a><a href="dispatch.html?v=shift1">调度试算</a><a href="requirements.html?v=shift1#workbooks">原始数据</a><a aria-current="page" href="requirements.html?v=shift1">需求文档</a><a href="trial.html?v=shift1">试点验收</a><a href="analysis.html?v=shift1">技术分析</a></div></nav></header>
+<meta name="description" content="七月用电、库温和出入库原表，节电排程及试点验收。">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="viewer.css?v=direct1"><link rel="stylesheet" href="books.css?v=direct1"><link rel="stylesheet" href="tabs.css?v=kwh1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=kwh1">节电优化</a><a href="dispatch.html?v=kwh1">错峰调度</a><a href="requirements.html?v=kwh1#workbooks">原始数据</a><a aria-current="page" href="requirements.html?v=kwh1">需求文档</a><a href="trial.html?v=kwh1">试点验收</a><a href="analysis.html?v=kwh1">技术分析</a></div></nav></header>
 <main class="doc">
 <div class="head"><h1>冷库节能算法优化需求文档</h1>
-<div class="downloads"><a download href="冷库节能算法优化需求文档.docx?v=direct1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载 Word</a><a download href="冷库节能算法优化需求文档.pdf?v=direct1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载 PDF</a></div></div>
+<div class="downloads"><a download href="冷库节能算法优化需求文档.docx?v=kwh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载 Word</a><a download href="冷库节能算法优化需求文档.pdf?v=kwh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>下载 PDF</a></div></div>
 <article class="box">
 <h2>客户需求</h2>
-<p>沿用现有机组、控制面板和出入库流程。以师傅当前的错峰操作为基准，只调整制冷开始时间和持续时长。在满足温湿度、化霜和设备启停要求的前提下，同一制冷回路的月度电量电费目标降幅为 <b>至少 10%</b>。</p>
-<p><a href="dispatch.html?v=shift1">调度试算</a>支持保留原排程、前后移动 1 或 2 小时、指定方向、排除时段、保留单段和导出全月候选。保留各段时长，目标时段不重叠，调后小时峰值不增加。按全月固定热负荷和库温推算，默认条件下 1 小时和 2 小时的理论节费上限分别为 7.14% 与 10.89%。</p>
-<p>实际可调电量、温控条件和额外预冷补冷费用待核实。导入同一回路 7 月分时电表可重算节费边界，试点后的可比账单用于验收。<a href="shift-evidence.html?v=shift1">查看热负荷假设与验证依据</a></p>
+<p>沿用现有机组、控制面板和出入库流程。以师傅当前的错峰操作为基准，在温湿度、化霜和设备启停要求内，按现场许可调整制冷起止时间、持续时长和已有档位。首要目标为同一制冷回路<b>月用电量降低至少 10%</b>，同时电费不增加。按七月含分摊的月表折算，需少用约 10,458.63 度。实际节电率待试点验收。</p>
+<p><a href="./?v=kwh1#plan">AI 节电排程</a>使用同一回路的 15 分钟温度、用电和面板记录，拟合温度变化与档位功率。将三组温度模型与三组功率模型交叉，形成 9 组预测，比较师傅原计划和候选计划。计入预冷、补冷及恢复期，扣除历史误差后优先选择节电量最大且电费不增加的方案，同等节电量下选电费更低的方案。程序离线运行，候选由师傅复核。</p>
+<p><a href="dispatch.html?v=kwh1">错峰调度</a>支持保留原排程、前后移动 1 或 2 小时、指定方向、排除时段、保留单段和导出全月候选。保留各段时长，目标时段不重叠，调后小时峰值不增加。按全月固定热负荷和库温推算，默认条件下 1 小时和 2 小时的理论节费上限分别为 7.14% 与 10.89%。这两种调时方式的总用电量相同，节电量均为 0 度。</p>
+<p>实际可调电量、温控条件和额外预冷补冷费用待核实。导入同一回路 7 月分时电表可重算节费边界，试点后的可比账单用于验收。<a href="shift-evidence.html?v=kwh1">查看热负荷假设与验证依据</a></p>
 <section id="workbooks" aria-labelledby="orig-books">
 <div class="line"><h2 id="orig-books">原始数据</h2><a class="all-books" data-book="all" href="data/july-workbooks.zip" download="七月原始数据.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载全部 Excel</a></div>
 <div class="sources">
@@ -28,7 +29,7 @@
 <p>七月表列制冷用电 <b>104,586.31 度</b>，不含照明。风机用电 22,917.30 度，压缩机按风机电量的 3.126 倍分摊，蒸发冷按压缩机电量的 14% 分摊。出入库按明细箱数统计，货位用统一编号表示。</p>
 </section>
 <section class="comparison">
-<div class="line"><h2>七月回验结果</h2><a href="rhythm.html?v=shift1#agents">查看智能体回验 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div class="line"><h2>七月高价时段识别结果</h2><a href="rhythm.html?v=kwh1#agents">查看智能体回验 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 <p>用 7 月 1–16 日的记录选模型，17–31 日逐日核对。119 个电价切换窗口中，有 45 次在较贵的小时内出现同步降温。库温和回风两组探头各有至少 3 支在一小时内下降 0.1 ℃ 或以上，记为一次同步降温。</p>
 <table aria-label="七月后半月高价时段同步降温回验"><thead><tr><th scope="col">核表方案</th><th scope="col">提示</th><th scope="col">命中</th><th scope="col">误报</th><th scope="col">漏报</th></tr></thead><tbody><tr><th scope="row">原模型</th><td>20</td><td>13</td><td>7</td><td>32</td></tr><tr><th scope="row">四个智能体</th><td>19</td><td>12</td><td>7</td><td>33</td></tr><tr><th scope="row">逐日竞选</th><td>21</td><td>12</td><td>9</td><td>33</td></tr><tr><th scope="row">合并核表</th><td>22</td><td>14</td><td>8</td><td>31</td></tr></tbody></table>
 <p>四个智能体的组合少命中 1 次，误报数相同。合并两份清单后多出 7 月 19 日的两个时段，16 时未同步降温，21 时同步降温。保留原模型，合并清单用于核对电表。</p>
@@ -43,11 +44,11 @@
 <li><b>自进化</b><span>按天重训，每 3 天复评首轮方案。7 月 20 日和 23 日，提前与延后两类判断先后改回原模型。后续用新实测记录继续核对。</span></li>
 </ol>
 </section>
-<section class="acceptance"><div class="line"><h2>现场验收</h2><a href="trial.html?v=direct1">核算试点费用 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<section class="acceptance"><div class="line"><h2>现场验收</h2><a href="trial.html?v=kwh1">核算试点节电与费用 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 <p>先从同一制冷电表导出七月 744 个小时用电量，或 2,976 个 15 分钟区间电量。若使用累计读数，另取 8 月 1 日零点的表数。共用机组按实际计费回路核算。</p>
-<p>核对师傅的启停记录和现场限制，选择外温、作业量、起止库温及运行状态可比的原策略日与试点日。按相同电价计算预冷、运行、补冷和跨日恢复的全部费用，覆盖完整可比账期。</p>
-<p><b>净降费率 =（原策略费用 − 试点费用）÷ 原策略费用。</b>温湿度与设备保护要求全部满足，净降费率达到 10% 即达标。按固定均价分摊且总电量不变时，仅调整时间的节费为零。</p>
-<div class="reqActions"><a href="rhythm.html?v=shift1#checkPower">导入同回路电量</a><a href="rhythm-meter.csv?v=net1" download="七月制冷逐时用电模板.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载电表模板</a></div>
+<p>自动排程至少需 8 个有效日的 15 分钟电量、同步温度、区间温度极值和面板档位。师傅确认原计划、可选档位、切换限制和恢复时长。选择外温、作业量、起止库温及运行状态可比的原策略日与试点日。按相同电价计算预冷、运行、补冷和跨日恢复的全部费用，覆盖完整可比账期。</p>
+<p><b>净降费率 =（原策略费用 − 试点费用）÷ 原策略费用。</b><b>净节电率 =（原策略用电量 − 试点用电量）÷ 原策略用电量。</b>温湿度与设备保护要求全部满足、可比账期净节电率达到 10% 且电费不增加，计为节电目标达标。节费 10% 单独核算。按固定均价分摊且总电量不变时，仅调整时间的节费为零。</p>
+<div class="reqActions"><a href="rhythm.html?v=kwh1#checkPower">导入同回路电量</a><a href="rhythm-meter.csv?v=net1" download="七月制冷逐时用电模板.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载电表模板</a></div>
 </section>
 </article></main>
 <dialog id="viewer" aria-labelledby="viewHeading">

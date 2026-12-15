@@ -1,4 +1,4 @@
-/* Retrospective bill comparison. No constructed load curves or missing-hour imputation. */
+/* Retrospective comparison of metered energy and time-of-use costs. */
 'use strict';
 const Trial=(()=>{
  const names=['谷','平','高峰','尖峰'],columns=['原方式首日','调整首日','运行天数','跟踪天数','计量与工况可比','温湿度合格','设备与作业正常','已计入全部补冷'];
@@ -15,12 +15,17 @@ const Trial=(()=>{
    const cost=v=>sum(v.map((x,i)=>x*p[i]));
    const b=cost(base),a=cost(test),q0=sum(base),q1=sum(test);
    if(!(b>0&&q1>0))throw Error('原电费和调整后的总电量须大于零，请核对电表');
-   const byBand=p.map((x,i)=>x*(base[i]-test[i]));
-   const saved=b-a,ratio=saved/b,gap=.1*b-saved;
+   const energyByBand=base.map((x,i)=>x-test[i]),byBand=p.map((x,i)=>x*energyByBand[i]);
+   const energyEps=Math.max(q0,q1)*1e-12,eps=Math.max(b,a)*1e-12;
+   const clean=(x,tol)=>Math.abs(x)<=tol?0:x;
+   const energySaved=clean(q0-q1,energyEps),energyRatio=energySaved/q0,energyGap=clean(.1*q0-energySaved,energyEps);
+   const saved=clean(b-a,eps),ratio=saved/b,gap=clean(.1*b-saved,eps);
    const volume=(q0-q1)*b/q0,structure=q1*(b/q0-a/q1);
-   const eps=Math.max(1,b,a)*1e-12;
+   if(Math.abs(sum(energyByBand)-energySaved)>energyEps)throw Error('分时电量核对失败');
    if(Math.abs(sum(byBand)-saved)>eps||Math.abs(volume+structure-saved)>eps)throw Error('费用分解复核失败');
-   return {base,test,p,b,a,q0,q1,byBand,ratio,saved,gap,pass:gap<=eps,volume,structure,
+   // Keep pass as the original billing-only flag for legacy callers.
+   return {base,test,p,b,a,q0,q1,byBand,ratio,saved,gap,pass:gap<=0,costPass:gap<=0,volume,structure,
+    energyByBand,energySaved,energyRatio,energyGap,energyPass:energyGap<=0,objectivePass:energyGap<=0&&saved>=0,
     less:sum(byBand.filter(x=>x>0)),extra:Math.abs(sum(byBand.filter(x=>x<0)))};
  }
  function date(s){
@@ -69,7 +74,7 @@ const Trial=(()=>{
  function paired(p,days,items){
    if(!items.length)throw Error('请先确定对照日期');
    const used=new Set(),diff=(a,b)=>sum(a.map((x,i)=>(x-b[i])*p[i]));
-   let base=vector(),test=vector(),run=0,follow=0;
+   let base=vector(),test=vector(),run=0,follow=0,runEnergy=0,followEnergy=0;
    const rows=items.map(({a,b,m,n,flags})=>{
      const collect=t=>{
        let work=vector(),after=vector();
@@ -87,13 +92,17 @@ const Trial=(()=>{
      const old=collect(a),next=collect(b);
      const r=compare(p,old.total,next.total),op=diff(old.work,next.work),tail=diff(old.after,next.after);
      base=add(base,r.base);test=add(test,r.test);run+=op;follow+=tail;
-     return {...r,op,tail,m,n,flags,old:stamp(a),next:stamp(b)};
+     const opEnergy=sum(old.work)-sum(next.work),tailEnergy=sum(old.after)-sum(next.after);
+     runEnergy+=opEnergy;followEnergy+=tailEnergy;
+     return {...r,op,tail,opEnergy,tailEnergy,m,n,flags,old:stamp(a),next:stamp(b)};
    });
    const result=compare(p,base,test);
    if(Math.abs(result.saved-run-follow)>Math.max(1,result.b,result.a)*1e-10)throw Error('两段电费核对失败');
+   if(Math.abs(result.energySaved-runEnergy-followEnergy)>Math.max(result.q0,result.q1)*1e-10)throw Error('两段电量核对失败');
    const leave=rows.length>1?rows.map(r=>(result.saved-r.saved)/(result.b-r.b)):[];
+   const leaveEnergy=rows.length>1?rows.map(r=>(result.energySaved-r.energySaved)/(result.q0-r.q0)):[];
    const bad=rows.filter(r=>r.flags.includes('否')).length,pending=rows.filter(r=>r.flags.includes('')).length;
-   return {...result,rows,run,follow,bad,pending,leave,used:used.size,unused:days.size-used.size,
+   return {...result,rows,run,follow,runEnergy,followEnergy,bad,pending,leave,leaveEnergy,used:used.size,unused:days.size-used.size,
       perArm:used.size/2,eligible:!bad&&!pending};
  }
  return {names,columns,compare,daily,parsePairs,paired,stamp};

@@ -1,79 +1,58 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer"><meta name="description" content="301 库七月制冷用电、可错峰时段与月度节费目标。">
-<title>301 库制冷节费分析 - ZiYor</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="overview.css?v=shift1">
-<link rel="stylesheet" href="tabs.css?v=shift1"><script src="routes.js?v=shift1"></script></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=shift1">节费概览</a><a href="dispatch.html?v=shift1">调度试算</a><a href="requirements.html?v=shift1#workbooks">原始数据</a><a href="requirements.html?v=shift1">需求文档</a><a href="trial.html?v=shift1">试点验收</a><a href="analysis.html?v=shift1">技术分析</a></div></nav></header>
-<main class="overview">
-<div class="intro"><h1>301 库制冷节费分析</h1><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>2026 年 7 月</span><a class="primary jump" href="dispatch.html?v=shift1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg> 调整制冷时段</a></div>
-<section class="summary paper" aria-label="月度节费进展">
-<div id="snapshot" aria-live="polite">
-<div class="numbers">
-<div><span id="energyLabel">7 月制冷用电（含分摊）</span><strong id="energy">104,586.31 <small>度</small></strong></div>
-<div><span id="targetLabel">月度降费目标</span><strong class="blue" id="target">10%</strong></div>
-<div><span id="savedLabel">实际节省金额</span><strong id="saved">待试点</strong></div>
-<div><span id="gapLabel">距 10% 还差</span><strong id="gap">暂无法确定</strong></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer"><title>301 库节电优化 · ZiYor</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="energy.css?v=kwh1"><link rel="stylesheet" href="tabs.css?v=kwh1"><script src="routes.js?v=kwh1"></script></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=kwh1">节电优化</a><a href="dispatch.html?v=kwh1">错峰调度</a><a href="requirements.html?v=kwh1#workbooks">原始数据</a><a href="requirements.html?v=kwh1">需求文档</a><a href="trial.html?v=kwh1">试点验收</a><a href="analysis.html?v=kwh1">技术分析</a></div></nav></header>
+<main class="energy">
+<div class="head"><div class="bar"><h1>301 库节电优化</h1><time datetime="2026-07">2026 年 7 月</time></div>
+<div class="bar"><a class="btn" href="requirements.html?v=kwh1#workbooks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>查看原表</a><button id="import" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入制冷电表</button></div></div>
+<section class="panel totals" aria-label="节电目标">
+<div class="numbers" aria-live="polite">
+<div><span id="basis">7 月制冷用电 · 含分摊</span><strong id="total"></strong></div>
+<div><span>节电 10% 需少用</span><strong id="saving"></strong></div>
+<div><span>目标月用电量约</span><strong id="target"></strong></div>
+<div><span>实际节电率</span><a href="trial.html?v=kwh1">待试点验收 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></div>
 </div>
-<div class="takeaway"><p id="message"><a href="dispatch.html?v=shift1">前后调 2 小时，理论节费上限 10.89%</a>。按固定热负荷计算，未扣额外预冷和补冷费用。</p><button type="button" class="plain" id="next">补充用电数据 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></div>
-</div>
-<div id="sourceInfo" hidden><span id="sourceText"></span><button type="button" class="plain" id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>恢复七月原表</button></div>
+<div class="annotation"><span id="source"></span><button class="ink" id="remove" hidden>恢复月表</button><a href="billing.html?v=kwh1">查看分摊明细 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 </section>
-<div class="middle">
-<section class="paper sources" aria-labelledby="given"><div class="bar"><h2 id="given">已提供的数据</h2><a class="minor" href="data/july-workbooks.zip" download="七月原始数据.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载 Excel</a></div>
-<div class="docs">
-<a href="requirements.html?v=shift1#power"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></i><span>用电量汇总</span><b>1 个月</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-<a href="requirements.html?v=shift1#tariff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></svg></i><span>分时电价</span><b>4 档</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-<a href="requirements.html?v=shift1#temperature-17"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></i><span>库温与回风</span><b>744 条</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-<a href="requirements.html?v=shift1#inbound"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg></i><span>入库记录</span><b>146 条</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-<a href="requirements.html?v=shift1#outbound"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></i><span>出库记录</span><b>716 条</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-</div>
-<p class="subtext">制冷用电不含照明，压缩机和蒸发冷按比例分摊。若按固定均价结算，用电量相同时，错峰节费为 0 元。</p>
+<section class="panel stages" aria-label="节电流程">
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>现有数据</h2><p>744 条整点库温与回风，146 条入库、716 条出库记录，另有月用电量和分时电价。</p><a href="#compare">对比相近作业日 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>AI 调节制冷时间</h2><p>保留出入库安排和温控要求。根据电表和面板记录，自动选出何时开、开多久以及可用档位。</p><a href="#plan">补齐数据并排程 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
+<div><h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17V9"/><path d="M18 17v-3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17V5"/></svg>先省电，再省钱</h2><p>把预冷、补冷和恢复期一起算。电费不增加时选总用电量最低的方案，节电量相同时选电费更低的方案。</p><a href="trial.html?v=kwh1">核算节电量和电费 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div>
 </section>
-<section class="paper shifts" aria-labelledby="move"><div class="bar"><h2 id="move">前后 1 小时的价差</h2><a class="minor" href="rhythm-price.csv?v=brief1" download="七月错峰时段明细.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载 91 段明细</a></div>
-<p class="how">逐段比较 <b>233 段</b>降温记录，其中 <b class="blue">91 段</b>提前或推后 1 小时，有更低的电价可选。</p>
-<div class="fractions" aria-label="233 段完整降温记录中，提前一小时更便宜的有 47 段，推后更便宜的有 44 段，其余 142 段"><span></span><span></span><span></span></div>
-<div class="legends"><span>提前 1 小时 <b>47 段</b></span><span>推后 1 小时 <b>44 段</b></span><span>其余 <b>142 段</b></span></div>
-<div class="case">
-<div class="caseHead"><label for="choice">电价对比</label><select id="choice" aria-label="选择七月降温记录"></select></div>
-<div id="comparison" aria-live="polite"></div>
+<section class="panel" id="compare">
+<div class="row"><h2>相近作业日对比</h2>
+<div class="bar"><select id="days" aria-label="选择两个日期"></select><div class="toggle"><button id="day" aria-pressed="false">当天</button><button id="next" aria-pressed="true">到次日 7 点</button></div></div></div>
+<p id="why"></p>
+<div class="comparison">
+<div class="graph">
+<div class="row"><div id="legend"></div><select id="probe" aria-label="选择曲线"><option value="0">最高库温 ℃</option><option value="4">最高回风温度 ℃</option><option id="meterOption" disabled value="8">用电量（需电表）</option></select></div>
+<div class="plot"><canvas id="trend" role="img" aria-label="逐小时曲线"></canvas></div>
 </div>
-<p class="subtext">现场尚未改动。沿用原设备和出入库流程，结合启停记录和温控要求，确定几点开机、开多久。</p>
-</section>
+<div><table id="facts" aria-label="作业日实测对比"></table>
+<p class="insight" id="inference" aria-live="polite"></p></div>
 </div>
-<section class="paper upload" id="provide" aria-labelledby="need">
-<div class="prompt"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg></i><div><h2 id="need">下一步补一份 7 月制冷电表明细</h2><p>同一制冷回路的时间和用电量，每小时或每 15 分钟一条。</p></div></div>
-<div class="actions"><a class="minor" href="rhythm-meter.csv?v=brief1" download="七月制冷逐时用电模板.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载模板</a><button id="import" class="primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入电表明细</button></div>
-<input type="file" id="meterFile" accept=".xlsx,.csv" hidden aria-label="选择七月制冷用电明细">
-<div id="progress" role="status" hidden></div>
-<div id="error" role="alert" hidden></div>
-<div class="more"><button type="button" class="plain" id="bills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>已有电费账单，直接填金额</button>
-<button type="button" class="plain" id="instructions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>查看取数要求</button></div>
+<details id="parts"><summary>分时段对比</summary><div class="scroll" tabindex="0"><table id="periods" aria-label="分时段对比"></table></div></details>
+<div class="row tail"><details><summary>筛选和降温判定</summary><p id="rule"></p><p>一个小时内，4 支库温和 4 支回风探头各至少有 3 支下降 0.1 ℃，计为同步降温 1 小时。观察到次日 7 点是为了查看后续温度变化。起止温度、外温和货物负荷等影响用电，历史差值仅用于选择核对时段。</p></details>
+<button id="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出逐时对照</button></div>
 </section>
-<details class="paper review"><summary>优化依据与现场确认</summary>
-<div class="what"><h3>现场仍按原排程运行</h3><p>库房与回风各有 4 个测点。两组各至少 3 个测点一小时内下降 0.1 ℃ 或以上，记为同步降温。相连的小时合并为一段。每段整体提前或推后一小时，至少一小时更便宜且其余小时不涨价，才列入 91 段清单。温度下降的时长与压缩机开机时长可能不同。</p>
-<h3>AI 的作用</h3><p>AI 用过去的库温和回风变化预测高价时段的降温。7 月后半月，原模型找对 13 次，新组合找对 12 次，两者各误报 7 次。本月保留原模型。</p>
-<h3>电费验收</h3><p>先确认制冷用电按分时电价结算。试点按同一回路、同一价表和可比作业量，计入预冷、补冷及跨日恢复的用电。库温、湿度、化霜和设备保护均满足要求，整月电量电费降低至少 10% 即达标。</p>
-<div class="detailLinks"><a href="rhythm.html?v=shift1#agents">模型结果 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a><a href="trial.html?v=brief1">试点验收 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></div></div></details>
+<section class="panel" id="plan">
+<div class="row"><h2>AI 节电排程</h2><div class="bar"><a class="btn" download href="planner.zip?v=kwh1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>下载算法和模板</a>
+<button id="loadPlan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入排程结果</button><input id="resultFile" type="file" hidden accept=".json" aria-label="选择本地结果文件"></div></div>
+<p id="planState" role="status">需补充同回路至少 8 个有效日的 15 分钟电量、同期温度与面板操作，以及设备允许的调节范围。设备保持现场控制。</p>
+<div id="planView" hidden><h3 id="planName"></h3><p id="planScore"></p><div class="scroll" tabindex="0"><table id="schedule" aria-label="候选排程"></table></div></div>
+<details><summary>现场数据与排程步骤</summary>
+<ol><li>导出同一制冷回路的 15 分钟区间电量、库温、回风、温度极值和实际档位。共用机组以整个服务范围为准。</li>
+<li>师傅给出原排程、允许切换的档位、温控上下限、最短运行时间和恢复时长。只允许调时间时，保留原有档位及使用时长。</li>
+<li>在本机按压缩包内的使用说明运行算法。用不同时段的历史记录分别拟合温度和功率，交叉比较 9 组预测，扣除历史误差后仍能节电且电费不增加才给出候选。</li>
+<li>将 result.json 导入本页查看候选，由师傅复核。试点完成后用同回路的原策略和试点实测数据验收。</li></ol></details>
+</section>
+<section class="panel row shift"><div><h2>错峰节费</h2><p>假设热负荷固定，前后移动最多 2 小时，未计额外预冷和补冷，按库温推算的理论节费上限为 10.89%。这项试算保持总用电量不变，节电量为 0 度。</p></div><a class="btn" href="dispatch.html?v=kwh1">调整错峰时段 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></section>
 </main>
-<dialog id="guide" aria-labelledby="guideTitle"><div class="modal">
-<div class="bar"><h2 id="guideTitle">电表数据要求</h2><button class="dismiss" aria-label="关闭" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-<h3>核算 7 月错峰节费上限</h3>
-<p>从同一制冷电表导出 7 月 1 日 0 时至 8 月 1 日 0 时的明细。每小时一条共 744 行，或每 15 分钟一条共 2,976 行。支持 Excel 和 UTF-8 CSV。</p>
-<p>区间电量用“时段开始”和“制冷电量(度)”两列。累计读数用“抄表时间”和“累计制冷电量(度)”两列，另附 8 月 1 日零点读数。</p>
-<h3>再确定现场怎么调</h3><p>提供机组启停手记、化霜时段、允许的温湿度范围和最短启停间隔。由师傅确认预冷与补冷安排。共用机组按电表覆盖范围计算。</p>
-<h3>最后确认实际节费</h3><p>按相同电价比较调整前后完整账期，跟踪到温度恢复。文件仅在本机读取，刷新页面后清除。</p>
-<div class="actions"><a class="minor" href="rhythm-meter.csv?v=brief1" download="七月制冷逐时用电模板.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>区间电量模板</a><a class="minor" id="counterTemplate" href="data/july-counter.csv" download="七月累计电表模板.csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>累计读数模板</a></div>
-</div></dialog>
-<dialog id="billing" aria-labelledby="billTitle"><form class="modal" id="billForm" novalidate>
-<div class="bar"><h2 id="billTitle">用实际账单计算节费</h2><button type="button" class="dismiss" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-<p>只填写原电费可查看 10% 对应的金额。两笔费用均取同一制冷回路的电量电费，不含固定费。</p>
-<label for="before">7 月原电费（元）</label><input id="before" inputmode="decimal" autocomplete="off" required type="text">
-<label for="after">试点后可比月电费（元，可选）</label><input id="after" inputmode="decimal" autocomplete="off" type="text">
-<label class="confirm" id="confirmWrap" hidden><input type="checkbox" id="confirm"><span>两期按相同电价、天数和可比工况核算，包含预冷、补冷及恢复期，温湿度与设备保护均合格。</span></label>
-<p id="billError" role="alert" hidden></p>
-<div class="actions"><button type="button" class="dismiss minor">取消</button><button class="primary" type="submit">计算金额</button></div>
-</form></dialog>
-<script src="observations.js"></script><script src="window-list.js?v=brief1"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=direct1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="net.js?v=net1"></script><script src="overview.js?v=brief1"></script>
+<dialog aria-labelledby="mt" id="meter"><div class="row"><h2 id="mt">导入 7 月制冷电表</h2><button class="ink" id="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<p>同一制冷回路，2026 年 7 月全月，每小时或每 15 分钟一条。累计表另含 8 月 1 日零点读数。</p>
+<div class="bar"><a download href="rhythm-meter.csv">区间电量模板</a><a download href="data/july-counter.csv">累计读数模板</a></div>
+<p>导入后按实测电量重算目标、两天用电和分时费用。文件只在本页读取。</p>
+<p id="error" role="alert" hidden></p><button id="choose" class="solid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>选择 Excel 或 CSV</button><input id="file" type="file" hidden accept=".xlsx,.csv" aria-label="选择电表文件"></dialog>
+<script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="field-input.js?v=direct1"></script><script src="cumulative.js?v=pilot1"></script><script src="focus-core.js?v=net1"></script><script src="chart.umd.js"></script><script src="energy.js?v=kwh1"></script>
 </body></html>

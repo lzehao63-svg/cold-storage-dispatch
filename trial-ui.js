@@ -8,7 +8,10 @@
  const defaults=Trial.names.map(k=>observations.tariff.find(x=>x[0]===k)[3]);
  const stamp=t=>Trial.stamp(t);
  const tag=(key,i,label)=>'<input type="number" min="0" inputmode="decimal" step="any" id="'+key+i+'" aria-label="'+Trial.names[i]+label+'" placeholder="待填">';
- const money=x=>x>0&&x<.005?'不足 0.01 元':n(x)+' 元';
+ const quantity=x=>x>0&&x<.005?'不足 0.01':n(x);
+ const money=x=>quantity(x)+' 元';
+ const energyLine=r=>stat(r&&r.energySaved<0?'多用电 · 度':'净节电 · 度',r?quantity(Math.abs(r.energySaved)):'—')+
+    stat('节电率',r?pct(r.energyRatio):'—')+stat('距 10% 还差 · 度',r?quantity(Math.max(0,r.energyGap)):'—');
  let fileMode=false,days=null,pairs=null,result=null;
  const rev=[0,0];
  const download=(title,data)=>{
@@ -24,7 +27,7 @@
  }
  function blank(text,err=false){
     result=null;$('status').classList.remove('ok');$('report').disabled=true;$('breakdown').hidden=true;$('compared').hidden=true;
-    $('topline').innerHTML=stat('原电费 · 元','—')+stat('调整后 · 元','—')+stat('降费率','—');
+    $('topline').innerHTML=energyLine();$('topline').classList.remove('increase');
     say('status',err?'请核对':'待补实测');say('outcome',text,err);
  }
  function calc(){
@@ -45,33 +48,44 @@
        r=Trial.paired(p,days,pairs);
      }else{
        const b=vec('b'),a=vec('a'),missing=b.concat(a).filter(Number.isNaN).length;
-       if(missing)return blank(missing===8?'填入两组实际电量后，查看净节费、总耗电变化和 10% 目标差额。':'还有 '+missing+' 项用电量待填。');
+       if(missing)return blank(missing===8?'填入两组电量后显示节电结果。电费按同一套分时电价单独比较。':'还有 '+missing+' 项用电量待填。');
        r=Trial.compare(p,b,a);
      }
    }catch(e){return blank(e.message,true)}
    result=r;$('report').disabled=false;
-   $('topline').innerHTML=stat('原电费 · 元',n(r.b))+stat('调整后 · 元',n(r.a))+stat('降费率',pct(r.ratio));
-   let note='各档少付 '+money(r.less)+'，多付 '+money(r.extra)+'。'+(r.saved>=0?'净节省 '+money(r.saved)+'。':'电费增加 '+money(-r.saved)+'。');
-   note+=r.pass?'已达到 10% 账面目标。':'距离 10% 还差 '+money(r.gap)+'。';
-   let state='账面核算';
+   $('topline').innerHTML=energyLine(r);$('topline').classList.toggle('increase',r.energySaved<0);
+   let note='原方式 '+n(r.q0)+' 度，调整后 '+n(r.q1)+' 度。';
+   if(!r.energySaved)note+='总用电量持平。';
+   else if(r.energyPass)note+='节电率达到 10%'+(r.energyGap<0?'，超出目标 '+quantity(-r.energyGap)+' 度':'')+'。';
+   let state='分档对比';
    if(fileMode){
      if(r.bad){state='存在未通过项';note+=r.bad+' 组现场条件未通过，全部记录已保留。'}
      else if(r.pending){state='现场待确认';note+=r.pending+' 组现场条件尚未确认。'}
-     else {state=r.pass?'本批达到目标':'本批未达目标';note+='本批 '+r.rows.length+' 组现场条件已确认。'}
+     else {state=r.objectivePass?'本批达标':r.energyPass?'电费上涨，未达标':'节电未达标';note+='本批 '+r.rows.length+' 组现场条件已确认。'}
    }
-   say('status',state);$('status').classList.toggle('ok',!!r.eligible&&r.pass);
-   say('outcome',note,!!r.bad||r.saved<0);
+   say('status',state);$('status').classList.toggle('ok',!!r.eligible&&r.objectivePass);
+   if(r.energyPass&&!r.objectivePass)note+='电费上涨，未满足试点目标。';
+   say('outcome',note,!!r.bad||r.energySaved<0||r.saved<0);
    $('breakdown').hidden=false;
+   say('costStatus',r.saved<0?'电费上涨':r.costPass?'降费达到 10%':'降费未达 10%');
+   $('costStatus').classList.toggle('ok',!!r.eligible&&r.costPass);
+   $('costStatus').classList.toggle('neutral',!r.eligible&&r.costPass);
+   $('costline').innerHTML=stat('原电费 · 元',n(r.b))+stat('调整后 · 元',n(r.a))+stat('降费率',pct(r.ratio));
+   $('costline').classList.toggle('increase',r.saved<0);
+   const costNote=r.saved>0?'净节省 '+money(r.saved):r.saved<0?'电费增加 '+money(-r.saved):'电费持平';
+   say('costOutcome',costNote+(r.costPass?'。':'，距降费 10% 还差 '+money(r.gap)+'。'),r.saved<0);
    const max=Math.max(.01,...r.byBand.map(Math.abs));
    $('breakRows').innerHTML='<div class="line"><b>各时段电费差</b><span>正值为节省 · 元</span></div>'+[3,2,1,0].map(i=>{
      const x=r.byBand[i];return '<div class="bar"><span>'+Trial.names[i]+'</span><i class="'+(x<0?'more':'less')+'" style="--bar:'+Math.abs(x)*50/max+'%"></i><b>'+signed(x)+'</b></div>'
    }).join('');
-   say('effect','总用电量变化 '+signed(r.q1-r.q0)+' 度。度数变化贡献 '+signed(r.volume)+' 元，用电时段变化贡献 '+signed(r.structure)+' 元。');
+   say('effect','各档少付 '+money(r.less)+'，多付 '+money(r.extra)+'。度数变化贡献 '+signed(r.volume)+' 元，时段变化贡献 '+signed(r.structure)+' 元。');
    $('compared').hidden=!fileMode;
    if(!fileMode)return;
-   say('carry','运行期节费 '+signed(r.run)+' 元，跟踪期节费 '+signed(r.follow)+' 元。两种方式各计入 '+r.perArm+' 天，另有 '+r.unused+' 天未纳入。');
-   $('rows').innerHTML=r.rows.map((x,i)=>'<div class="pair"><b>第 '+(i+1)+' 对</b><span>原方式 '+x.old+' 起</span><span>调整后 '+x.next+' 起</span><span>运行 '+x.m+' 天 · 跟踪 '+x.n+' 天</span><b>'+signed(x.saved)+' 元</b><span>'+pct(x.ratio)+'</span><span>'+(x.flags.includes('否')?'未通过':x.flags.includes('')?'待确认':'已核对')+'</span></div>').join('');
-   say('sensitivity',r.leave.length?'逐次去掉一对记录，降费率范围为 '+pct(Math.min(...r.leave))+' 至 '+pct(Math.max(...r.leave))+'。'+(Math.min(...r.leave)<.1&&Math.max(...r.leave)>=.1?'能否达到目标随对照组的选择而变化。':''):'目前只有一对记录，尚不能比较不同批次的稳定性。');
+   say('carry','运行期节电 '+signed(r.runEnergy)+' 度，节费 '+signed(r.run)+' 元。跟踪期节电 '+signed(r.followEnergy)+' 度，节费 '+signed(r.follow)+' 元。两种方式各计入 '+r.perArm+' 天，另有 '+r.unused+' 天未纳入。');
+   const change=(label,x,unit,rate)=>'<span class="'+(x<0?'increase':'')+'">'+label+' '+signed(x)+' '+unit+'<br>'+(unit==='度'?'节电率':'降费率')+' '+pct(rate)+'</span>';
+   $('rows').innerHTML=r.rows.map((x,i)=>'<div class="pair"><b>第 '+(i+1)+' 对</b><span>原方式 '+x.old+' 起<br>调整后 '+x.next+' 起</span><span>运行 '+x.m+' 天 · 跟踪 '+x.n+' 天</span>'+change('节电',x.energySaved,'度',x.energyRatio)+change('节费',x.saved,'元',x.ratio)+'<span>'+(x.flags.includes('否')?'未通过':x.flags.includes('')?'待确认':'已核对')+'</span></div>').join('');
+   const range=v=>pct(Math.min(...v))+' 至 '+pct(Math.max(...v));
+   say('sensitivity',r.leave.length?'逐次去掉一对记录，节电率范围为 '+range(r.leaveEnergy)+'，降费率范围为 '+range(r.leave)+'。'+(Math.min(...r.leaveEnergy)<.1-1e-12&&Math.max(...r.leaveEnergy)>=.1-1e-12?'节电能否达到 10% 会随对照组的选择而变化。':''):'目前只有一对记录，尚不能比较不同批次的稳定性。');
  }
  $('sumMode').onclick=()=>mode(false);$('fileMode').onclick=()=>mode(true);$('prices').oninput=calc;
  $('clear').onclick=()=>{
@@ -107,9 +121,22 @@
  $('report').onclick=()=>{
    if(!result)return;
    const r=result;
-   const list=[['项目','数值'],['核算口径',fileMode?'对照期含跟踪期':'分档合计'],['状态',$('status').textContent],['原电费(元)',r.b],['调整后(元)',r.a],['净节费(元)',r.saved],['降费率(%)',100*r.ratio],['目标差额(元) 正值为未达',r.gap],['度数变化贡献(元)',r.volume],['时段变化贡献(元)',r.structure],[],['时段','电价(元/度)','原电量(度)','调整后电量(度)','节费(元)'],...Trial.names.map((k,i)=>[k,r.p[i],r.base[i],r.test[i],r.byBand[i]])];
-   if(r.rows)list.push([],['未纳入天数',r.unused],['跟踪期节费(元)',r.follow],[],[...Trial.columns,'原电费','调整后电费','运行节费','跟踪期节费','净节费','降费率(%)','剔除本组后降费率(%)'],...r.rows.map((x,i)=>[x.old,x.next,x.m,x.n,...x.flags,x.b,x.a,x.op,x.tail,x.saved,100*x.ratio,r.leave.length?100*r.leave[i]:'']) );
-   download('制冷试点电费核算',list.map(row=>row.map(x=>typeof x==='number'?+x.toFixed(8):x)));
+   const list=[
+     ['项目','数值'],['核算口径',fileMode?'对照期含跟踪期':'分档合计'],['状态',$('status').textContent],['现场条件已确认且节电至少10%和电费不增加',!fileMode||!r.eligible?'待核实':r.objectivePass?'是':'否'],
+     ['原总电量(度)',r.q0],['调整后总电量(度)',r.q1],['净节电(度)',r.energySaved],['节电率(%)',100*r.energyRatio],
+     ['节电10%目标(度)',.1*r.q0],['距节电10%还差(度)',Math.max(0,r.energyGap)],['节电率达到10%',r.energyPass?'是':'否'],
+     ['原电费(元)',r.b],['调整后(元)',r.a],['净节费(元)',r.saved],['降费率(%)',100*r.ratio],['电费变化',$('costStatus').textContent],
+     ['目标差额(元) 正值为未达',r.gap],['距降费10%还差(元)',Math.max(0,r.gap)],['度数变化贡献(元)',r.volume],['时段变化贡献(元)',r.structure],
+     [],['时段','电价(元/度)','原电量(度)','调整后电量(度)','节费(元)','节电(度)'],
+     ...Trial.names.map((k,i)=>[k,r.p[i],r.base[i],r.test[i],r.byBand[i],r.energyByBand[i]])
+   ];
+   if(r.rows)list.push([],['每种方式天数',r.perArm],['未纳入天数',r.unused],['运行期节电(度)',r.runEnergy],['跟踪期节电(度)',r.followEnergy],
+      ['运行期节费(元)',r.run],['跟踪期节费(元)',r.follow],[],
+      [...Trial.columns,'原电费','调整后电费','运行节费','跟踪期节费','净节费','降费率(%)','剔除本组后降费率(%)',
+       '原用电(度)','调整后用电(度)','运行节电(度)','跟踪期节电(度)','净节电(度)','节电率(%)','剔除本组后节电率(%)','距节电10%还差(度)','距降费10%还差(元)'],
+      ...r.rows.map((x,i)=>[x.old,x.next,x.m,x.n,...x.flags,x.b,x.a,x.op,x.tail,x.saved,100*x.ratio,r.leave.length?100*r.leave[i]:'',
+       x.q0,x.q1,x.opEnergy,x.tailEnergy,x.energySaved,100*x.energyRatio,r.leaveEnergy.length?100*r.leaveEnergy[i]:'',Math.max(0,x.energyGap),Math.max(0,x.gap)]));
+   download('制冷试点节电与电费核算',list.map(row=>row.map(x=>typeof x==='number'?+x.toFixed(8):x)));
  };
  $('clear').click();
 })();
