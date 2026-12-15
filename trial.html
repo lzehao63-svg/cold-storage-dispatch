@@ -1,10 +1,10 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>试点节电验收 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="trial.css?v=kwh1"><link rel="stylesheet" href="tabs.css?v=handoff1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=handoff1">节电优化</a><a href="dispatch.html?v=handoff1">错峰调度</a><a href="requirements.html?v=handoff1#workbooks">原始数据</a><a href="requirements.html?v=handoff1">需求文档</a><a aria-current="page" href="trial.html?v=handoff1">试点验收</a><a href="analysis.html?v=handoff1">技术分析</a></div></nav></header>
+<title>试点用电与电费对比 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="trial.css?v=dual1"><link rel="stylesheet" href="tabs.css?v=dual1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=dual1">节电优化</a><a href="dispatch.html?v=dual1">错峰调度</a><a href="requirements.html?v=dual1#workbooks">原始数据</a><a href="requirements.html?v=dual1">需求文档</a><a aria-current="page" href="trial.html?v=dual1">试点验收</a><a href="analysis.html?v=dual1">技术分析</a></div></nav></header>
 <main>
-<div class="head"><div class="titles"><h1>试点节电验收</h1><span class="pill">节电至少 10% 且电费不增加</span></div>
+<div class="head"><div class="titles"><h1>试点用电与电费对比</h1><span class="pill">分时计价</span></div>
 <div class="tools"><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置输入</button><button id="report" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核算结果</button></div></div>
 <div class="split">
 <section class="box">
@@ -25,12 +25,15 @@
 </div></details></div>
 </section>
 <section class="box balance">
-<div class="line"><h2>节电结果</h2><span id="status" class="status"></span></div>
+<div class="line"><h2>调整效果</h2></div>
 <div class="metric" id="topline"></div><div id="outcome" class="readout" role="status"></div>
 <div id="breakdown" hidden>
 <div class="line costHead"><h2>电费对比</h2><span id="costStatus" class="status"></span></div>
 <div class="metric" id="costline"></div><div id="costOutcome" class="readout" role="status"></div>
 <div id="breakRows"></div><p class="scope" id="effect"></p></div>
+<div class="line costHead"><h2>节电试点验收</h2><span id="status" class="status"></span></div>
+<p class="scope">现场确认各项工况可比，节电至少 10% 且电费不增加。</p>
+<p class="scope" id="acceptance" role="status"></p>
 <details id="economics">
 <summary>谷电补冷的盈亏线</summary>
 <p class="scope">原时段少用 1 度时，谷段多用的电需低于这条线，才有价差收益。</p>
@@ -43,7 +46,7 @@
 <p class="bodycopy">加州一座工业冷库做了 8 次预冷削峰试验。其中 6 次在削峰阶段少用了电。计入预冷投入后，这 6 次中有 5 次总用电量反而增加。电费能否下降还取决于各阶段的电价。</p>
 <div id="events"></div>
 <p class="scope">按报告中的当地计划时刻，取提前通知的一小时作预冷段，按页面单价重算这两小时的净额。外部实测来自<a href="https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124" target="_blank" rel="noopener noreferrer">加州能源委员会报告表 G-1、G-4</a>，未计入本库账单。</p>
-<details><summary>节电与降费的计算依据</summary><div class="detail"><p>原方式总电量减去调整后总电量，得到净节电量。净节电量除以原方式总电量，得到节电率。两组均计入运行期和跟踪期。只改变用电时段、总度数相同时，节电率为 0%。</p>
+<details><summary>节电与降费的计算依据</summary><div class="detail"><p>原方式总电量减去调整后总电量，得到净节电量。净节电量除以原方式总电量，得到节电率。两组均计入运行期和跟踪期。把相同度数的用电从高价时段移到低价时段，节电量为 0 度，节省的电费等于转移的度数乘以每度电价差。</p>
 <p>两组分别用四档电量乘同一套电价后求和。所有配对的总电费差除以原方式总电费，得到降费率。节电 10% 与降费 10% 分开判断。需量费、固定费和其他费用另核。</p>
 <p>按原平均电价给度数变化计价，剩余差额归入用电时段变化。两个分项相加等于净节费。逐组剔除范围用于检查结果是否过度依赖某一组。</p>
 <p>分档输入只计算账面差额。配对对照还要核查同回路、气温、库存、进出货与起止库温等条件。现场确认温湿度、设备、作业和补冷后，节电率达到 10% 且电费不增加，本批试点才达标。空白项不会自动判为合格。</p>
@@ -52,4 +55,4 @@
 </main>
 <script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script>
 <script src="assessment.js?v=pilot1"></script><script src="thermal.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="field-input.js?v=pilot1"></script>
-<script src="trial.js?v=kwh1"></script><script src="trial-ui.js?v=kwh1"></script></body></html>
+<script src="trial.js?v=dual1"></script><script src="trial-ui.js?v=dual1"></script></body></html>
