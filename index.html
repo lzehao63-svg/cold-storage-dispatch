@@ -1,16 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <link rel="stylesheet" href="forward.css?v=roll1"><title>冷库制冷降费评估 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=cost1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=ten1">降费评估</a><a href="history.html?v=ten1">库温回测</a><a href="requirements.html?v=ten1">需求文档</a><a href="trial.html?v=ten1">试点核算</a><a href="meter.html?v=ten1">核表测算</a><a href="strategy.html?v=ten1">调参核对</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="tabs.css?v=direct1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a aria-current="page" href="./?v=direct1">降费评估</a><a href="rhythm.html?v=direct1">智能体回验</a><a href="requirements.html?v=direct1#workbooks">原始数据</a><a href="requirements.html?v=direct1">需求文档</a><a href="history.html?v=direct1">库温回测</a><a href="strategy.html?v=direct1">调参核对</a><a href="meter.html?v=direct1">核表测算</a><a href="trial.html?v=direct1">试点核算</a></div></nav></header>
 <main>
 <div class="head"><div class="titles"><h1>制冷电费评估</h1><span class="pill">目标降费 10%</span></div>
-<div class="tools"><a href="rhythm.html?v=loop1">智能体回验</a><a href="target.html?v=ten1">降费 10% 的条件</a><a href="joint.html?v=joint1">压缩机与风机联调</a><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入电表或库温文件">
+<div class="tools"><a href="target.html?v=ten1">降费 10% 的条件</a><a href="joint.html?v=joint1">压缩机与风机联调</a><input type="file" id="files" multiple hidden accept=".xlsx,.csv" aria-label="导入电表或库温文件">
 <button id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入 Excel / CSV</button><button id="template"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>电表模板</button><button id="counterTemplate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>累计读数模板</button><button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>恢复七月数据</button></div></div>
 <p id="notice" role="status" hidden></p>
 <div class="layout">
 <section class="box pay">
-<div class="line"><div class="toggle" id="mode"><button id="monthlyTab" aria-pressed="true">月账单</button><button id="bandsTab" aria-pressed="false">分时电量</button></div><a href="requirements.html?v=pilot1#tariff">电价时段</a></div>
+<div class="line"><div class="toggle" id="mode"><button id="monthlyTab" aria-pressed="true">月账单</button><button id="bandsTab" aria-pressed="false">分时电量</button></div><a href="requirements.html?v=direct1#tariff">电价时段</a></div>
 <div id="monthly"><label>制冷电量 · 度<input id="q" type="number" step="any" min="0" placeholder="同一回路"></label><label>电量电费 · 元<input id="c" type="number" step="any" min="0" placeholder="不含固定费"></label></div>
 <div id="grid"><span>时段</span><span>电价 · 元/度</span><span>制冷用电 · 度</span></div>
 <div class="line small"><span id="source">同一制冷回路，同一账期</span><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出输入</button></div>
@@ -120,7 +120,7 @@
 <div class="legend"><b id="forecastType"></b><span>实测最暖测点</span><span>预测未来 3 小时最高温</span><span>电价（元/度）</span></div>
 <div class="plot"><canvas id="chart" aria-label="当天逐小时库温和分时电价" role="img"></canvas></div>
 <div id="warning" role="status"></div>
-<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=pilot1#temperature">核对原始记录</a></div>
+<div class="line notes"><p id="activity"></p><a id="raw" href="requirements.html?v=direct1#temperature">核对原始记录</a></div>
 <details><summary>逐时读数与预测</summary><div class="scroll" tabindex="0" aria-label="逐时数据"><table>
 <thead><tr><th>时点</th><th>电价 · 元/度</th><th>实测最暖 · ℃</th><th>未来 3 小时预测 · ℃</th><th>未来 3 小时实测 · ℃</th><th>复核信号</th></tr></thead><tbody id="table"></tbody></table></div></details>
 </section>
@@ -131,4 +131,4 @@
 <p><b>模型比较</b>　热响应模型用受约束的一小时库温响应与岭回归残差预测最高温。双模型复核在两种修正后预测中取较高值。均描述原有运行方式。第 17 天开始提供三种方法对照，前期显示原模型。</p><p><b>预测范围</b>　整点数据只支持整点回测。第 9 天起按日重新训练，前 8 天用于初始化。末尾三小时缺少完整结果，保留预测并标明待回验。第 17 天起，按第 9 至 16 天已回验误差的第 75 百分位作修正。当前温度、回风最高温或回风温差高于此前七天的第 95 百分位时，估计值至少取最近三个整点的最高库温。新规则仍待其他月份验证。<a href="history.html?v=pilot1">查看七月模型对照</a></p>
 <p>文件仅在浏览器内读取，刷新后恢复七月记录。页面提供电费筛查与温度复核，未接入控制面板。</p></div></details>
 </main><script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script><script src="chart.umd.js"></script>
-<script src="assessment.js?v=roll1"></script><script src="field-input.js?v=pilot1"></script><script src="thermal.js?v=roll1"></script><script src="cumulative.js?v=pilot1"></script><script src="flex.js?v=roll1"></script><script src="field-shift.js?v=pilot1"></script><script src="noon.js?v=pilot1"></script><script src="noon-ui.js?v=pilot1"></script><script src="triage.js?v=roll1"></script><script src="forward.js?v=roll1"></script><script src="forward-ui.js?v=roll1"></script><script src="field.js?v=roll1"></script></body></html>
+<script src="assessment.js?v=roll1"></script><script src="field-input.js?v=pilot1"></script><script src="thermal.js?v=roll1"></script><script src="cumulative.js?v=pilot1"></script><script src="flex.js?v=roll1"></script><script src="field-shift.js?v=pilot1"></script><script src="noon.js?v=pilot1"></script><script src="noon-ui.js?v=pilot1"></script><script src="triage.js?v=roll1"></script><script src="forward.js?v=roll1"></script><script src="forward-ui.js?v=roll1"></script><script src="field.js?v=direct1"></script></body></html>

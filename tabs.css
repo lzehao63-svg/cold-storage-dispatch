@@ -3,3 +3,6 @@
 @media(min-width:701px) and (max-width:870px){header nav .menu a{padding:6px 8px;font-size:13px}header nav{gap:8px}}
 @media(max-width:700px){header nav .menu{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}header nav .menu a{font-size:clamp(11px,3.12vw,13px);padding:4px 0;min-width:0}}
 @media(max-width:850px){header nav{height:auto;flex-wrap:wrap;gap:2px 12px;padding:9px 3px 8px}header nav .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;height:auto;gap:1px;margin:4px 0 0}header nav .menu a{font-size:13px;padding:5px 2px;min-height:34px;justify-content:center}}
+@media(min-width:851px) and (max-width:1080px){header nav{gap:9px}header nav .menu{gap:2px}header nav .menu a{font-size:13px;padding-inline:8px}header nav b{padding-left:10px;font-size:14px}}
+@media(max-width:850px){header nav .menu{grid-template-columns:repeat(4,minmax(0,1fr))}header nav .menu a{font-size:clamp(12px,3.45vw,14px);padding:5px 2px}}
+@media(prefers-reduced-motion:no-preference){header nav .menu a{transition:background .18s,transform .18s,color .18s}}

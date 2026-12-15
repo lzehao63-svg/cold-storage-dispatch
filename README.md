@@ -1,6 +1,6 @@
 # 冷库制冷降费评估
 
-[降温起点与时长回放](https://lzehao63-svg.github.io/cold-storage-dispatch/rhythm.html?v=loop1)
+[智能体回验](./rhythm.html?v=direct1)　[需求文档](./requirements.html?v=direct1)　[原始数据](./requirements.html?v=direct1#workbooks)　[下载三份 Excel](./data/july-workbooks.zip)
 
 本地 Qwen3.5 9B 用七月前 16 天的汇总指标选择两个方向的预测方案。17–31 日逐日回验 119 次，原模型命中 13 次、误报 7 次。智能体方案命中 12 次、误报 7 次，未替换原模型。加上智能体的新提示，核表清单覆盖 14 次实测同步降温和 8 次误报。网页展示回验结果，可导入真实逐时电量比较四份清单的降费上限。没有向设备下发指令。
 
@@ -36,7 +36,7 @@
 
 本地可用静态 HTTP 服务打开根目录。分时电量 CSV 表头为“时段开始”和“制冷电量(度)”。整点温度需提供时间、四个库房温度、四个回风温度和回风均温，至少连续 9 个完整日。前 8 天只用于训练。
 
-文件使用 [Papa Parse](https://github.com/mholt/PapaParse) 和 [fflate](https://github.com/101arrowz/fflate) 读取。图标来自 [Lucide](https://lucide.dev/)，图表使用 [Chart.js](https://github.com/chartjs/Chart.js)。对应许可随代码提供。原始 Excel 以加密附件保存。
+文件使用 [Papa Parse](https://github.com/mholt/PapaParse) 和 [fflate](https://github.com/101arrowz/fflate) 读取。图标来自 [Lucide](https://lucide.dev/)，图表使用 [Chart.js](https://github.com/chartjs/Chart.js)。对应许可随代码提供。三份脱敏 Excel 可在原始数据区预览或下载。
 
 ## 没有分时电表时
 

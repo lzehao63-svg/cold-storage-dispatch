@@ -1,29 +1,58 @@
-#workbooks{margin:15px 0 13px;border-top:1px solid #e3eaf3;padding-top:9px;scroll-margin-block:20px}
-.book-bar,.book-list,.book-list button,.get-all{display:flex;align-items:center}
-.book-bar{justify-content:space-between;gap:8px}
-.book-bar h3{font-size:16px;margin:0;color:#173352;line-height:1.5}
-.book-bar h3 small{font-size:13px;color:#5c718a;font-weight:500;padding-left:4px}
-.book-list{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:10px;margin-top:7px}
-.book-list button,.get-all{gap:9px;color:#1559ba;font-size:14px;font-weight:540}
-.get-all{border:none;min-height:34px;padding:5px 8px}
-.book-list button{min-height:43px;background:#fff;border:1px solid #d5e1f1;justify-content:flex-start;color:#203c5c;padding:9px 12px;text-align:left}
-.book-list svg:first-child{color:#0d8667}.book-list svg:last-child{margin-left:auto;color:#195fca}
-#workbooks button:hover{background:#edf5ff;border-color:#a8c8fa;color:#114fb1}
-.book-list button:hover svg:last-child{transform:translateY(2px)}
-.book-list svg{transition:transform .2s;flex:none}
-#book-status{color:#44607b;font-size:13px;margin-top:8px}
-#book-status:empty,#book-error:empty{display:none}
-#book-status.failed,#book-error{color:#a84217}
-#book-status:not(:empty){animation:entry .18s ease-out}
-#book-access{border:0;border-radius:16px;padding:23px 25px;width:min(425px,92vw);color:#163351;box-shadow:0 15px 60px #0a244127}
-#book-access[open]{animation:entry .18s ease-out}
-#book-access::backdrop{background:#10233e66;backdrop-filter:blur(2px)}
-#book-access p{font-size:14px;line-height:1.75;margin:13px 0;color:#45607d}
-#book-access label{display:block;margin:15px 0 6px;color:#263f5e;font-weight:530}
-#book-code{font:inherit;color:inherit;cursor:text;display:block;width:100%;height:42px;padding:7px 10px;background:white;border:1px solid #b5c8e0;border-radius:8px}
-#book-accept{width:100%;margin-top:15px;background:#185ed0;border-color:#185ed0;color:white;font-weight:550}
-#book-accept:hover{background:#0d4fb5}
-#book-dismiss{display:grid;place-items:center;padding:5px;width:32px;min-height:32px;background:#f1f6fc;border:none}
-#book-error{margin-top:9px;font-size:13px}
-@media(max-width:660px){.book-list{grid-template-columns:1fr;gap:6px}.book-list button{min-height:40px;padding:7px 11px}.book-bar h3{font-size:15px}.get-all{padding:4px 2px}#book-access{padding:17px}#book-code{font-size:16px}}
-@media print{#workbooks,#book-access{display:none}}
+.doc svg{width:17px;height:17px;flex:none}
+.doc .downloads a,.doc .line a,#vDownload,.reqActions a,.source a{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;font-size:14px;border-radius:8px;font-weight:540}
+.doc article>section{margin-top:21px;padding-top:18px;border-top:1px solid #e0e9f4;scroll-margin-top:15px}
+.doc article section h2{margin:0;border:0;padding:0}
+.doc article .line{margin:0 0 9px;gap:9px}
+.doc article .line a{padding:5px 8px;min-height:34px}
+.doc article b{color:#15365c;font-weight:620}
+#workbooks .all-books{padding:7px 11px;background:#ecf4ff;color:#1156b6}
+.sources{margin:12px 0 14px;border:1px solid #dce6f3;border-radius:13px;overflow:hidden}
+.source{display:grid;grid-template-columns:1fr auto 95px;gap:18px;align-items:center;padding:13px 16px}
+.source+.source{border-top:1px solid #e5ecf5}
+.source>div{display:flex;align-items:center;gap:12px;min-width:0}
+.source>div:first-child svg{width:22px;height:22px;color:#11836b}
+.source:last-child>div:first-child svg{color:#2268c7}
+.source small{display:block;font-size:13px;color:#536c87;margin-top:2px;line-height:1.55}
+.source b{font-size:15px}
+.source a{padding:6px 7px;min-height:34px}
+.source .preview{gap:2px}
+.source>a,#vDownload,.reqActions a{color:#1556b1;border:1px solid #d3e2f6;background:white;padding:7px 11px}
+.doc a:hover,#workbooks .all-books:hover,#vDownload:hover{background:#e7f2ff;color:#0f50a9}
+.doc a:focus-visible,#vDownload:focus-visible{outline:3px solid #3678d5;outline-offset:2px}
+.source:hover{background:#fbfdff}
+.doc .comparison table{margin:12px 0 14px;width:100%;table-layout:fixed}
+.doc .comparison :is(th,td){text-align:right;padding:9px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.doc .comparison th:first-child{text-align:left;width:30%;font-weight:500}
+.doc .comparison tbody th{background:white;border-bottom:1px solid var(--line);color:var(--fg)}
+.doc .comparison tbody tr:first-child>*{color:#1059bf;font-weight:600}
+.doc .agent-work>p,.doc .acceptance>p{margin-top:10px}
+.agent-work ol{list-style:none;padding:0;margin:8px 0 0}
+.agent-work li{display:grid;grid-template-columns:6em auto;gap:12px;font-size:15px;line-height:1.8;color:#304963;padding:9px 0}
+.agent-work li+li{border-top:1px solid #edf2f9}
+.reqActions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:720px){.doc .head{margin:18px 0 14px}.doc article>section{margin-top:15px;padding-top:13px}
+ .source{gap:8px;grid-template-columns:minmax(0,1fr) auto;padding:11px 13px}
+ .source .preview{grid-column:1;justify-self:start;gap:5px}
+ .source>div:first-child{grid-column:1/-1;gap:8px}
+ .source>a{grid-column:2}
+ .source small{font-size:12px}
+ .source a{font-size:13px;padding:5px 7px}
+ .agent-work li{font-size:14px;grid-template-columns:5em 1fr;gap:5px}
+ .doc .comparison :is(th,td){padding:8px 5px;font-size:13px}
+}
+@media(max-width:420px){.doc article{padding:14px}.doc .downloads a,.doc .line a,.reqActions a{font-size:13px;padding:7px 9px}
+ .doc .comparison :is(th,td){padding:8px 3px;font-size:12px}
+ .doc .comparison th:first-child{width:32%}
+ .doc article section h2{font-size:17px}
+ .source>div:first-child svg{height:18px;width:18px}
+ .doc article .line{gap:4px}.source{gap:5px;padding:10px}.source>div:first-child span{min-width:0}
+ .source a{padding:5px}.agent-work li{display:block}.agent-work li b{display:block}
+}
+@media(prefers-reduced-motion:no-preference){
+ .source,.doc article>section{animation:entry .23s ease both}
+ .source:nth-child(2){animation-delay:30ms}.source:nth-child(3){animation-delay:60ms}.source:nth-child(4){animation-delay:90ms}
+ .source,.doc a,#vDownload{transition:background-color .19s,color .19s,border-color .19s,transform .16s,opacity .16s}
+ .doc a:hover,#vDownload:hover{transform:translateY(-1px)}.doc a:active,#vDownload:active{transform:scale(.97)}
+ .source a svg,.all-books svg{transition:transform .18s}.source a:hover svg,.all-books:hover svg{transform:translateY(1px)}
+}
+@media print{.downloads,.reqActions,.source a,.doc .line a{display:none!important}.source{break-inside:avoid}}

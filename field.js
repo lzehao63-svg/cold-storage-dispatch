@@ -117,7 +117,7 @@
     const peaks=arr.map(Field.warm),fc=arr.map((_,k)=>prediction(d*24+k));
     const date=state.days[d];
     $('raw').hidden=state.custom;
-    if(!state.custom)$('raw').href='requirements.html?v=therm1#temperature-'+(d+1);
+    if(!state.custom)$('raw').href='requirements.html?v=direct1#temperature-'+(d+1);
     $('tag').textContent=state.custom?'本机导入':'七月实测';
     show($('tempMetrics'),metric(time(h)+' 实测 · ℃',fmt(peaks[h]))+metric('未来 3 小时预测 · ℃',pt?fmt(pt.p):'训练期')+metric('未来 3 小时实测 · ℃',pt?.actual!=null?fmt(pt.actual):'待回验')+metric('预测偏差 · ℃',pt?.actual!=null?((pt.p>pt.actual?'+':'')+fmt(pt.p-pt.actual)):'—'));
     const keys=pt?.flags.map(i=>sensorNames[i]).join('、');
