@@ -1,11 +1,16 @@
 'use strict';
 (()=>{
- const name=location.pathname.split('/').pop();
- // Previously published analysis anchors still open their original calculations.
- if(['','index.html'].includes(name)&&/^#(forward|shift|heat|noon|watch|valley|replay)$/.test(location.hash)){
-   location.replace('analysis.html?v=brief1'+location.hash);
+ const page=location.pathname.split('/').pop();
+ if(page&&page!=='index.html')return;
+ function route(){
+  const hash=location.hash;
+  if(/^#(forward|shift|heat|noon|watch|valley|replay)$/.test(hash))
+    location.replace('analysis.html?v=focus1'+hash);
+  else if(/^#(fan|plan|compare|limitsJuly|method|parts|read11|read12|read13|exampleChart)$/.test(hash))
+    location.replace('tools.html?v=focus1'+hash);
+  else if(hash==='#evenings')document.getElementById('evenings')?.setAttribute('open','');
  }
- if(name==='rhythm.html'&&!location.hash&&!['brief1','shift1','kwh1','handoff1','dual1'].includes(new URLSearchParams(location.search).get('v'))){
-   location.replace('./?v=dual1');
- }
+ addEventListener('hashchange',route);
+ if(document.readyState==='loading'&&location.hash==='#evenings')addEventListener('DOMContentLoaded',route,{once:true});
+ else route();
 })();

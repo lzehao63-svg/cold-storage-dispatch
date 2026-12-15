@@ -6,11 +6,21 @@
  function msg(id,text,warn=false){const el=$(id);el.textContent=text;el.classList.toggle('bad',warn);el.hidden=!text}
  const metric=(name,value)=>'<div><span>'+name+'</span><b>'+value+'</b></div>';
  const band=h=>Field.names.indexOf(observations.tariff.find(r=>r[1]<=h&&h<r[2])[0]);
- const defaults=Field.names.map(n=>observations.tariff.find(r=>r[0]===n)[3]);
+ const defaults=Object.freeze(Field.names.map(n=>observations.tariff.find(r=>r[0]===n)[3]));
  const time=i=>String(i%24).padStart(2,'0')+':00';
  const readings=()=>Field.names.map((n,i)=>$('v'+i).value===''?null:$('v'+i).valueAsNumber);
- const rates=()=>Field.names.map((n,i)=>$('p'+i).valueAsNumber);
- const valuesToForm=(p,e=[])=>Field.names.forEach((n,i)=>{$('p'+i).value=p[i];$('v'+i).value=e[i]??''});
+ let tariff=defaults;
+ const rates=()=>tariff.slice();
+ function valuesToForm(p,e=[]){
+   tariff=p===defaults?defaults:Object.freeze(p.slice());
+   $('priceBasis').textContent=(tariff===defaults?'7 月电价':'导入电价')+' · 元/度';
+   Field.names.forEach((n,i)=>{
+     const item=$('p'+i),price=String(tariff[i]);
+     item.value=price;
+     if(item.textContent!==price)show(item,price);
+     $('v'+i).value=e[i]??'';
+   });
+ }
  const sensorNames=['库房最高温','回风最高温','回风测点温差'];
  const month=observations.power.slice(1,4).reduce((s,n)=>s+n,0);
  const stamp=i=>'2026-07-'+String(i+1).padStart(2,'0');
@@ -40,7 +50,7 @@
  }
  for(const i of [3,2,1,0]){
    const n=Field.names[i];
-   $('grid').insertAdjacentHTML('beforeend','<b>'+n+'</b><input id="p'+i+'" type="number" min="0" max="100" step="any" aria-label="'+n+'单价"><input id="v'+i+'" type="number" min="0" step="any" placeholder="待填" aria-label="'+n+'电量">')
+   $('grid').insertAdjacentHTML('beforeend','<b>'+n+'</b><data id="p'+i+'"></data><input id="v'+i+'" type="number" min="0" step="any" placeholder="待填" aria-label="'+n+'电量">')
  }
  for(let h=0;h<24;h++)$('hour').add(new Option(time(h),h));
  function mode(useMonth){
@@ -170,10 +180,8 @@
    const t=observations.temperature;
    render({custom:false,values:t,pred:Field.forecast(t),days:Array.from({length:31},(_,i)=>stamp(i)),log},20);
  }
- $('grid').addEventListener('input',e=>{
-   serial++;msg('notice','');
-   if(e.target.id.startsWith('v')){meterInfo=null;msg('source','手工录入 · 同一账期')}
-   assess();if(e.target.id.startsWith('p'))draw();
+ $('grid').addEventListener('input',()=>{
+   serial++;meterInfo=null;msg('notice','');msg('source','手工录入 · 同一账期');assess();
  });
  $('date').onchange=draw;$('hour').onchange=draw;$('reset').onclick=restore;
  $('template').onclick=()=>{if(monthly){csv('制冷月账单模板',[Logs.monthly,['','',...rates()]]);msg('notice','填写同一制冷回路的月用电量和电量电费，核对四档单价后导入。');return}csv('制冷分时电量模板',[Logs.template]);msg('notice','按时段开始时间填写区间电量，每 15 分钟或每小时一行，从零点起连续填写完整日。')};
@@ -184,17 +192,19 @@
     const id=++serial;msg('notice','正在本机读取…');
     try{
        const a=await Logs.read(files,band);if(id!==serial)return;
-       if(a.bill)Thermal.month(a.bill.p||rates(),a.bill.q,a.bill.c);
+       // Only a complete tariff in this import can override July for this calculation.
+       const importedRates=a.bill?.p??a.p??defaults;
+       if(a.bill)Thermal.month(importedRates,a.bill.q,a.bill.c);
        meterInfo=a.meterInfo??null;
        $('q').value='';$('c').value='';
        if(a.bill){
-          valuesToForm(a.bill.p||rates());mode(true);$('q').value=a.bill.q;$('c').value=a.bill.c;
+          valuesToForm(importedRates);mode(true);$('q').value=a.bill.q;$('c').value=a.bill.c;
           msg('source','同一制冷回路，同一账期')
        }else if(a.volumes){
           mode(false);
-          valuesToForm(a.p||rates(),a.volumes);msg('source',a.period)
+          valuesToForm(importedRates,a.volumes);msg('source',a.period)
        }else if(a.values){
-          valuesToForm(rates());msg('source','同一制冷回路，同一账期')
+          valuesToForm(defaults);msg('source','同一制冷回路，同一账期')
        }
        if(a.values)render({...a,custom:true},Math.max(8,a.days.length-2));else{assess();draw()}
        msg('notice',[a.values?'已读取 '+a.days.length+' 天库温，完成 '+a.pred.filter(x=>x.actual!=null).length+' 个窗口回测。':'',a.bill?'已按月账单计算错峰空间。':a.volumes?'已按四档电价核算制冷电费。':'分时电量留空。'].join(''));

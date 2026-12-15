@@ -1,14 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'wasm-unsafe-eval';worker-src 'self';connect-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer"><title>301 库错峰调度 · ZiYor</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="dispatch.css?v=shift1"><link rel="stylesheet" href="tabs.css?v=dual1"></head>
-<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=dual1">节电优化</a><a aria-current="page" href="dispatch.html?v=dual1">错峰调度</a><a href="requirements.html?v=dual1#workbooks">原始数据</a><a href="requirements.html?v=dual1">需求文档</a><a href="trial.html?v=dual1">试点验收</a><a href="analysis.html?v=dual1">技术分析</a></div></nav></header>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="dispatch.css?v=shift1"><link rel="stylesheet" href="tabs.css?v=focus1"></head>
+<body><header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=focus1">节能概览</a><a href="data.html?v=focus1">原始数据</a><a href="requirements.html?v=focus1">需求文档</a></div></nav></header><details class="toolnav"><summary>试点工具<span>错峰调度</span></summary><div role="navigation" aria-label="切换试点工具"><a href="tools.html?v=focus1">节电试算</a><a aria-current="page" href="dispatch.html?v=focus1">错峰调度</a><a href="trial.html?v=focus1">试点验收</a><a href="billing.html?v=focus1">电量分摊</a><a href="analysis.html?v=focus1">账单分析</a><a href="rhythm.html?v=focus1">模型对比</a><a href="history.html?v=focus1">库温预测</a><a href="target.html?v=focus1">降费门槛</a><a href="joint.html?v=focus1">机组联调</a><a href="strategy.html?v=focus1">参数调整</a><a href="meter.html?v=focus1">电量核算</a></div></details>
 <main class="planner">
 <div class="pagebar">
 <div class="flex"><h1>301 库错峰调度</h1><span class="date">2026 年 7 月</span></div>
 <div class="flex"><button id="importMeter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>导入电表</button><button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>保存方案</button><button class="primary" id="export" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出排程</button></div>
 </div>
-<p style="margin:0 0 14px;color:#395677">错峰只改变用电时间，试算前后总电量相同，节电量为 0 度。<a href="./?v=kwh1">查看节电优化</a></p>
+<p style="margin:0 0 14px;color:#395677">错峰只改变用电时间，试算前后总电量相同，节电量为 0 度。<a href="./?v=focus1">查看节电优化</a></p>
 <div class="alert" id="report" role="status" hidden></div>
 <div class="workspace">
 <aside class="card config">
@@ -40,7 +40,7 @@
 </section>
 <section class="card day">
 <div class="lineup"><h2>当日时段对比</h2><div class="pager"><button id="prev" aria-label="前一天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button><select id="day" aria-label="查看日期"></select><button id="next" aria-label="后一天"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
-<div class="lineup chartsub"><a id="temperature" class="link" target="_blank" rel="noopener" href="requirements.html?v=dual1#temperature">最高库温</a><div id="legend"><span>谷</span><span>平</span><span>高峰</span><span>尖峰</span></div></div>
+<div class="lineup chartsub"><a id="temperature" class="link" target="_blank" rel="noopener" href="requirements.html?v=focus1#temperature">最高库温</a><div id="legend"><span>谷</span><span>平</span><span>高峰</span><span>尖峰</span></div></div>
 <div id="timeline"></div>
 <div id="hourInfo" role="status"></div>
 </section>
@@ -58,14 +58,14 @@
 <details class="card" id="basis"><summary>计算依据与试点条件</summary>
 <div class="article">
 <h3>原始数据与可调范围</h3>
-<p><a href="requirements.html?v=dual1#workbooks">查看客户原表</a>。7 月有 744 个整点。4 支库温和 4 支回风探头各有至少 3 支在一小时内下降 0.1 ℃ 或以上，算作同步降温。连续合并后有 233 段完整记录，温度下降与设备开机可能有时间差。</p>
+<p><a href="requirements.html?v=focus1#workbooks">查看客户原表</a>。7 月有 744 个整点。4 支库温和 4 支回风探头各有至少 3 支在一小时内下降 0.1 ℃ 或以上，算作同步降温。连续合并后有 233 段完整记录，温度下降与设备开机可能有时间差。</p>
 <p>只移动时间，保留每段时长。整段移动后每个小时的电价都不升，至少一个小时更便宜。前后 2 小时内有 141 段符合，剔除只能移入其他降温段或缺少温度区间的方向后剩 113 段，前后 1 小时内有 91 段。每段至多采用一个偏移，目标时段互不重合。单独指定方向后，若没有收益或与其他时段冲突，可保留原时段。</p>
 <h3>按温度计算理论上限</h3>
 <p>参考 <a href="https://arxiv.org/pdf/1510.06855#page=6">Sossan 等的制冷热平衡模型</a>，小时用电等于基础热负荷折算电量加温降系数乘以该小时温降。两个系数均未知，当前试算假设全月固定。末小时缺少次月零点读数，电量保持未知。求解器从满足这些条件的用电分布中选取最有利结果，允许移动每段的部分电量，总电量保持不变，调后最大小时用电不增加。</p>
-<p>默认条件下，若排除最后一小时为唯一用电峰值，2 小时调度上限从 10.89% 降到 10.17%。若允许每日热负荷不同，上限可升至 15.62%。这些差异体现了模型对假设的敏感程度。<a target="_blank" rel="noopener" href="shift-evidence.html?v=dual1">对照不同热负荷假设</a></p>
+<p>默认条件下，若排除最后一小时为唯一用电峰值，2 小时调度上限从 10.89% 降到 10.17%。若允许每日热负荷不同，上限可升至 15.62%。这些差异体现了模型对假设的敏感程度。<a target="_blank" rel="noopener" href="shift-evidence.html?v=focus1">对照不同热负荷假设</a></p>
 <h3>按电表核算</h3>
 <p>导入同一制冷回路的完整 7 月分时电量，求解器改用每小时实测电量。分时电量乘各时段单价汇总得到原电费。只填账单时，按录入金额乘理论比例折算。额外预冷、补冷和跨日恢复费用从上限中扣除，留空时未扣除。固定均价结算且总电量不变时，单纯调时节费为零。</p>
-<p>实际启停、可调电量、温湿度限制和化霜条件需现场核对。用同回路、同价表、可比作业量及完整恢复期的账单做<a href="trial.html?v=dual1">试点验收</a>。</p>
+<p>实际启停、可调电量、温湿度限制和化霜条件需现场核对。用同回路、同价表、可比作业量及完整恢复期的账单做<a href="trial.html?v=focus1">试点验收</a>。</p>
 </div></details>
 </main>
 <dialog id="blockDialog" aria-labelledby="blockTitle"><div><div class="lineup"><h2 id="blockTitle">每天保留时段</h2><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>

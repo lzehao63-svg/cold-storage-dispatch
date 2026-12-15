@@ -1,23 +1,42 @@
-@media(max-width:700px){header nav{height:auto;flex-wrap:wrap;gap:2px 12px;padding:9px 3px 8px}header nav b{display:inline-block;font-size:14px}header nav strong{font-size:20px}header nav .menu{display:grid;grid-template-columns:repeat(4,1fr);height:auto;margin:3px 0 0;width:100%;gap:2px}header nav .menu a{padding:5px 2px;font-size:13px;min-height:36px}#scope{max-width:100%;min-width:0}.dispatch .tools label{min-width:0;max-width:100%}.dispatch #scope{width:100%;flex:1;min-width:0}.dispatch .options td:nth-child(2){overflow-wrap:anywhere}}@media(max-width:340px){header nav .menu a{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){#noonMetrics,#noonTable{animation:entry .2s ease both}}
-@media(min-width:701px) and (max-width:870px){header nav .menu a{padding:6px 8px;font-size:13px}header nav{gap:8px}}
-@media(max-width:700px){header nav .menu{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}header nav .menu a{font-size:clamp(11px,3.12vw,13px);padding:4px 0;min-width:0}}
-@media(max-width:850px){header nav{height:auto;flex-wrap:wrap;gap:2px 12px;padding:9px 3px 8px}header nav .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;height:auto;gap:1px;margin:4px 0 0}header nav .menu a{font-size:13px;padding:5px 2px;min-height:34px;justify-content:center}}
-@media(min-width:851px) and (max-width:1080px){header nav{gap:9px}header nav .menu{gap:2px}header nav .menu a{font-size:13px;padding-inline:8px}header nav b{padding-left:10px;font-size:14px}}
-@media(max-width:850px){header nav .menu{grid-template-columns:repeat(4,minmax(0,1fr))}header nav .menu a{font-size:clamp(12px,3.45vw,14px);padding:5px 2px}}
-@media(prefers-reduced-motion:no-preference){header nav .menu a{transition:background .18s,transform .18s,color .18s}}
-header nav .menu{grid-template-columns:repeat(5,minmax(0,1fr))}
-header nav .menu a{font-weight:540}
-.technical{display:flex;width:min(1190px,94%);margin:0 auto;padding:10px 0 0;flex-wrap:wrap;gap:4px 8px;align-items:center}
-.technical a{color:#425f81;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;font-size:14px;font-weight:540;padding:8px 13px}
-.technical a:hover,.technical a[aria-current=page]{background:#e4efff;color:#104fad}
-.technical a:focus-visible{outline:3px solid #7db6fb;outline-offset:2px}
-@media(min-width:851px){header nav .menu{display:flex}}
-@media(max-width:850px){header nav .menu a{font-size:clamp(11px,3.4vw,14px);padding:6px 0;min-height:38px}header nav .menu{gap:1px}}
-@media(max-width:720px){.technical{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.technical a{padding:8px 0;font-size:13px}}
-@media(max-width:365px){header nav .menu a{font-size:12px}}
-@media(prefers-reduced-motion:no-preference){.technical a{animation:entry .17s ease both;transition:background .16s,transform .16s}.technical a:hover{transform:translateY(-1px)}.technical a:active{transform:scale(.98)}}
-@media print{.technical{display:none}}
-
-@media(max-width:850px){header nav .menu{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:520px){header nav .menu{grid-template-columns:repeat(3,minmax(0,1fr))}header nav .menu a{padding:5px 0;min-height:32px;font-size:13px}}
+header nav .menu{display:flex;align-items:center;margin-left:auto;gap:5px}
+header nav .menu a{font-weight:540;white-space:nowrap;min-height:39px;justify-content:center}
+header nav .menu a[aria-current=page]{font-weight:620}
+.toolnav{width:min(1160px,94%);margin:10px auto 0;padding:0;background:transparent;border:none;box-shadow:none}
+.toolnav>summary{display:flex;align-items:center;gap:12px;list-style:none;width:fit-content;min-height:40px;border-radius:10px;background:white;border:1px solid #dce6f2;color:#1258ba;padding:8px 13px;font-size:14px;font-weight:570;cursor:pointer}
+.toolnav>summary::-webkit-details-marker{display:none}
+.toolnav>summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;translate:0 -2px;rotate:45deg;margin:0 2px 0 4px}
+.toolnav[open]>summary:after{translate:0 1px;rotate:225deg}
+.toolnav>summary span{border-left:1px solid #dce6f2;padding-left:12px;color:#425b79;font-weight:480}
+.toolnav>div{display:flex;flex-wrap:wrap;gap:5px;background:white;border-radius:13px;padding:12px;margin-top:8px;border:1px solid #dce6f2}
+.toolnav a{display:flex;justify-content:center;align-items:center;min-height:38px;padding:6px 12px;border-radius:8px;font-size:14px;color:#425b79}
+.toolnav a[aria-current=page],.toolnav a:hover,.toolnav>summary:hover{background:#ebf4ff;color:#0e55b6}
+.extraAnalysis>summary{font-size:16px;font-weight:600}
+.extraAnalysis[open]>summary{margin-bottom:16px}
+.doc.dataOnly{padding-top:28px}
+.doc.dataOnly article #workbooks{margin:0;padding:0;border:0}
+.doc.dataOnly article #workbooks h1{font-size:23px}
+:where(header nav,.toolnav,.review) :is(a,summary):focus-visible{outline:3px solid #79b0fb;outline-offset:2px}
+#scope{max-width:100%;min-width:0}.dispatch .tools label{min-width:0;max-width:100%}.dispatch #scope{width:100%;flex:1;min-width:0}
+@media(max-width:700px){
+ header nav{height:auto;flex-wrap:wrap;gap:2px 12px;padding:11px 2px 7px}
+ header nav b{display:inline-block;font-size:14px}header nav strong{font-size:20px}
+ header nav .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;gap:2px;margin:5px 0 0;width:100%}
+ header nav .menu a{font-size:14px;padding:5px 1px;min-width:0}
+ .toolnav>div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:7px}
+ .toolnav a{padding:5px 1px;font-size:13px;min-height:42px}
+ .doc.dataOnly{padding-top:17px}.doc.dataOnly article #workbooks h1{font-size:19px}
+ .dispatch .options td:nth-child(2){overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:no-preference){
+ header nav .menu a,.toolnav>summary,.toolnav>summary:after,.toolnav a{transition:background .18s,transform .18s,rotate .18s,color .18s}
+ header nav a:active,.toolnav>summary:active,.toolnav a:active{transform:scale(.98)}
+ .toolnav a:hover,.toolnav>summary:hover{transform:translateY(-1px)}
+ .toolnav>div,.extraAnalysis[open]>.box,#noonMetrics,#noonTable{animation:tools-enter .2s ease both}
+ .toolnav::details-content,.extraAnalysis::details-content{transition:opacity .18s,content-visibility .18s allow-discrete;opacity:0}
+ .toolnav[open]::details-content,.extraAnalysis[open]::details-content{opacity:1}
+ @keyframes tools-enter{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+ @view-transition{navigation:auto}
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.17s}
+}
+@media(prefers-reduced-motion:reduce){header nav *, .toolnav *{transition:none!important;animation:none!important;transform:none!important}}
+@media print{.toolnav{display:none}}

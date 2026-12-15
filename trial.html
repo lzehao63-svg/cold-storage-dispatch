@@ -1,10 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>试点用电与电费对比 - ZiYor</title><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="trial.css?v=dual1"><link rel="stylesheet" href="tabs.css?v=dual1"></head><body>
-<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=dual1">节电优化</a><a href="dispatch.html?v=dual1">错峰调度</a><a href="requirements.html?v=dual1#workbooks">原始数据</a><a href="requirements.html?v=dual1">需求文档</a><a aria-current="page" href="trial.html?v=dual1">试点验收</a><a href="analysis.html?v=dual1">技术分析</a></div></nav></header>
+<link rel="stylesheet" href="site.css?v=pilot1"><link rel="stylesheet" href="field.css?v=pilot1"><link rel="stylesheet" href="trial.css?v=focus1">
+<style>
+#prices data{font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:420px){#prices data{font-size:13px}}
+</style><link rel="stylesheet" href="tabs.css?v=focus1"></head><body>
+<header><nav aria-label="主导航"><strong>ZiYor</strong><b>冷库节能</b><div class="menu"><a href="./?v=focus1">节能概览</a><a href="data.html?v=focus1">原始数据</a><a href="requirements.html?v=focus1">需求文档</a></div></nav></header><details class="toolnav"><summary>试点工具<span>试点验收</span></summary><div role="navigation" aria-label="切换试点工具"><a href="tools.html?v=focus1">节电试算</a><a href="dispatch.html?v=focus1">错峰调度</a><a aria-current="page" href="trial.html?v=focus1">试点验收</a><a href="billing.html?v=focus1">电量分摊</a><a href="analysis.html?v=focus1">账单分析</a><a href="rhythm.html?v=focus1">模型对比</a><a href="history.html?v=focus1">库温预测</a><a href="target.html?v=focus1">降费门槛</a><a href="joint.html?v=focus1">机组联调</a><a href="strategy.html?v=focus1">参数调整</a><a href="meter.html?v=focus1">电量核算</a></div></details>
 <main>
-<div class="head"><div class="titles"><h1>试点用电与电费对比</h1><span class="pill">分时计价</span></div>
+<div class="head"><div class="titles"><h1>试点用电与电费对比</h1><span class="pill">7 月分时电价</span></div>
 <div class="tools"><button id="clear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>重置输入</button><button id="report" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>导出核算结果</button></div></div>
 <div class="split">
 <section class="box">
@@ -45,7 +49,7 @@
 <section class="box" id="practice"><h2>为什么要跟踪补冷</h2>
 <p class="bodycopy">加州一座工业冷库做了 8 次预冷削峰试验。其中 6 次在削峰阶段少用了电。计入预冷投入后，这 6 次中有 5 次总用电量反而增加。电费能否下降还取决于各阶段的电价。</p>
 <div id="events"></div>
-<p class="scope">按报告中的当地计划时刻，取提前通知的一小时作预冷段，按页面单价重算这两小时的净额。外部实测来自<a href="https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124" target="_blank" rel="noopener noreferrer">加州能源委员会报告表 G-1、G-4</a>，未计入本库账单。</p>
+<p class="scope">按报告中的当地计划时刻，取提前通知的一小时作预冷段，按 7 月电价重算这两小时的净额。外部实测来自<a href="https://www.energy.ca.gov/sites/default/files/2023-11/CEC-500-2023-060.pdf#page=124" target="_blank" rel="noopener noreferrer">加州能源委员会报告表 G-1、G-4</a>，未计入本库账单。</p>
 <details><summary>节电与降费的计算依据</summary><div class="detail"><p>原方式总电量减去调整后总电量，得到净节电量。净节电量除以原方式总电量，得到节电率。两组均计入运行期和跟踪期。把相同度数的用电从高价时段移到低价时段，节电量为 0 度，节省的电费等于转移的度数乘以每度电价差。</p>
 <p>两组分别用四档电量乘同一套电价后求和。所有配对的总电费差除以原方式总电费，得到降费率。节电 10% 与降费 10% 分开判断。需量费、固定费和其他费用另核。</p>
 <p>按原平均电价给度数变化计价，剩余差额归入用电时段变化。两个分项相加等于净节费。逐组剔除范围用于检查结果是否过度依赖某一组。</p>
@@ -55,4 +59,4 @@
 </main>
 <script src="observations.js"></script><script src="papa.min.js"></script><script src="fflate.js"></script>
 <script src="assessment.js?v=pilot1"></script><script src="thermal.js?v=pilot1"></script><script src="cumulative.js?v=pilot1"></script><script src="field-input.js?v=pilot1"></script>
-<script src="trial.js?v=dual1"></script><script src="trial-ui.js?v=dual1"></script></body></html>
+<script src="trial.js?v=focus1"></script><script src="trial-ui.js?v=focus1"></script></body></html>

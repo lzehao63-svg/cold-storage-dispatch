@@ -1,0 +1,19 @@
+.rhythm .reviewIntro p{border-top:1px solid var(--line);margin-top:20px;padding-top:14px}
+.rhythm #reviewGroups{padding-block:0}
+#reviewGroups>details{color:var(--fg)}
+#reviewGroups>details+details{border-top:1px solid var(--line)}
+#reviewGroups>details>summary{display:flex;align-items:center;justify-content:space-between;padding:18px 0;color:var(--fg);font-size:16px;font-weight:590;list-style:none}
+#reviewGroups>details>summary::-webkit-details-marker{display:none}
+#reviewGroups>details>summary::after{content:'';width:7px;height:7px;margin-right:5px;border:solid currentColor;border-width:0 1.6px 1.6px 0;rotate:45deg}
+#reviewGroups>details[open]>summary,#reviewGroups>details>summary:hover{color:var(--blue)}
+#reviewGroups>details[open]>summary::after{rotate:225deg}
+#reviewGroups>details>summary:focus-visible{outline-offset:-2px}
+#reviewGroups>details>.box{background:none;border:0;border-radius:0;padding:5px 0 21px;margin:0;scroll-margin-top:16px}
+#reviewGroups>details>.box+.box{border-top:1px solid var(--line);padding-top:20px}
+#reviewGroups>details>.tools{padding-bottom:18px}
+@media(prefers-reduced-motion:no-preference){
+ #reviewGroups>details>summary::after{transition:rotate .2s ease}
+ #reviewGroups>details>summary{transition:color .18s,transform .18s}
+}
+/* Let the browser position an incoming fragment after revealing its parent. */
+#reviewGroups>details:has(:target)::details-content{transition:none}

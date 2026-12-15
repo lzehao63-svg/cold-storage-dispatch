@@ -1,28 +1,36 @@
-# 301 库节电优化
+# 301 库制冷优化
 
-[节电优化](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=dual1) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=dual1) ｜ [下载本地算法和模板](planner.zip)
+[节能概览](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=focus1) ｜ [原始数据](./data.html?v=focus1) ｜ [需求文档](./requirements.html?v=focus1)
 
-先打开[风机表核对](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=dual1#fan)，填入同一块风机表 7 月 17 日 11、12、13 点的累计度数。初筛与整月制冷总表导入分开处理。缺少试点记录时不报实绩。已接入 151 段筛选、单小时恢复用电和累计表差值约束。按两种热负荷假设计算节电上限，分时电费另算。
+首页展示 7 月的错峰节费测算、7 月 16 日的候选时段和 11 晚的排程明细。调时范围从 1 小时扩至 2 小时，理论节费上限从 7.14% 升至 10.89%。按分时电价、全月热负荷固定、总电量保持不变计算，未扣除额外预冷和补冷。实际节费需补充分时用电和计费方式。
 
-开发可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`，打开本机 8080 端口。首页从 `observations.js` 读取七月记录，`screening.js` 负责时段筛选与电表条件复核，`pilot.js` 管理录入、反馈和导出，`energy.js` 处理作业日对比和离线排程文件，`trial.js` 与 `trial-ui.js` 负责实测验收。下载的 `planner.zip` 解压后按使用说明运行。用户输入只在浏览器内处理，网页未连接现场控制器。
+## 试点工具
+
+[节电试算](./tools.html?v=focus1) ｜ [错峰调度](./dispatch.html?v=focus1) ｜ [试点验收](./trial.html?v=focus1) ｜ [本地算法和模板](planner.zip)
+
+工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
+
+先打开[风机表核对](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=focus1#fan)，填入同一块风机表 7 月 17 日 11、12、13 点的累计度数。初筛与整月制冷总表导入分开处理。缺少试点记录时不报实绩。已接入 151 段筛选、单小时恢复用电和累计表差值约束。按两种热负荷假设计算节电上限，分时电费另算。
+
+开发可在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1`，打开本机 8080 端口。节电试算从 `observations.js` 读取七月记录，`screening.js` 负责时段筛选与电表条件复核，`pilot.js` 管理录入、反馈和导出，`energy.js` 处理作业日对比和离线排程文件，`trial.js` 与 `trial-ui.js` 负责实测验收。下载的 `planner.zip` 解压后按使用说明运行。用户输入只在浏览器内处理，网页未连接现场控制器。
 
 节电量与节费额分别核算。按分时电价结算时，总用电量不变也可以通过错峰减少电费。按 7 月单价，从尖峰转到平段每度少付约 0.50 元，转到谷段每度少付约 0.79 元。当前按整小时最多调整 2 小时，无法从尖峰直接移到谷段。实际节费还需计入额外预冷和补冷。固定单价下等量移峰不产生价差收益。
 
-按原表含分摊制冷用电量折算，7 月节电 10% 需要少用约 10,458.63 度。首页按星期、入库单、零点库温和出库箱数匹配作业日，导入同回路分时电表后显示历史用电差异。客户已提供的月表和温度不能确认节电率。
+按原表含分摊制冷用电量折算，7 月节电 10% 需要少用约 10,458.63 度。节电试算按星期、入库单、零点库温和出库箱数匹配作业日，导入同回路分时电表后显示历史用电差异。客户已提供的月表和温度不能确认节电率。
 
-现场补齐同回路 15 分钟用电、温度和面板档位记录，核准计划与可调参数后，按压缩包中使用说明运行 local_run.py。程序在 9 组模型下计入预冷和恢复期，按本次节电试点目标筛选电费不增加的节电方案。等量移峰降费由错峰调度单独核算。将 result.json 导入首页查看离线建议。没有接入设备。
+现场补齐同回路 15 分钟用电、温度和面板档位记录，核准计划与可调参数后，按压缩包中使用说明运行 local_run.py。程序在 9 组模型下计入预冷和恢复期，按本次节电试点目标筛选电费不增加的节电方案。等量移峰降费由错峰调度单独核算。将 result.json 导入节电试算查看离线建议。没有接入设备。
 
 ## 等量错峰
 
 下面的错峰工具保持总用电量不变，模型内节电量为 0 度。
 
-[打开调度试算](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=dual1)｜[对照不同假设](https://lzehao63-svg.github.io/cold-storage-dispatch/shift-evidence.html?v=dual1)
+[打开调度试算](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=focus1)｜[对照不同假设](https://lzehao63-svg.github.io/cold-storage-dispatch/shift-evidence.html?v=focus1)
 
 页面可调整移动方向、小时数、保留时段和单段偏好，按 7 月温度或导入的电表重新求解。原时段由温度反推，设备未执行。前后 1 小时和 2 小时在固定热负荷、库温和默认条件下的理论节费上限分别为 7.14% 和 10.89%，尚未扣除额外预冷补冷费用。
 
 七月表列制冷用电 104,586.31 度，包含按比例分摊的用电。233 段完整降温中，47 段提前一小时有较低电价，44 段推后一小时有较低电价。现有月表缺少各小时电量，实际节费与 10% 目标的差距尚不能确定。导入同回路七月电表明细可计算 91 段的调时节费上限。原策略与试点的可比账单可核算实际节费额。
 
-[节费概览](https://lzehao63-svg.github.io/cold-storage-dispatch/billing.html?v=dual1)　[技术分析](./analysis.html?v=dual1)　[需求文档](./requirements.html?v=dual1)　[原始数据](./requirements.html?v=dual1#workbooks)　[下载三份 Excel](./data/july-workbooks.zip)
+[节费概览](https://lzehao63-svg.github.io/cold-storage-dispatch/billing.html?v=focus1)　[技术分析](./analysis.html?v=focus1)　[需求文档](./requirements.html?v=focus1)　[原始数据](./requirements.html?v=focus1#workbooks)　[下载三份 Excel](./data/july-workbooks.zip)
 
 本地 Qwen3.5 9B 用七月前 16 天的汇总指标选择两个方向的预测方案。17–31 日逐日回验 119 次，原模型命中 13 次、误报 7 次。智能体方案命中 12 次、误报 7 次，未替换原模型。加上智能体的新提示，核表清单覆盖 14 次实测同步降温和 8 次误报。网页展示回验结果，可导入真实逐时电量比较四份清单的降费上限。没有向设备下发指令。
 

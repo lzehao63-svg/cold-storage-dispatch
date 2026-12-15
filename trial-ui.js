@@ -5,7 +5,7 @@
  const stat=(name,x,warn=false)=>'<div><span>'+name+'</span><b'+(warn?' class="bad"':'')+'>'+x+'</b></div>';
  const vec=key=>Trial.names.map((_,i)=>$(key+i).valueAsNumber);
  const band=Array.from({length:24},(_,i)=>Trial.names.indexOf(observations.tariff.find(x=>x[1]<=i&&x[2]>i)[0]));
- const defaults=Trial.names.map(k=>observations.tariff.find(x=>x[0]===k)[3]);
+ const defaults=Object.freeze(Trial.names.map(k=>observations.tariff.find(x=>x[0]===k)[3]));
  const stamp=t=>Trial.stamp(t);
  const tag=(key,i,label)=>'<input type="number" min="0" inputmode="decimal" step="any" id="'+key+i+'" aria-label="'+Trial.names[i]+label+'" placeholder="待填">';
  const quantity=x=>x>0&&x<.005?'不足 0.01':n(x);
@@ -20,7 +20,7 @@
    const a=document.createElement('a');a.href=url;a.download=title+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000)
  };
  $('prices').innerHTML='<span>时段</span><span>单价 · 元/度</span><span>原方式 · 度</span><span>调整后 · 度</span>'+
-   [3,2,1,0].map(i=>'<b>'+Trial.names[i]+'</b>'+tag('p',i,'单价')+tag('b',i,'原方式用电量')+tag('a',i,'调整后用电量')).join('');
+   [3,2,1,0].map(i=>'<b>'+Trial.names[i]+'</b><data id="p'+i+'" value="'+defaults[i]+'">'+defaults[i]+'</data>'+tag('b',i,'原方式用电量')+tag('a',i,'调整后用电量')).join('');
  const say=(k,txt,warn=false)=>{$(k).textContent=txt;$(k).classList.toggle('bad',warn)};
  function mode(f){
     fileMode=f;$('fileMode').setAttribute('aria-pressed',f);$('sumMode').setAttribute('aria-pressed',!f);$('prices').classList.toggle('short',f);
@@ -32,11 +32,11 @@
     say('status',err?'请核对':'待补实测');say('outcome',text,err);
  }
  function calc(){
-   const p=vec('p');
+   const p=defaults;
    const ok=p.every(x=>Number.isFinite(x)&&x>0&&x<=100)&&p.every((x,i)=>!i||x>=p[i-1]);
    $('ratios').innerHTML=ok?[1,2,3].map(i=>'<div><span>'+Trial.names[i]+'转谷</span><b>'+n(p[i]/p[0],4)+'</b> 度</div>').join(''):'';
    $('events').replaceChildren();
-   if(!ok)return blank('请填写正的四档单价，按谷、平、高峰、尖峰的顺序由低到高。',true);
+   if(!ok)return blank('7 月电价表有误，请核对原始电价。',true);
    const event=(num,a,b,from,to,rate)=>{
      const cost=a*p[0]-b*p[rate];
      return '<div><b>第 '+num+' 次</b><span>'+from+' 多用 '+a+' 度</span><span>'+to+' 少用 '+b+' 度</span><strong class="'+(cost>0?'up':'down')+'">'+(cost>0?'多付 ':cost<0?'少付 ':'持平 ')+money(Math.abs(cost))+'</strong></div>'
@@ -94,7 +94,7 @@
  $('sumMode').onclick=()=>mode(false);$('fileMode').onclick=()=>mode(true);$('prices').oninput=calc;
  $('clear').onclick=()=>{
    rev[0]++;rev[1]++;days=null;pairs=null;
-   defaults.forEach((v,i)=>{$('p'+i).value=v;$('a'+i).value='';$('b'+i).value=''});
+   defaults.forEach((_,i)=>{$('a'+i).value='';$('b'+i).value=''});
    say('meterInfo','支持分时用电明细或按电价交界抄录的累计度数。');say('pairInfo','按对照表逐组计入运行日和跟踪日。');
    $('status').classList.remove('ok');mode(false);
  };

@@ -157,9 +157,11 @@ el('done').onclick=dismiss;
 dialog.oncancel=e=>{e.preventDefault();dismiss()};
 dialog.addEventListener('click',e=>{if(e.target===dialog)dismiss()});
 function mark(){
+ if(document.querySelector('main.dataOnly'))return;
  const isData=location.hash==='#workbooks'||/^#(temperature|power|tariff|inbound|outbound)/.test(location.hash);
- for(const a of document.querySelectorAll('nav a[href^="requirements.html"]')){
-  if(Boolean(a.hash)===isData)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ if(isData)document.querySelector('.documentData')?.setAttribute('open','');
+ for(const a of document.querySelectorAll('nav a[href^="requirements.html"],nav a[href^="data.html"]')){
+  if(a.pathname.endsWith('/data.html')===isData)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
  }
 }
 window.addEventListener('hashchange',()=>{mark();sync()});
