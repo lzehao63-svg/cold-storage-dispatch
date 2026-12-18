@@ -1,6 +1,8 @@
-# 301 库错峰制冷与库温变化
+# 301 库制冷电费优化
 
-[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=thermal3) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=thermal3) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=thermal3) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=thermal3) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=thermal3)
+[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=july4) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=july4) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=july4) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=july4) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=july4)
+
+先打开项目概览，按 7 月的第一笔晚间调整看价差、库温和目标差距。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=july4)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
 
 目标是在师傅已错峰的基础上，同一制冷回路净电费再降至少 10%。仅改变制冷时间和转移度数，保留每段长度和全月 104,586.31 度制冷电量。依次放入整点均温限制，得到三组独立的 7 月历史测算。
 
@@ -8,9 +10,9 @@
 |---|---:|---:|---:|
 | 不限制 | 10.89% | 7,362.50 元 | 164 个整点 |
 | 只限制最高均温 | 8.72% | 5,897.61 元 | 85 个整点 |
-| 限制均温上下限（首页默认） | 7.16% | 4,839.89 元 | 0 个整点 |
+| 限制均温上下限（首页结果） | 7.16% | 4,839.89 元 | 0 个整点 |
 
-7 月 1 日 21 点的用电向后移到 23 点。只看价差、时段和峰值时，移动 215.45 度。要求调后均温在历史范围内时，移动 124.69 度，23 点均温已触及历史上界。历史范围不能代替货品温控要求。
+7 月 1 日 21 点的部分用电向后移到 23 点。只看价差、时段和峰值时，移动 215.45 度。要求调后均温在历史范围内时，21 点用电估为 215.61 度，保留 90.92 度，移动 124.69 度，23 点均温已触及历史上界。历史范围不能代替货品温控要求。
 
 三组都已计入转入时段的等量电费。逐时电量由固定热负荷模型反推，调前电费随求解结果略有变化。额外预冷、补冷和恢复开支未计入。实际净节费需要分时电表、真实动作和完整账期复核。
 
@@ -23,17 +25,18 @@ node reproduce/replay.cjs observations.js replay-output
 node reproduce/verify.cjs observations.js replay-output --july
 node reproduce/export.cjs observations.js replay-output
 node reproduce/build.cjs observations.js replay-output replay-data.js
+node reproduce/overview.cjs
 ```
 
-前三条命令生成三份 JSON、执行约束与基准测试、导出四份 CSV。最后一条根据通过 7 月基准的结果更新网页数据。下载包内同时包含可离线查看的网页快照、四份脱敏源表、这批结果和两个文档。重算只会更新指定输出，不会改变离线快照。
+前三条命令生成三份 JSON、执行约束与基准测试、导出四份 CSV。第四条根据通过 7 月基准的结果更新明细页数据，第五条用同一组数据重新生成首页。下载包内含离线演示、四份脱敏源表、复算结果、需求与技术架构。试点取数方式见[填报说明](docs/试点填报说明.md)。
 
-算法从 `reproduce/solver.js` 开始阅读，首页 `replay.js` 加载 `replay-data.js`。根目录 `solver.js` 供独立的早期浏览器试算使用。[技术架构](docs/architecture.md) 说明字段、公式、回归用例与下一轮开发顺序。[需求文档](docs/requirements.md) 说明可调参数、固定条件和实测验收要求。
+算法从 `reproduce/solver.js` 开始阅读，明细页 `replay.js` 加载 `replay-data.js`。根目录 `solver.js` 供独立的早期浏览器试算使用。[技术架构](docs/architecture.md) 说明字段、公式、回归用例与下一轮开发顺序。[需求文档](docs/requirements.md) 说明可调参数、固定条件和实测验收要求。
 
 ## 历史试算与独立试点工具
 
 以下模块保留早期的单项实验，包括按电量验收的独立试点。当前项目按上方净电费目标验收。
 
-[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=thermal3) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=thermal3) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=thermal3) ｜ [本地算法和模板](planner.zip)
+[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=july4) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=july4) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=july4) ｜ [本地算法和模板](planner.zip)
 
 工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
 
@@ -185,3 +188,11 @@ node reproduce/build.cjs observations.js replay-output replay-data.js
 旧方法用各档固定平均功率，恢复原档时两份计划的预测费用差总是零。离线程序现用每个已确认档位下的期初温度、回风和前一段功率递推，允许同档不同功率。在历史拟合期全段、前半、后半分别估计温度和功率响应，三乘三交叉复核。它们共享历史数据。条件验证使用实际档位序列，不读取预测起点后的实测温度和功率作为预测输入。要求整段费用、切换后电量均优于固定档位均值和同档同刻均值，校准和后续日期都要有切换记录。两计划都要覆盖恢复段。比较每套方案最不利的预计净节省，扣除历史上两份计划可能出现的相反方向费用误差。现场尚缺完整的 15 分钟电量、操作和许可，未验证客户降幅。
 
 对照页的 7 次外部试验取自 [NREL 实店研究第 5 节](https://doi.org/10.2172/1226469)。试验 5 图表平均降功率不符，试验 9 仅预冷，均排除。按原图 15 分钟实测功率和原文回归基线的差、当地时刻与本项目七月价表折算。试验 7 的削峰功率区间跨零，结果可能随基线变化。外部试验仅检查核算窗口和计费方向，不能代替客户对照。
+
+## 更新交接包
+
+在仓库根目录完成上面的五条命令后执行以下命令。脚本只归档清单中的脱敏输入、已复算的结果、离线页面、代码、文档与空白模板。
+
+~~~sh
+python3 reproduce/kit.py replay-output
+~~~

@@ -1,55 +1,87 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>301 库错峰制冷测算 · ZiYor</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self'; style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';base-uri 'none';form-action 'none'">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=thermal3"><script src="routes.js?v=thermal3" defer></script></head>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="301 库 7 月用电与温度记录、小时错峰测算、试点原始需求、算法架构与复算资料。">
+<title>301 库制冷电费优化 · ZiYor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="july.css?v=july4">
+<script defer src="routes.js?v=july4"></script>
+</head>
 <body>
-<header><nav aria-label="主导航"><div class="meta"><span class="brand">ZiYor</span><span class="div">301 库</span></div><div class="links"><a href="./?v=thermal3" aria-current="page">节能概览</a><a href="data.html?v=thermal3">原始数据</a><a href="requirements.html?v=thermal3">需求文档</a><a href="architecture.html?v=thermal3">技术架构</a></div><a href="technical-kit.zip?v=thermal3" download="301库算法复算包.zip" class="cta">下载复算包</a></nav></header><main>
-<div class="title"><h1>301 库错峰制冷与库温变化</h1><span>2026 年 7 月　历史回放</span></div>
-<section class="panel hero" aria-label="方案对比">
-<div class="summary" aria-live="polite">
-<h2>用电 104,586.31 度的理论节费上限</h2>
-<div class="value"><b id="pct">7.16<small>%</small></b><span id="saved">4,839.89 <small>元</small></span></div>
-<p class="message" id="delta"></p>
-<p class="hint">已计入转到低价时段的电费，尚未扣除额外预冷、补冷和恢复费用。实际净节费待现场计量。</p>
+<header><div class="wrap mast"><div class="brand"><strong>ZiYor</strong><span>冷库节能</span></div><a href="#handoff" class="navlink">技术资料 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></div></header>
+<main class="wrap">
+<section class="opening">
+<div class="eyebrow">2026 年 7 月历史测算</div>
+<h1>301 库制冷电费优化</h1>
+<p class="lead">师傅已在谷段多开、峰段少开。项目目标是沿用现有设备，在满足温湿度要求的前提下，让<strong>制冷净电费再降 10% 以上。</strong></p>
+<div class="hero">
+<div class="numbers">
+<h2>按 7 月历史均温范围测算，理论节费上限</h2>
+<div class="value"><strong>7.16<em>%</em></strong><span>4,839.89 元</span></div>
+<p>距 10% 目标还差 <b>2.84 个百分点</b>，约 1,920.01 元。</p>
+<p class="condition">已计入转移后的电费，未扣额外预冷、补冷和恢复费用。</p>
 </div>
-<div><h2 class="switchlabel">对比三种库温条件下的节费上限</h2><div id="modes" class="modes" role="group" aria-label="调后整点平均库温约束"></div></div>
-</section>
-<section class="panel" id="month"><div class="flex"><h2>7 月逐日价差收益</h2><div class="small">单位为元，选中柱形查看当天调整</div></div>
-<p class="caseLine">师傅已在避峰制冷。算法从库温与回风同步下降的记录里，找出可以提前或推迟 1 至 2 小时的时段，再算出每小时能转移多少度电。降温段长度和整月总用电量保持不变。</p>
-<div class="chart"><canvas id="fees" role="img" aria-label="31天分时电价差额"></canvas></div>
-<div class="facts" id="bills"></div><details class="group"><summary>按电价时段查看收益来源</summary><div id="groups"></div></details></section>
-<section class="panel" id="evenings">
-<div class="flex"><h2>逐日调度与温度复核</h2><div class="calendar"><button id="prev" aria-label="上一天" class="calbtn"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><select aria-label="选择日期" id="day"></select><button id="next" aria-label="下一天" class="calbtn next"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button></div></div>
-<p id="daymsg" class="caseLine"></p>
-<div class="split"><div>
-<h3>四支库温探头的整点均温</h3>
-<div class="legend"><span><i class="sw measured"></i>原实测</span><span><i class="sw"></i>调后推算</span><span><i class="sw area"></i>7 月历史范围</span></div>
-<div class="chart temp"><canvas id="temp" role="img" aria-label="原实测与调后推算均温，单位摄氏度"></canvas></div>
-</div><div><div class="flex moveHead"><h3>跨电价时段的调整</h3><button class="download" id="csv">导出整月明细</button></div>
-<div id="rows" role="table" aria-label="当日错峰明细"></div>
-<p class="mini">按原用电日归集，跨日费用已计入。每行对应一小时，只列有价差的调整。</p></div></div>
-<div id="example" class="note"></div>
-<p class="mini">灰线取自探头，蓝线按热平衡模型反推。历史范围用于对照，现场还要核实温控标准、最暖测点和两次采样之间的温度。</p>
-</section>
-
-<section class="panel write" id="learning">
-<div class="flex"><h2>算法如何利用新增记录</h2><a href="rhythm.html?v=thermal3#agents">查看模型比较</a></div>
-<p>每天把新测得的库温加入训练，再预测未来三个整点的最高库温。7 月后 15 天共回测 357 次，逐日更新把平均误差从 <b>0.273 ℃</b> 降到 <b>0.251 ℃</b>，低估超过 0.3 ℃ 的次数却从 27 次增到 28 次。</p>
-<p>四个智能体负责分析运行记录、提出策略、交叉测试和复评。119 个电价切换窗口里，新方案命中 12 次同步降温，原模型命中 13 次，本轮保留原模型。预测只用于筛查，节费上限由整月排程单独求解。</p>
-</section>
-<section class="panel write" id="data"><div class="flex"><h2>7 月原始数据与复算</h2><a href="data/july-workbooks.zip" download="七月脱敏表格.zip">下载脱敏表格</a></div>
-<div class="source">
-<a href="data.html?v=thermal3#power"><b>用电分摊</b><span>104,586.31 度</span></a>
-<a href="data.html?v=thermal3#temperature"><b>库温与回风</b><span>8 支探头，744 个整点</span></a>
-<a href="data.html?v=thermal3#tariff"><b>分时电价</b><span>4 档单价，8 个时段</span></a>
-<a href="data.html?v=thermal3#inbound"><b>入库明细</b><span>146 条，13,912 箱</span></a>
-<a href="data.html?v=thermal3#outbound"><b>出库明细</b><span>716 条，37,859 箱</span></a>
-<a href="technical-kit.zip?v=thermal3" download="301库算法复算包.zip"><b>下载复算包</b><span>代码、数据、结果与文档</span></a>
+<figure class="plot">
+<figcaption>7 月累计价差收益 <span>元</span></figcaption>
+<div class="plotarea" style="--end:28.4030%">
+<div class="goal">10% 目标　6,759.90</div>
+<svg class="curve" viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="按原用电日期累计，7 月 1 日理论少付 266.61 元，至 31 日合计 4,839.89 元，低于 10% 目标"><defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#397ffa" stop-opacity=".24"/><stop offset="1" stop-color="#397ffa" stop-opacity=".025"/></linearGradient></defs><path d="M0 41H500M0 82H500M0 123H500M0 164H500" stroke="#e6edf6" vector-effect="non-scaling-stroke"/><path class="area" d="M0 164L16.13,157.53 32.26,152.88 48.39,146.96 64.52,142.90 80.65,137.82 96.77,135.19 112.90,130.38 129.03,126.11 145.16,124.03 161.29,120.61 177.42,116.08 193.55,112.59 209.68,108.91 225.81,105.98 241.94,104.72 258.06,100.86 274.19,95.96 290.32,92.87 306.45,89.19 322.58,85.32 338.71,80.78 354.84,75.05 370.97,70.95 387.10,69.93 403.23,66.19 419.35,64.42 435.48,58.45 451.61,54.12 467.74,50.17 483.87,48.67 500.00,46.58L500 164Z" fill="url(#wash)"/><polyline class="ink" fill="none" points="0,164 16.13,157.53 32.26,152.88 48.39,146.96 64.52,142.90 80.65,137.82 96.77,135.19 112.90,130.38 129.03,126.11 145.16,124.03 161.29,120.61 177.42,116.08 193.55,112.59 209.68,108.91 225.81,105.98 241.94,104.72 258.06,100.86 274.19,95.96 290.32,92.87 306.45,89.19 322.58,85.32 338.71,80.78 354.84,75.05 370.97,70.95 387.10,69.93 403.23,66.19 419.35,64.42 435.48,58.45 451.61,54.12 467.74,50.17 483.87,48.67 500.00,46.58" pathLength="1" stroke="#145ee6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>
+<span class="tip">4,839.89</span>
 </div>
-<p>月表按风机用电分摊压缩机和蒸发冷用电。逐时电量由温度变化和月总量反推，三组排程分别求解，调前费用略有不同。入库和出库记录用于核对作业量。</p>
-<p>下一步先核对单库结算规则。按固定均价分摊时，等量错峰不会降低单库账单。按分时电价结算时，接入同回路分时电表、面板操作日志和高频测温，再从预冷到恢复核算净节费。</p>
-<div class="jump"><a href="requirements.html?v=thermal3">需求与验收</a><a href="architecture.html?v=thermal3">技术架构与复算步骤</a><a href="tools.html?v=thermal3">试点工具</a><a href="https://github.com/lzehao63-svg/cold-storage-dispatch/tree/main/reproduce">算法源码</a></div></section>
-</main><noscript>请启用 JavaScript 查看逐时记录与曲线。</noscript>
-<script src="chart.umd.js"></script>
-<script src="replay-data.js?v=thermal3"></script>
-<script src="replay.js?v=thermal3"></script>
+<div class="axis"><span>月初</span><span>8 日</span><span>16 日</span><span>24 日</span><span>31 日</span></div>
+</figure>
+</div>
+<div class="balance">
+<div><span>全月制冷用电量不变</span><strong>104,586.31 度</strong></div>
+<div><span>原时段电费 · 推算</span><strong>67,598.99 元</strong></div>
+<div><span>调整后电费 · 推算</span><strong>62,759.10 元</strong></div>
+</div>
+</section>
+<section class="chapter">
+<div class="cap"><span>01</span>调度方法</div>
+<h2>只把部分用电移到低价时段</h2>
+<p>客户提供了用电月表、分时电价和 744 个整点的库温与回风记录。算法从温度变化和月总量推算逐时用电，再决定<strong>提前或推迟多久、转移多少度电</strong>。每段最多移动 2 小时，降温时长不变。146 条入库和 716 条出库记录只用于核对作业量。</p>
+<figure class="shift">
+<figcaption>7 月 1 日晚的用电调整</figcaption>
+<div class="pair">
+<div><p><strong>21:00–22:00</strong><span>尖峰</span></p><div class="price">1.132687 元/度</div><div class="amount">215.61 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg> <b>90.92 度</b></div></div>
+<div class="transfer"><b>124.69 度</b><span>推迟 2 小时</span></div>
+<div><p><strong>23:00–24:00</strong><span>平段</span></p><div class="price">0.632043 元/度</div><div class="amount">114.30 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg> <b>238.99 度</b></div></div>
+</div>
+<div class="saving">124.69 度 × 每度价差 0.500644 元 <strong>这笔少付 62.43 元</strong></div>
+</figure>
+<p>当晚 21 点保留 90.92 度，22 点用电保持不变，23 点再补回转出的部分。当天 5 笔有价差的调整合计少付 <strong>266.61 元</strong>。全月 128 笔有价差的调整共把 15,988.89 度电转到低价时段，合计少付 <strong>4,839.89 元</strong>。</p>
+</section>
+<section class="chapter">
+<div class="cap"><span>02</span>库温限制</div>
+<h2>整笔用电都推迟，库温可能过高</h2>
+<p>如果把当晚 21 点的制冷用电全部推迟两小时，23 点的平均库温预计会升至 <strong>−17.300 ℃</strong>，高于 7 月实测最高均温 −18.175 ℃。只挪 124.69 度时，23 点恰好触及这个上界，已经没有余量应对预测偏差。</p>
+<figure class="comparison">
+<figcaption>三种温度条件下的整月测算</figcaption>
+<div class="entry key"><span>计算条件</span><i></i><span>节费上限</span><span>超出历史范围</span></div>
+<div class="entry"><div class="e-name">不限制调后均温</div><div class="rail"><div style="--value:90.76341%"></div></div><strong>10.89%</strong><span>164 个整点</span></div>
+<div class="entry"><div class="e-name">限制最高均温</div><div class="rail"><div style="--value:72.70415%"></div></div><strong>8.72%</strong><span>85 个整点</span></div>
+<div class="entry"><div class="e-name">限制最高和最低均温</div><div class="rail"><div style="--value:59.66418%"></div></div><strong>7.16%</strong><span>0 个整点</span></div>
+</figure>
+<p>最初的 <strong>10.89%</strong> 没有限制调后库温。把整点均温保持在 7 月的 −20.525 至 −18.175 ℃ 之间，理论上限为 <strong>7.16%</strong>。现场还要按货品要求检查最暖测点和两次采样之间的温度。</p>
+</section>
+<section class="chapter" id="learning">
+<div class="cap"><span>03</span>现场试点</div>
+<h2>用电表和操作记录验证净节费</h2>
+<p>当前系统只回放历史，尚未控制设备。AI 用每天新增的温度记录改进预测。要判断哪一笔制冷真的能推迟，还要知道师傅当时怎么开机、推迟后库温升了多少、恢复时多用了多少电。</p>
+<dl>
+<div><dt>对齐电费</dt><dd>取得同一回路的分时电量和结算规则。如果单库按固定均价分摊，同样的用电量换时间不会降低单库账单。</dd></div>
+<div><dt>核对动作</dt><dd>用面板启停、风机与压缩机档位、开门、化霜和高频温湿度记录，判断几点能开、能开多久。先由师傅确认，条件不满足就保留原计划。</dd></div>
+<div><dt>验收结果</dt><dd>在相近作业量和天气下核算从预冷到恢复的完整电费。温控和设备保护均合规、实测净电费再降至少 10%，才算达标。每天用实测结果复查预测，只有温控风险和费用都通过复核，才更新策略。</dd></div>
+</dl>
+</section>
+</main>
+<footer id="handoff" tabindex="-1"><div class="wrap">
+<div class="foot"><h2>技术资料</h2><a href="technical-kit.zip?v=july4" class="download" download="301库算法复算包.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>下载复算包</a></div>
+<p>复算包内有脱敏原表、需求文档、技术架构、算法源码、离线演示、三组结果和试点模板。</p>
+<nav aria-label="技术资料"><a href="requirements.html?v=july4">需求文档<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="data.html?v=july4">脱敏原表<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="details.html?v=july4">逐日明细<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="architecture.html?v=july4">技术架构<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></nav>
+</div></footer>
 </body></html>

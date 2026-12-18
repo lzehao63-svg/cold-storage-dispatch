@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>逐日用电与库温明细 · ZiYor</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self'; style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';base-uri 'none';form-action 'none'">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=july4"><script src="routes.js?v=july4" defer></script></head>
+<body>
+<header><nav aria-label="主导航"><div class="meta"><span class="brand">ZiYor</span><span class="div">301 库</span></div><div class="links"><a href="./?v=july4">项目概览</a><a href="data.html?v=july4">原始数据</a><a href="requirements.html?v=july4">需求文档</a><a href="architecture.html?v=july4">技术架构</a></div><a href="technical-kit.zip?v=july4" download="301库算法复算包.zip" class="cta">下载复算包</a></nav></header><main>
+<div class="title"><h1>逐日用电与库温明细</h1><span>2026 年 7 月　历史回放</span></div>
+<section class="panel hero" aria-label="方案对比">
+<div class="summary" aria-live="polite">
+<h2>用电 104,586.31 度的理论节费上限</h2>
+<div class="value"><b id="pct">7.16<small>%</small></b><span id="saved">4,839.89 <small>元</small></span></div>
+<p class="message" id="delta"></p>
+<p class="hint">已计入转到低价时段的电费，尚未扣除额外预冷、补冷和恢复费用。实际净节费待现场计量。</p>
+</div>
+<div><h2 class="switchlabel">对比三种库温条件下的节费上限</h2><div id="modes" class="modes" role="group" aria-label="调后整点平均库温约束"></div></div>
+</section>
+<section class="panel" id="month"><div class="flex"><h2>7 月逐日价差收益</h2><div class="small">单位为元，选中柱形查看当天调整</div></div>
+<p class="caseLine">按原用电日归集，跨日转移已计入。三种条件分别推算逐时电量，原时段费用会略有差异。</p>
+<div class="chart"><canvas id="fees" role="img" aria-label="31天分时电价差额"></canvas></div>
+<div class="facts" id="bills"></div><details class="group"><summary>按电价时段查看收益来源</summary><div id="groups"></div></details></section>
+<section class="panel" id="evenings">
+<div class="flex"><h2>逐日调度与温度复核</h2><div class="calendar"><button id="prev" aria-label="上一天" class="calbtn"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><select aria-label="选择日期" id="day"></select><button id="next" aria-label="下一天" class="calbtn next"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button></div></div>
+<p id="daymsg" class="caseLine"></p>
+<div class="split"><div>
+<h3>四支库温探头的整点均温</h3>
+<div class="legend"><span><i class="sw measured"></i>原实测</span><span><i class="sw"></i>调后推算</span><span><i class="sw area"></i>7 月历史范围</span></div>
+<div class="chart temp"><canvas id="temp" role="img" aria-label="原实测与调后推算均温，单位摄氏度"></canvas></div>
+</div><div><div class="flex moveHead"><h3>跨电价时段的调整</h3><button class="download" id="csv">导出整月明细</button></div>
+<div id="rows" role="table" aria-label="当日错峰明细"></div>
+<p class="mini">按原用电日归集，跨日费用已计入。每行对应一小时，只列有价差的调整。</p></div></div>
+<div id="example" class="note"></div>
+<p class="mini">灰线取自探头，蓝线按热平衡模型反推。历史范围用于对照，现场还要核实温控标准、最暖测点和两次采样之间的温度。</p>
+</section>
+
+<div class="jump"><a href="./?v=july4">返回项目概览</a><a href="rhythm.html?v=july4#agents">模型比较</a><a href="tools.html?v=july4">试点工具</a><a href="https://github.com/lzehao63-svg/cold-storage-dispatch/tree/main/reproduce">算法源码</a></div>
+</main><noscript>请启用 JavaScript 查看逐时记录与曲线。</noscript>
+<script src="chart.umd.js"></script>
+<script src="replay-data.js?v=july4"></script>
+<script src="replay.js?v=july4"></script>
+</body></html>
