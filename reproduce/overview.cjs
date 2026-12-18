@@ -62,7 +62,7 @@ const goalY=100*(1-goal/chartMax);
 const point = (x,y) => x.toFixed(2)+','+y.toFixed(2);
 const curve = totals.map((v,i)=>point((i+1)*500/31,164*(1-v/chartMax))).join(' ');
 const tipY = 164*(1-r.saving/chartMax);
-const chart = '<svg class="curve" viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="按原用电日期累计，7 月 1 日理论少付 '+fmt(totals[0])+' 元，至 31 日合计 '+fmt(r.saving)+' 元。10% 目标为 '+fmt(goal)+' 元">' +
+const chart = '<svg class="curve" viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="按原用电日期累计，7 月 1 日理论少付 '+fmt(totals[0])+' 元，至 31 日合计 '+fmt(r.saving)+' 元。10% 试点目标为 '+fmt(goal)+' 元">' +
  '<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#397ffa" stop-opacity=".24"/><stop offset="1" stop-color="#397ffa" stop-opacity=".025"/></linearGradient></defs>'+
  '<path d="M0 41H500M0 82H500M0 123H500M0 164H500" stroke="#e6edf6" vector-effect="non-scaling-stroke"/>'+
  '<path class="area" d="M0 164L'+curve+'L500 164Z" fill="url(#wash)"/>'+
@@ -74,7 +74,7 @@ const labels=scenes.map(({result:{rate,saving}},i)=>{
 }).join('\n');
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
 const download='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
-const version='loop7';
+const version='scope8';
 const files=[['requirements.html','需求文档'],['data.html','脱敏原表'],['details.html','逐日明细'],['architecture.html','技术架构']];
 const links=files.map(([url,title])=>'<a href="'+url+'?v='+version+'">'+title+arrow+'</a>').join('');
 const copy=String.raw`<!doctype html>
@@ -83,8 +83,8 @@ const copy=String.raw`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="301 库 7 月用电与温度记录、小时错峰测算、试点原始需求、算法架构与复算资料。">
-<title>301 库制冷电费优化 · ZiYor</title>
+<meta name="description" content="冷冻冷藏业务的节能需求、301 库 7 月错峰测算、AI 温度预测和现场验证计划。">
+<title>冷库 AI 节能优化 · ZiYor</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="july.css?v=${version}">
 <script defer src="routes.js?v=${version}"></script>
@@ -92,38 +92,42 @@ const copy=String.raw`<!doctype html>
 <body>
 <header><div class="wrap mast"><div class="brand"><strong>ZiYor</strong><span>冷库节能</span></div><a href="#handoff" class="navlink">技术资料 ${arrow}</a></div></header>
 <main class="wrap">
-<section class="opening">
-<div class="eyebrow">2026 年 7 月历史测算</div>
-<h1>301 库制冷电费优化</h1>
-<div class="brief">
+<section class="opening" aria-labelledby="project">
+<h1 id="project">冷库 AI 节能优化</h1>
+<div class="brief context">
 <section>
 <h2>项目背景</h2>
-<p>301 库的师傅看库温和电价，在控制面板上手动开停制冷设备。谷电时多开、峰电时少开，具体能提前或推迟多久，主要靠经验判断。</p>
+<p>客户经营冷冻、冷藏业务，每个库都有控制面板。师傅根据库温和经验安排制冷，谷电时多开机，峰电时少开或停机。每次操作由师傅手工记录，后台可以导出运行数据。</p>
 </section>
-<section>
+<section id="needs">
 <h2>原始需求</h2>
-<p>沿用现有设备和控制面板，优化每天几点开机、开多久。目标是在满足货品温湿度和设备保护要求、不影响出入库的前提下，让制冷净电费比师傅现有方案<strong>再降至少 10%</strong>。</p>
+<p>客户希望先拿到一套师傅能用的节能方案。结合温湿度要求和日常操作记录，评估 AI 能否帮助师傅改进现有做法、降低用电成本。先看简单调整的效果，再决定是否深入调参。</p>
+</section>
+</div>
+</section>
+<section class="pilot" id="pilot" aria-labelledby="progress">
+<div class="pilot-title"><h2 id="progress">我们目前做的优化</h2><span>301 库　2026 年 7 月历史测算</span></div>
+<div class="brief">
+<section>
+<h3>客户数据</h3>
+<p>客户提供了用电及分摊表、分时电价、${avg.length} 个整点的库温与回风记录，以及 146 条入库、716 条出库明细。月表能确定全月制冷用电量，逐小时用电还需推算。</p>
 </section>
 <section>
-<h2>客户数据</h2>
-<p>客户提供了 7 月用电及分摊表、分时电价、${avg.length} 个整点的库温与回风记录，以及 146 条入库和 716 条出库明细。全月制冷用电含分摊共 ${fmt(sum(trace.original))} 度，缺少逐小时电表读数。</p>
-</section>
-<section>
-<h2>我们改动什么参数进行的优化</h2>
-<p>本轮测算只调整<strong>制冷时段</strong>和<strong>转移电量</strong>。算法逐段判断是否提前或推迟 1 至 2 小时，再算出能把多少度电移到低价时段。每段制冷时长、全月总电量和温度设定值保持不变。</p>
+<h3>优化参数</h3>
+<p>我们先算同样的电量换到低价时段能省多少钱。算法调整<strong>制冷时段</strong>和<strong>转移电量</strong>，逐段比较维持原安排、提前或推迟 1 至 2 小时的费用。每段时长、全月总电量和温度设定保持不变。</p>
 </section>
 </div>
 <div class="hero">
 <div class="numbers">
-<h2>不限制调后库温时的理论节费上限</h2>
+<h3>不限制调后整点均温时的理论节费上限</h3>
 <div class="value"><strong>${fmt(r.rate)}<em>%</em></strong><span>${fmt(r.saving)} 元</span></div>
-<p>比 10% 的节费目标多出 <b>${fmt(r.saving-goal)} 元</b>。</p>
-<p class="condition">已计入低价时段的用电费用。调后库温和额外补冷费用仍需验证，实际净节费尚未确认。</p>
+<p>试点目标是让制冷净电费比师傅现有做法再降至少 <b>10%</b>。将均温限制在 7 月实测范围内，节费上限降至 <b>${fmt(both.result.rate)}%</b>。</p>
+<p class="condition">测算已计入低价时段的用电费用。实际能少用多少电、扣除额外预冷和补冷费用后能省多少钱，还需现场验证。</p>
 </div>
 <figure class="plot">
 <figcaption>7 月累计价差收益 <span>元</span></figcaption>
 <div class="plotarea" style="--end:${chartEnd.toFixed(4)}%;--goal:${goalY.toFixed(4)}%">
-<div class="goal">10% 目标　${fmt(goal)}</div>
+<div class="goal">10% 试点目标　${fmt(goal)}</div>
 ${chart}
 <span class="tip">${fmt(r.saving)}</span>
 </div>
@@ -221,14 +225,15 @@ ${labels}
 </section>
 <section class="chapter" id="trial">
 <div class="cap"><span>06</span>现场验证</div>
-<h2>判断净电费能否再降 10%，需要三类现场数据</h2>
+<h2>验证 10% 试点目标，需要三类现场数据</h2>
 <p>按第一次测算，留给温控调整和额外费用的空间只有 <strong>${fmt(r.saving-goal)} 元</strong>。若采用历史均温上下限，距 10% 还差约 <strong>${fmt(both.result.before*.1-both.result.saving)} 元</strong>。能否达标取决于实际允许的温度范围、可调整的用电量和最终结算方式。</p>
 <dl>
 <div><dt>温控要求</dt><dd>请提供 301 库货品允许的温湿度范围、考核测点、允许偏离的时长，以及各探头的高频记录。用现场规则替换历史参考线，检查最暖测点和两个整点之间的温度。</dd></div>
 <div><dt>电表和账单</dt><dd>请提供 7 月同一制冷回路的 ${trace.original.length} 个逐时电量或 ${fmt(trace.original.length*4,0)} 个 15 分钟区间电量，以及账单和共用机组分摊规则。若单库按固定均价分摊，等量错峰不会降低单库账单。</dd></div>
 <div><dt>实际操作记录</dt><dd>请提供师傅的操作记录、面板允许调整的范围、压缩机和风机实际启停与档位、开门和化霜时间。将动作与电表、库温对齐，核实能推迟多久、补冷多久、恢复多用多少电。</dd></div>
 </dl>
-<p class="decision"><strong>实测验收</strong>　先按客户规则重算，由师傅确认试点安排，记录原计划和实际执行结果。对比天气和作业量相近的运行日，在同一账期计入预冷、制冷、补冷、跨日恢复与需量费变化。温湿度和设备保护均合规，净电费比师傅原方案低至少 10%，才确认达标。</p>
+<p><strong>下一步验证能少用多少电。</strong> 风机用电量和压缩机分摊电量占 301 库表内制冷用电的 90.41%。先核实两者能否独立控制，再按现场允许的范围调整运行时长和档位。比较调整前后的总用电量，补冷一直计到库温恢复。</p>
+<p class="decision"><strong>实测验收</strong>　先按现场规则重算，由师傅确认试点安排，记录原计划和实际执行结果。对比天气和作业量相近的运行日，在同一账期计入预冷、制冷、补冷、跨日恢复与需量费变化。温湿度和设备保护均合规，净电费比师傅原方案低至少 10%，才确认达标。</p>
 </section>
 </main>
 <footer id="handoff" tabindex="-1"><div class="wrap">

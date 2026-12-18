@@ -33,7 +33,7 @@ function refresh(){
  current=scenes[mode];const {days,avg,temp,result:r}=current,row=days[d],gap=(r.before*.1-r.saving),m=r.rate;
  [...el('modes').children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===mode)));
  el('pct').innerHTML=num(m)+'<small>%</small>';el('saved').innerHTML=num(r.saving)+' <small>元</small>';
- el('delta').innerHTML=(gap>0?'距 10% 目标还差 <b>'+num(10-m)+' 个百分点</b>，约 '+cash(gap):'高于 10% 目标 <b>'+num(m-10)+' 个百分点</b>，余量 '+cash(-gap))+'。<br>'+(r.above+r.below?'有 <b>'+(r.above+r.below)+' 个整点</b>的推算均温超出历史范围。':'744 个整点的推算均温都在 7 月实测范围内。');
+ el('delta').innerHTML=(gap>0?'距 10% 试点目标还差 <b>'+num(10-m)+' 个百分点</b>，约 '+cash(gap):'高于 10% 试点目标 <b>'+num(m-10)+' 个百分点</b>，余量 '+cash(-gap))+'。<br>'+(r.above+r.below?'有 <b>'+(r.above+r.below)+' 个整点</b>的推算均温超出历史范围。':'744 个整点的推算均温都在 7 月实测范围内。');
  el('bills').innerHTML='<span>原时段 <b>'+cash(r.before)+'</b></span><span>错峰后 <b>'+cash(r.after)+'</b></span><span>调至低价时段 <b>'+num(days.flatMap(i=>i.moves).reduce((s,x)=>s+x.q,0))+' 度</b></span>';
  const groupOf=i=>pack.tariff.find(t=>t[1]<=i%24&&i%24<t[2])[0];
  const groups=new Map();

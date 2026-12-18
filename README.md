@@ -1,10 +1,16 @@
-# 301 库制冷电费优化
+# 冷库 AI 节能优化
 
-[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=loop7) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=loop7) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=loop7) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=loop7) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=loop7)
+[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=scope8) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=scope8) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=scope8) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=scope8) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=scope8)
 
-首页先介绍项目背景、原始需求、客户数据和两个调度参数，再从 7 月错峰节费的理论上限 10.89% 出发，以 7 月 1 日晚的延后制冷和下午的提前制冷，说明加上最高、最低均温限制后上限依次降至 8.72%、7.16% 的原因。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=loop7)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
+## 原始需求
 
-目标是在师傅已错峰的基础上，同一制冷回路净电费再降至少 10%。仅改变制冷时间和转移度数，保留每段长度和全月 104,586.31 度制冷电量。依次放入整点均温限制，得到三组独立的 7 月历史测算。
+冷冻、冷藏库各有控制面板。师傅根据库温和经验安排制冷，谷电时多开、峰电时少开或停机，操作后手工记录。客户希望结合温湿度要求和后台记录，先得到一套师傅能用的节能方案，评估 AI 建议能否进一步降低用电成本，再决定是否需要深入调参。
+
+## 我们目前做的优化
+
+我们先用 301 库 7 月的数据，评估用电量相同的情况下还能通过错峰少付多少电费。算法调整制冷时段和转移电量，保留每段长度和全月 104,586.31 度制冷用电量。实际开机时长、机组档位和总用电量的优化仍需设备记录与电表验证。
+
+后续试点目标是同一制冷回路的净电费比师傅原有做法再降至少 10%。见[需求文档](docs/requirements.md)和[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=scope8)。
 
 | 调后整点均温 | 理论节费上限 | 价差收益 | 均温超出历史范围 |
 |---|---:|---:|---:|
@@ -50,7 +56,7 @@ node reproduce/overview.cjs
 
 以下模块保留早期的单项实验，包括按电量验收的独立试点。当前项目按上方净电费目标验收。
 
-[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=loop7) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=loop7) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=loop7) ｜ [本地算法和模板](planner.zip)
+[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=scope8) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=scope8) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=scope8) ｜ [本地算法和模板](planner.zip)
 
 工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
 

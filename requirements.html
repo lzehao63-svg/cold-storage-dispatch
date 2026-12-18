@@ -1,32 +1,38 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>冷库节能算法优化需求文档 · ZiYor</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self'; style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'none';base-uri 'none';form-action 'none'">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=loop7"><script src="routes.js?v=loop7" defer></script></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="replay.css?v=scope8"><script src="routes.js?v=scope8" defer></script></head>
 <body>
-<header><nav aria-label="主导航"><div class="meta"><span class="brand">ZiYor</span><span class="div">301 库</span></div><div class="links"><a href="./?v=loop7">项目概览</a><a href="data.html?v=loop7">原始数据</a><a href="requirements.html?v=loop7" aria-current="page">需求文档</a><a href="architecture.html?v=loop7">技术架构</a></div><a href="technical-kit.zip?v=loop7" download="301库算法复算包.zip" class="cta">下载复算包</a></nav></header><main class="book"><article class="article panel"><div class="flex"><h1>冷库节能算法优化需求文档</h1><div class="meta"><a class="file" href="冷库节能算法优化需求文档.docx?v=loop7" download>下载 Word</a><a class="file" href="冷库节能算法优化需求文档.pdf?v=loop7" download>下载 PDF</a></div></div>
-<p><strong>301 库先做单库试点，沿用现有制冷设备和控制面板。项目目标是比师傅原有的错峰方案再节省至少 10% 的制冷净电费。</strong> 比较范围为同一制冷回路。两种方案都须满足货品温湿度、正常作业和设备保护要求。</p>
-<h2>现场流程与原始需求</h2>
-<p>现场有冷冻、冷藏业务，每个库配一个控制面板。师傅看库温和分时电价，凭经验在谷段多开、峰段少开，每次操作后手工记录。后台可以导出运行数据。师傅已经在错峰，试点要找出原有做法还可以改进的时段。</p>
-<p>师傅每天要决定几点开、开多久、何时停。提前开可能过冷，推迟开可能超温，后续补冷还可能抵消价差。系统应在现有操作范围内比较这些影响，给出具体时间和理由。出入库按原计划进行，电价、货品温控标准、报警和联锁保持原值。</p>
-<h2>谁来用，交付什么</h2>
-<div class="scroll"><table><thead><tr><th scope="col">使用人</th><th scope="col">需要看到的结果</th></tr></thead><tbody><tr><td data-label="使用人">值班师傅</td><td data-label="需要看到的结果">对照原计划查看建议起止时间、可用档位、最暖测点风险、补冷安排和预计费用。可保留原计划并记录原因</td></tr><tr><td data-label="使用人">现场负责人</td><td data-label="需要看到的结果">先看全月费用曲线和目标差距，再按天查看每次调整前后的温度、电量、电价和费用，区分推算与实测</td></tr><tr><td data-label="使用人">技术团队</td><td data-label="需要看到的结果">从脱敏原表复算每笔调整，追踪模型版本、输入、建议、实际操作和结果，用同一批日期比较不同算法</td></tr></tbody></table></div>
-<h2>12 月 14 日会议后的工作要求</h2>
-<ol><li><strong>先核实数据。</strong> 只用实测资料和有公式、可复算的推导。缺失的功率、启停、开门和化霜记录留空。验收排除早期模拟结果。箱数只用于比较作业量。</li><li><strong>先按小时回放。</strong> 保持出入库安排，按同一制冷回路比较完整费用。取得相应粒度的电表与运行记录后，再做 15 分钟调度。</li><li><strong>分开验证预测和收益。</strong> 在相同时间窗口比较模型，另用电表和账单复核净节费。10% 是试点目标，现场达标情况待验证。</li></ol>
-<h2>7 月客户提供的数据</h2>
-<div class="scroll"><table><thead><tr><th scope="col">脱敏资料</th><th scope="col">关键记录</th><th scope="col">用途</th></tr></thead><tbody><tr><td data-label="脱敏资料">用电月表</td><td data-label="关键记录">风机 22,917.30 度，压缩机分摊 71,639.48 度，蒸发冷分摊 10,029.53 度</td><td data-label="用途">制冷电量合计 104,586.31 度，不含照明。用于约束月总量</td></tr><tr><td data-label="脱敏资料">温度表</td><td data-label="关键记录">744 个整点，每次记录 4 支库温、4 支回风探头</td><td data-label="用途">识别同步降温，推算小时用电。设备实际启停需查操作记录</td></tr><tr><td data-label="脱敏资料">入库与出库明细</td><td data-label="关键记录">入库 146 条、13,912 箱，出库 716 条、37,859 箱</td><td data-label="用途">比较作业量相近的日期。开门时长、入库货温另采</td></tr><tr><td data-label="脱敏资料">分时价表</td><td data-label="关键记录">尖峰、高峰、平段、谷段共四档，覆盖全天八个时段</td><td data-label="用途">按转出与转入时刻计算每度价差</td></tr></tbody></table></div>
-<h2>当前算法调整的两个量</h2>
-<p>月表缺少同一回路的逐时用电。算法假设热负荷和制冷效率固定，用温差和月电量反推可能的逐时用电，再选择<strong>每段降温提前或推后多久、每小时转移多少度</strong>。每段可保持原时段，或前后移动 1 至 2 小时。段长和全月总电量不变，目标时段互不重叠，小时用电峰值不增加。当前演示只回放历史，未接入控制器。</p>
-<h2>从 7 月 1 日一笔调整看整月结果</h2>
-<p>21 至 22 点实测平均库温下降 0.725 ℃。若把这小时估算的 215.45 度全部推至 23 点，尖峰转平段每度少付 0.500644 元，合计少付 107.87 元。但 23 点推算均温会升到 −17.300 ℃，超过历史最高均温。</p>
-<p>限制历史均温上下限后，只移 124.69 度，少付 62.43 元。22 点和 23 点推算均温分别为 −18.200 ℃、−18.175 ℃。后者已触及历史上界，未留预测误差余量。现场仍需检查最暖测点和小时内峰值。</p>
-<div class="scroll"><table><thead><tr><th scope="col">调后整点平均库温条件</th><th scope="col">7 月价差收益上限</th><th scope="col">理论节费率上限</th></tr></thead><tbody><tr><td data-label="调后整点平均库温条件">不限均温</td><td data-label="7 月价差收益上限">7,362.50 元</td><td data-label="理论节费率上限">10.89%</td></tr><tr><td data-label="调后整点平均库温条件">不高于 −18.175 ℃</td><td data-label="7 月价差收益上限">5,897.61 元</td><td data-label="理论节费率上限">8.72%</td></tr><tr><td data-label="调后整点平均库温条件">保持在 −20.525 至 −18.175 ℃</td><td data-label="7 月价差收益上限">4,839.89 元</td><td data-label="理论节费率上限">7.16%</td></tr></tbody></table></div>
-<p><strong>按历史均温上下限，距 10% 还差约 1,920.01 元，合 2.84 个百分点。</strong> 三组分别求解，已计入转入时段的等量电费，尚未扣除额外预冷、补冷和恢复费用。历史均温范围仅用于比较，正式温控限值需现场确认。</p>
-<h2>下一轮试点的数据和可调范围</h2>
-<p>以下是技术团队建议的实施顺序。机组控制权限、温控限值和自动运行方式待现场确认。</p>
-<ol><li><strong>对齐账单和时间。</strong> 确认共用机组服务范围和分摊规则。优先取同回路 7 月 744 个逐时电量或 2,976 个 15 分钟区间电量。使用累计表时另取 8 月 1 日零点读数。若单库按固定均价分摊，等量错峰不会降低单库账单。</li><li><strong>核实面板权限。</strong> 风机与压缩机合计占表列制冷电量的 90.41%。先核对两者的实际启停、档位和联动关系。先调时间，再试时长，最后比较现场已批准、实际用过的档位组合。本轮不改温度设定、风机转速、压缩机功率设定和化霜参数。</li><li><strong>补齐运行条件。</strong> 对齐高频温湿度、面板指令与实际动作、开门、化霜和功率。明确最短启停时间、允许切换次数、功率上限及恢复要求。共用机组按共同服务范围核算。</li></ol>
-<h2>每日建议、执行与持续优化</h2>
-<div class="scroll"><table><thead><tr><th scope="col">阶段</th><th scope="col">操作与记录</th></tr></thead><tbody><tr><td data-label="阶段">只读建议</td><td data-label="操作与记录">师傅先存原计划。系统读取当前温度、设备状态、已知作业和电价，比较原计划与候选方案的温度、恢复时间和完整费用。许可或数据不足时保留原计划</td></tr><tr><td data-label="阶段">人工试点</td><td data-label="操作与记录">师傅复核后在原面板操作。记录采纳或否决原因、实际动作、温湿度与用电，跟踪至温度和功率恢复到可比状态</td></tr><tr><td data-label="阶段">模型更新</td><td data-label="操作与记录">按日期隔离训练和验证。交叉比较 3 组温度模型和 3 组功率模型，另留新月份检查最暖测点漏报、持续超限时间和净收益。未通过时保留原模型</td></tr><tr><td data-label="阶段">有条件自动执行</td><td data-label="操作与记录">面板支持写入和回读、现场授权、人工试点通过、联锁与回退验证完成后，才开放获批动作。遇异常或人工接管即停止自动下发，交回现场原控制逻辑</td></tr></tbody></table></div>
-<p>当前已独立回测库温预测和四个智能体提出的模型方案。下一轮把每日实测结果与建议配对，逐日重训、复核误差和费用，记录每个版本的采用或回退原因。智能体只提出改进方案，不下发设备指令。</p>
+<header><nav aria-label="主导航"><div class="meta"><span class="brand">ZiYor</span><span class="div">301 库</span></div><div class="links"><a href="./?v=scope8">项目概览</a><a href="data.html?v=scope8">原始数据</a><a href="requirements.html?v=scope8" aria-current="page">需求文档</a><a href="architecture.html?v=scope8">技术架构</a></div><a href="technical-kit.zip?v=scope8" download="301库算法复算包.zip" class="cta">下载复算包</a></nav></header><main class="book"><article class="article panel"><div class="flex"><h1>冷库节能算法优化需求文档</h1><div class="meta"><a class="file" href="冷库节能算法优化需求文档.docx?v=scope8" download>下载 Word</a><a class="file" href="冷库节能算法优化需求文档.pdf?v=scope8" download>下载 PDF</a></div></div>
+<h2>项目背景</h2>
+<p>客户经营冷冻、冷藏业务，每个库都有控制面板。师傅根据库温和经验安排制冷，通常在谷电时多开机，到峰电时少开或停机。每次操作由师傅手工记录，后台可以导出运行数据。</p>
+<h2>原始需求</h2>
+<p>客户希望先拿到一套师傅能用的节能方案。结合温湿度要求和日常操作记录，评估 AI 能否帮助师傅改进现有做法，在保证货品储存条件的前提下进一步降低用电成本。</p>
+<p><strong>先评估简单的操作调整能带来多大效果，再决定是否需要深入调参。</strong> 方案要说明哪些操作值得调整、师傅具体怎么做，以及用什么记录核实效果。</p>
+<h2>301 库试点目标</h2>
+<p>我们先用 301 库的 7 月数据，评估沿用现有设备和面板能省多少电费。后续试点以师傅已经错峰运行的做法为基准，目标是让同一制冷回路的<strong>净电费再降至少 10%</strong>。现场验收还要核对货品温湿度、正常作业和设备保护要求。</p>
+<p>12 月 14 日会后，团队决定只用实测记录和有公式依据的推算值，先按小时回放。每项推算列明假设，现场节费以电表和账单为准。</p>
+<h2>客户提供的 7 月数据</h2>
+<div class="scroll"><table><thead><tr><th scope="col">资料</th><th scope="col">记录内容</th><th scope="col">本轮用途</th></tr></thead><tbody><tr><td data-label="资料">用电及分摊表</td><td data-label="记录内容">风机 22,917.30 度，压缩机分摊 71,639.48 度，蒸发冷分摊 10,029.53 度</td><td data-label="本轮用途">合计 104,586.31 度，不含照明。用来限定全月制冷用电量</td></tr><tr><td data-label="资料">温度记录</td><td data-label="记录内容">744 个整点，每次记录 4 支库温和 4 支回风探头的读数</td><td data-label="本轮用途">识别降温时段，计算温差，回测库温预测</td></tr><tr><td data-label="资料">分时电价</td><td data-label="记录内容">尖峰、高峰、平段和谷段四档电价，覆盖全天八个时段</td><td data-label="本轮用途">按原时段和新时段的电价差计算费用变化</td></tr><tr><td data-label="资料">出入库明细</td><td data-label="记录内容">入库 146 条、13,912 箱，出库 716 条、37,859 箱</td><td data-label="本轮用途">用于比较作业量，原出入库计划保持不变</td></tr></tbody></table></div>
+<p>已有资料能看出何时降温、何时电价更低。要判断机组有没有多开、能否缩短运行时间，还需核对逐时用电、实际启停和高频温湿度记录。</p>
+<h2>我们目前做的优化</h2>
+<p><strong>师傅已在错峰，我们先测算相同用电量下还能省多少电费。</strong> 本轮只回放 7 月记录，未向设备下发指令。</p>
+<div class="scroll"><table><thead><tr><th scope="col">调整项</th><th scope="col">算法的处理方式</th></tr></thead><tbody><tr><td data-label="调整项">制冷时段</td><td data-label="算法的处理方式">时段可不动或前后移 1 至 2 小时，时长不变，时段不重叠</td></tr><tr><td data-label="调整项">转移电量</td><td data-label="算法的处理方式">算出每小时可转移的电量，月总量不变，小时用电峰值不增加</td></tr></tbody></table></div>
+<p>温度设定、机组档位和化霜安排保持不变。实际开机时长和设备效率有待现场验证。</p>
+<h2>从一次调整到全月节费</h2>
+<p>744 个整点能算出 743 个小时温差，最后一小时缺少次日零点读数。热平衡模型假设热负荷和制冷效率稳定，按温差和月总电量推算小时用电。多种分布都符合月表，算法用混合整数规划找出节费率最高的用电分布和排程。</p>
+<p>7 月 1 日 21 至 22 点，均温下降 0.725 ℃。该小时用电估算为 215.45 度。若全部移至 23 点，每度少付 0.500644 元，合计少付 107.87 元。但 23 点推算均温将升至 −17.300 ℃，高于 7 月实测的最高均温。</p>
+<p>客户尚未明确温度上下限。按 7 月实测均温范围重新计算，这一小时可转移 124.69 度，少付 62.43 元。</p>
+<div class="scroll"><table><thead><tr><th scope="col">调后整点均温条件</th><th scope="col">7 月价差收益上限</th><th scope="col">理论节费率上限</th></tr></thead><tbody><tr><td data-label="调后整点均温条件">不限制均温</td><td data-label="7 月价差收益上限">7,362.50 元</td><td data-label="理论节费率上限">10.89%</td></tr><tr><td data-label="调后整点均温条件">不高于 −18.175 ℃</td><td data-label="7 月价差收益上限">5,897.61 元</td><td data-label="理论节费率上限">8.72%</td></tr><tr><td data-label="调后整点均温条件">保持在 −20.525 至 −18.175 ℃</td><td data-label="7 月价差收益上限">4,839.89 元</td><td data-label="理论节费率上限">7.16%</td></tr></tbody></table></div>
+<p><strong>按历史均温范围，距 10% 试点目标还差 2.84 个百分点，约 1,920.01 元。</strong> 三组都计入转入时段的电费，额外预冷、补冷和恢复费用待现场计量。</p>
+<h2>AI 已完成的两项回测</h2>
+<p>岭回归根据库温和回风预测未来 3 个整点的最高库温。在后 15 天的 357 次回测中，逐日重训让平均绝对误差从 0.273 ℃ 降至 0.251 ℃，低估超过 0.3 ℃ 的次数从 27 次增至 28 次。</p>
+<p>四个智能体提出新方案，预测高价时段库温和回风会不会同步下降。119 次判断中，新方案比原方案多漏报 1 次，因此保留原方案。两项回测均独立于错峰节费计算。</p>
+<h2>下一步需要的现场数据</h2>
+<ol><li><strong>电表和结算规则。</strong> 提供同一制冷回路 7 月的逐时电量（744 条）或每 15 分钟用电量（2,976 条），以及账单和共用机组分摊规则。使用累计表时补取 8 月 1 日零点读数。若单库按固定均价分摊，等量错峰不会降低单库账单。</li><li><strong>温湿度和作业记录。</strong> 确认货品允许的温湿度范围、考核测点和允许偏离时长。补充高频温湿度、开门、化霜及入库货温，检查最暖测点和两个整点之间的温度变化。</li><li><strong>师傅操作和设备反馈。</strong> 将手工记录、面板指令与风机和压缩机的启停、档位、功率按时间对齐。确认共用机组范围、最短启停时间、切换次数及保护限制，再评估哪些参数可调。</li></ol>
+<p>风机用电量与压缩机分摊电量合计占表内制冷用电的 90.41%。优先核实两者能否分开控制，再对照实际功率，评估缩短运行时间和调整档位能减少多少用电。</p>
+<h2>现场试点与持续改进</h2>
+<div class="scroll"><table><thead><tr><th scope="col">阶段</th><th scope="col">现场使用方式</th></tr></thead><tbody><tr><td data-label="阶段">每日建议</td><td data-label="现场使用方式">师傅先记下原计划。系统列出建议起止时间、可用档位、最暖测点风险、补冷安排和预计费用。条件不明时保留原计划</td></tr><tr><td data-label="阶段">人工试点</td><td data-label="现场使用方式">师傅复核后在原面板操作，记录实际动作及采纳或保留原计划的原因。跟踪到温度和功率恢复，负责人对照每日变化与整月账单</td></tr><tr><td data-label="阶段">模型更新</td><td data-label="现场使用方式">技术团队逐日对照预测与实测，用新记录重训。另取新月份比较超温漏报、超限时长及净节费。记录版本和结果，效果变差时退回原模型</td></tr><tr><td data-label="阶段">有条件自动执行</td><td data-label="现场使用方式">经现场授权，确认面板支持写入和回读，人工试点、联锁与回退验证均通过后，再开放获批动作。遇异常或人工接管即交回原控制系统</td></tr></tbody></table></div>
 <h2>现场验收</h2>
-<p>匹配天气、作业量、初始库温和设备状态相近的日期，按同一计量范围和计价规则核算。分别列出等量错峰的价差收益、实际少用的度数和对应费用。预冷、调节、补冷和跨日恢复各计一次，需量费变化按完整账期单列核对。</p>
-<p><strong>净节费率 =（原排程完整费用 − 新排程完整费用）÷ 原排程完整费用。</strong> 温控、设备保护和恢复要求全部满足，且可比账期实测净节费率达到 10%，才确认目标达成。</p>
-<div class="jump"><a href="details.html?v=loop7#evenings">逐日回放</a><a href="data.html?v=loop7">脱敏原表</a><a href="architecture.html?v=loop7">技术架构与复算步骤</a><a href="technical-kit.zip?v=loop7" download="301库算法复算包.zip">下载复算包</a><a href="https://github.com/lzehao63-svg/cold-storage-dispatch/tree/main/reproduce">算法源码</a></div></article></main></body></html>
+<p>选择天气、作业量、初始库温和设备状态相近的运行日，按相同的计量范围和计价规则比较。分别核算等量错峰带来的价差、实际减少的电量及对应费用。预冷、制冷、补冷和跨日恢复各计一次，需量费变化按完整账期核对。</p>
+<p><strong>净节费率 =（原排程完整费用 − 新排程完整费用）÷ 原排程完整费用。</strong> 满足温湿度、设备保护和作业要求，且可比账期实测净节费率达到 10%，才确认试点达标。</p>
+<div class="jump"><a href="details.html?v=scope8#evenings">逐日回放</a><a href="data.html?v=scope8">脱敏原表</a><a href="architecture.html?v=scope8">技术架构与复算步骤</a><a href="technical-kit.zip?v=scope8" download="301库算法复算包.zip">下载复算包</a><a href="https://github.com/lzehao63-svg/cold-storage-dispatch/tree/main/reproduce">算法源码</a></div></article></main></body></html>
