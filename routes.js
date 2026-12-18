@@ -2,14 +2,14 @@
 (()=>{
  const page=location.pathname.split('/').pop();
  if(page==='requirements.html'&&/^#(temperature(-\d+)?|power|inbound|outbound|tariff|workbooks|excel=.*)$/.test(location.hash)){
-  location.replace('data.html?v=july4'+location.hash);
+  location.replace('data.html?v=steps5'+location.hash);
   return;
  }
  if(page&&page!=='index.html')return;
  function route(){
   const hash=location.hash;
   const params=new URLSearchParams(location.search);
-  if(!params.has('v'))params.set('v','july4');
+  if(!params.has('v'))params.set('v','steps5');
   function go(target,anchor=hash){
    location.replace(target+'?'+params.toString()+anchor);
   }

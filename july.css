@@ -34,9 +34,17 @@ strong{color:var(--ink)}
 .plot{width:100%;align-self:center}
 .plot figcaption{display:flex;gap:10px;font-size:16px}
 .plot figcaption span{font-size:13px;color:var(--muted);font-weight:500;align-self:center;border-left:1px solid var(--line);padding-left:10px;line-height:1.2}
-.plotarea{position:relative;height:155px;margin:37px 5px 0 1px;border-top:1.5px dashed #90a2bb}
+.plotarea{position:relative;height:172px;margin:22px 5px 0 1px}
 .goal,.tip{position:absolute;right:0;font:bold 14px/1.4 Arial,"PingFang SC",sans-serif}
-.goal{top:-25px;color:var(--muted);font-weight:520}
+.goal{top:var(--goal);left:0;right:auto;transform:translateY(-125%);color:var(--muted);font-weight:530}
+.plotarea:before{content:"";position:absolute;left:0;right:0;top:var(--goal);border-top:1.5px dashed #7892b9}
+.chapter>p+p{margin-top:12px}
+.chapter .source-note,.chapter .decision{padding:17px 21px;border-left:3px solid var(--blue);background:var(--wash);border-radius:0 8px 8px 0;margin-top:18px}
+.source-note strong,.decision strong{color:#104eaf}
+.chapter .caption{font-size:15px;color:var(--muted)}
+.value strong{white-space:nowrap}
+.limits h2{font-variant-numeric:tabular-nums;text-wrap:balance}
+.entry span:last-child,.entry strong{white-space:nowrap}
 .curve{display:block;overflow:visible;height:100%;width:100%}
 .tip{top:var(--end);transform:translateY(-119%);color:var(--blue);font-size:16px;letter-spacing:.05px}
 .plotarea:after{content:"";position:absolute;right:0;top:var(--end);transform:translate(50%,-50%);width:9px;height:9px;border-radius:50%;border:2px solid white;background:var(--blue);box-shadow:0 0 0 3px #125bd715}
@@ -76,12 +84,12 @@ strong{color:var(--ink)}
 .entry{display:grid;grid-template-columns:10em 1fr 5em 7em;gap:24px;align-items:center;min-height:48px}
 .entry strong,.entry>span:last-child,.key span:nth-child(3){text-align:right}
 .entry strong{font-size:19px}
-.entry:last-child strong,.entry:last-child .e-name{font-weight:650;color:var(--blue)}
+.entry strong{color:var(--blue)}
 .entry.key{min-height:36px;color:var(--muted);margin:7px 0;font-size:14px;grid-template-columns:160px 1fr 80px 112px;border-bottom:1px solid var(--line)}
 .rail,.rail div{height:12px;border-radius:3px}
 .rail{background:#edf2f8}
 .rail div{width:var(--value);background:#a6b9d2;transform-origin:left}
-.entry:last-child .rail div{background:var(--blue)}
+.entry:nth-child(3) .rail div{background:#125bd7}.entry:nth-child(4) .rail div{background:#4c82e0}.entry:nth-child(5) .rail div{background:#8eafe9}
 dl{margin:22px 0 0}
 dl>div{display:grid;align-items:baseline;grid-template-columns:7em 1fr;gap:14px;border-top:1px solid #e7ecf4;padding:15px 0}
 dt{font-size:17px}
@@ -111,7 +119,7 @@ footer nav a:hover svg{transform:translateX(3px)}
  .pair p strong,.transfer b{font-size:16px}
  .entry,.entry.key{grid-template-columns:148px 1fr 70px 96px;gap:10px}
  .entry{font-size:15px}.entry strong{font-size:17px}
- dl>div{grid-template-columns:5em 1fr}
+ dl>div{grid-template-columns:6em 1fr}
 }
 @media(max-width:610px){
  .wrap{width:calc(100% - 40px)}.mast{min-height:56px}.brand{gap:11px;font-size:14px}.brand span{padding-left:11px}.brand strong{font-size:21px}
@@ -121,12 +129,15 @@ footer nav a:hover svg{transform:translateX(3px)}
  .hero{gap:21px;padding:19px 0 20px}.numbers h2,.plot figcaption{font-size:15px}
  .numbers p,.numbers .condition{font-size:14px}.numbers .condition{margin-top:5px}
  .value{margin:2px 0 5px}.value strong{font-size:57px;letter-spacing:-3px}
- .plotarea{height:126px;margin-top:32px}.tip{font-size:14px}.axis,.goal{font-size:12px}
+ .plotarea{height:131px;margin-top:16px}.tip{font-size:14px}.axis,.goal{font-size:12px}
  .balance{gap:4px;flex-direction:column;padding:14px 17px}
  .balance div{width:100%;flex-direction:row;justify-content:space-between;align-items:baseline;gap:7px;padding:0}
  .balance div+div{border:0}.balance strong{font-size:16px}.balance span{font-size:13px}
  .chapter h2,.foot h2{font-size:21px;line-height:1.5}
  .chapter figure{margin:17px 0 14px}
+ .chapter .source-note,.chapter .decision{padding:13px 14px}.chapter .caption{font-size:13px}
+ .chapter h2{text-wrap:balance}
+ .value{gap:14px}.value strong{font-size:clamp(46px,13.75vw,57px)}
  .shift,.comparison{padding:18px 15px}
  .shift figcaption,.comparison figcaption{font-size:15px;line-height:1.65}
  .pair{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 0 14px}
@@ -147,9 +158,9 @@ footer nav a:hover svg{transform:translateX(3px)}
  footer p{font-size:14px;margin:10px 0 14px}footer nav{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
 }
 @media(max-width:365px){
- .wrap{width:calc(100% - 32px)}.numbers h2{font-size:14px}.value strong{font-size:49px}.value span{font-size:18px}
+ .wrap{width:calc(100% - 32px)}.numbers h2{font-size:14px}.value strong{font-size:43px}.value span{font-size:18px}
  .balance{padding:13px}.balance strong{font-size:15px}.balance span{font-size:12px}
- .shift,.comparison{padding:15px 12px}.entry,.entry.key{grid-template-columns:1fr 48px 73px;font-size:12px}.entry strong{font-size:13px}
+ .shift,.comparison{padding:15px 12px}.entry,.entry.key{grid-template-columns:1fr 51px 74px;font-size:12px}.entry strong{font-size:13px}
  .chapter h2{font-size:20px}.transfer:before{left:1px}.transfer:after{left:7px}
 }
 @media(prefers-reduced-motion:no-preference){

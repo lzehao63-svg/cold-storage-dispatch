@@ -5,7 +5,7 @@ const names=['不限制调后均温','限制最高均温','限制均温上下限
 const hi=Math.max(...pack.scenes[0].avg),lo=Math.min(...pack.scenes[0].avg),descs=['仅按价差、时段和用电峰值筛选','整点均温不高于 '+num(hi,3)+' ℃',num(lo,3)+' 至 '+num(hi,3)+' ℃'];
 const params=new URLSearchParams(location.search);
 const dayParam=Number(params.get('day')), requested=Number.isInteger(dayParam)&&dayParam>=1&&dayParam<=31;
-let mode=requested&&params.get('v')==='story1'?0:2,d=requested?dayParam-1:0,hist,thermal,current;
+let mode=['july4','thermal3'].includes(params.get('v'))?2:0,d=requested?dayParam-1:0,hist,thermal,current;
 const scenes=pack.scenes.map(s=>{
  const days=Array.from({length:31},()=>({charge:0,saving:0,moves:[]}));
  s.estimate.trace.original.forEach((q,i)=>days[Math.floor(i/24)].charge+=price(i)*q);
@@ -56,7 +56,7 @@ function refresh(){
  if(x)status='将 21 点用电中的 '+num(x.q)+' 度移至 23 点，价差收益 '+cash(x.cost)+'。22 点、23 点的推算均温分别为 '+num(bb[22],3)+' ℃、'+num(bb[23],3)+' ℃。22 点的用电量保持不变。';
  } else if(best)status='当日价差收益最大的一笔来自 '+hh(best.i)+'，将 '+num(best.q)+' 度电转到 '+(Math.floor(best.j/24)>d?'次日':Math.floor(best.j/24)<d?'前日':'')+hh(best.j)+'，少付 '+cash(best.cost)+'。';
  const n=bb.filter(x=>x>hi+1e-6||x<lo-1e-6).length;
- if(d===0&&mode===2)status+=' 23 点恰好达到历史均温上界，没有预留预测误差。';
+ if(d===0&&mode>0)status+=' 23 点恰好达到历史均温上界，没有预留预测误差。';
  el('example').textContent=status+(n?' 当天有 '+n+' 个整点的推算均温超出 7 月实测范围。':' 当天整点推算均温都在历史范围内。');
  el('example').className='note'+(n?' warn':'');
 }

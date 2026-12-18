@@ -1,8 +1,8 @@
 # 301 库制冷电费优化
 
-[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=july4) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=july4) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=july4) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=july4) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=july4)
+[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=steps5) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=steps5) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=steps5) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=steps5) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=steps5)
 
-先打开项目概览，按 7 月的第一笔晚间调整看价差、库温和目标差距。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=july4)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
+首页从 7 月错峰价差的理论上限 10.89% 开始，以 7 月 1 日晚的延后制冷和下午的提前制冷，说明加上最高、最低均温限制后上限依次降至 8.72%、7.16% 的原因。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=steps5)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
 
 目标是在师傅已错峰的基础上，同一制冷回路净电费再降至少 10%。仅改变制冷时间和转移度数，保留每段长度和全月 104,586.31 度制冷电量。依次放入整点均温限制，得到三组独立的 7 月历史测算。
 
@@ -10,9 +10,9 @@
 |---|---:|---:|---:|
 | 不限制 | 10.89% | 7,362.50 元 | 164 个整点 |
 | 只限制最高均温 | 8.72% | 5,897.61 元 | 85 个整点 |
-| 限制均温上下限（首页结果） | 7.16% | 4,839.89 元 | 0 个整点 |
+| 继续限制最低均温 | 7.16% | 4,839.89 元 | 0 个整点 |
 
-7 月 1 日 21 点的部分用电向后移到 23 点。只看价差、时段和峰值时，移动 215.45 度。要求调后均温在历史范围内时，21 点用电估为 215.61 度，保留 90.92 度，移动 124.69 度，23 点均温已触及历史上界。历史范围不能代替货品温控要求。
+第一次测算把 7 月 1 日 21 点的 215.45 度推到 23 点，少付 107.87 元。按历史最高均温限制后，只推迟 124.63 度，少付 62.40 元。再限制最低均温后，当天下午能从 16 点提前到 15 点的用电由 202.53 度缩减为 179.24 度。两条温度参考线由我们依据 7 月记录设置，客户尚未确认正式温控限值。
 
 三组都已计入转入时段的等量电费。逐时电量由固定热负荷模型反推，调前电费随求解结果略有变化。额外预冷、补冷和恢复开支未计入。实际净节费需要分时电表、真实动作和完整账期复核。
 
@@ -36,7 +36,7 @@ node reproduce/overview.cjs
 
 以下模块保留早期的单项实验，包括按电量验收的独立试点。当前项目按上方净电费目标验收。
 
-[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=july4) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=july4) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=july4) ｜ [本地算法和模板](planner.zip)
+[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=steps5) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=steps5) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=steps5) ｜ [本地算法和模板](planner.zip)
 
 工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
 

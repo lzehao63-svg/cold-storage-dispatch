@@ -9,7 +9,7 @@ const raw = fs.readFileSync(path.join(root, 'replay-data.js'), 'utf8').trim();
 const {tariff,scenes} = JSON.parse(raw.slice(raw.indexOf('=')+1).replace(/;$/,''));
 const [open,warm,both] = scenes;
 assert.deepEqual(scenes.map(s=>s.result.label),['unconstrained','historical-maximum','historical-envelope']);
-const {avg, temp, result:r, estimate:{trace}}=both;
+const {avg, result:r, estimate:{trace}}=open;
 const fmt = (n, places=2) => n.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places}).replace(/^-/, '−');
 const sum = list => list.reduce((a,b)=>a+b,0);
 const price = h => tariff.find(t=>t[1]<=h%24 && h%24<t[2])[3];
@@ -26,26 +26,40 @@ assert.ok(Math.abs(totals.at(-1)-r.saving)<1e-5);
 assert.ok(Math.abs(sum(trace.original)-sum(trace.scheduled))<1e-5);
 assert.ok(Math.abs(trace.original[21]-shift.kWh-trace.scheduled[21])<1e-5);
 assert.ok(Math.abs(trace.original[22]-trace.scheduled[22])<1e-5);
-assert.ok(Math.abs(temp[23]-above)<1e-6);
-assert.ok(open.temp[23]>above);
-assert.equal(r.above+r.below,0);
+// A delayed load explains the warm limit. An earlier load explains the cold limit.
+function adjustment(scene,from,to){
+ const matches=scene.estimate.trace.moves.filter(([,i,j])=>i===from&&j===to);
+ assert.equal(matches.length,1);
+ const kWh=matches[0][3];
+ return {kWh,amount:kWh*(price(from)-price(to))};
+}
+const delay=adjustment(warm,21,23);
+const early=adjustment(warm,16,15);
+const limitedEarly=adjustment(both,16,15);
+assert.ok(shift.kWh>delay.kWh && open.temp[23]>above);
+assert.ok(Math.abs(warm.temp[23]-above)<1e-6);
+assert.ok(early.kWh>limitedEarly.kWh && warm.temp[16]<below);
+assert.ok(Math.abs(both.temp[16]-below)<1e-6);
+assert.equal(both.result.above+both.result.below,0);
+assert.ok(r.saving>goal && warm.result.rate<10 && both.result.rate<warm.result.rate);
+const chartMax=Math.max(goal,r.saving)*1.18;
+const goalY=100*(1-goal/chartMax);
 const point = (x,y) => x.toFixed(2)+','+y.toFixed(2);
-const curve = totals.map((v,i)=>point((i+1)*500/31,164*(1-v/goal))).join(' ');
-const tipY = 164*(1-r.saving/goal);
-const chart = '<svg class="curve" viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="按原用电日期累计，7 月 1 日理论少付 '+fmt(totals[0])+' 元，至 31 日合计 '+fmt(r.saving)+' 元，低于 10% 目标">' +
+const curve = totals.map((v,i)=>point((i+1)*500/31,164*(1-v/chartMax))).join(' ');
+const tipY = 164*(1-r.saving/chartMax);
+const chart = '<svg class="curve" viewBox="0 0 500 164" preserveAspectRatio="none" role="img" aria-label="按原用电日期累计，7 月 1 日理论少付 '+fmt(totals[0])+' 元，至 31 日合计 '+fmt(r.saving)+' 元。10% 目标为 '+fmt(goal)+' 元">' +
  '<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#397ffa" stop-opacity=".24"/><stop offset="1" stop-color="#397ffa" stop-opacity=".025"/></linearGradient></defs>'+
  '<path d="M0 41H500M0 82H500M0 123H500M0 164H500" stroke="#e6edf6" vector-effect="non-scaling-stroke"/>'+
  '<path class="area" d="M0 164L'+curve+'L500 164Z" fill="url(#wash)"/>'+
  '<polyline class="ink" fill="none" points="0,164 '+curve+'" pathLength="1" stroke="#145ee6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></svg>';
 const chartEnd=100*tipY/164;
-const labels=[0,1,2].map((i)=>{
- const {rate,above:a,below:b}=scenes[i].result;
- const names=['不限制调后均温','限制最高均温','限制最高和最低均温'];
- return '<div class="entry"><div class="e-name">'+names[i]+'</div><div class="rail"><div style="--value:'+(rate/12*100).toFixed(5)+'%"></div></div><strong>'+fmt(rate)+'%</strong><span>'+(a+b)+' 个整点</span></div>';
+const labels=scenes.map(({result:{rate,saving}},i)=>{
+ const names=['只做错峰','加上最高均温限制','再加最低均温限制'];
+ return '<div class="entry"><div class="e-name">'+names[i]+'</div><div class="rail"><div style="--value:'+(rate/12*100).toFixed(5)+'%"></div></div><strong>'+fmt(rate)+'%</strong><span>'+fmt(saving)+' 元</span></div>';
 }).join('\n');
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
 const download='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
-const version='july4';
+const version='steps5';
 const files=[['requirements.html','需求文档'],['data.html','脱敏原表'],['details.html','逐日明细'],['architecture.html','技术架构']];
 const links=files.map(([url,title])=>'<a href="'+url+'?v='+version+'">'+title+arrow+'</a>').join('');
 const copy=String.raw`<!doctype html>
@@ -69,14 +83,14 @@ const copy=String.raw`<!doctype html>
 <p class="lead">师傅已在谷段多开、峰段少开。项目目标是沿用现有设备，在满足温湿度要求的前提下，让<strong>制冷净电费再降 10% 以上。</strong></p>
 <div class="hero">
 <div class="numbers">
-<h2>按 7 月历史均温范围测算，理论节费上限</h2>
+<h2>不限制调后库温时的理论节费上限</h2>
 <div class="value"><strong>${fmt(r.rate)}<em>%</em></strong><span>${fmt(r.saving)} 元</span></div>
-<p>距 10% 目标还差 <b>${fmt(10-r.rate)} 个百分点</b>，约 ${fmt(goal-r.saving)} 元。</p>
-<p class="condition">已计入转移后的电费，未扣额外预冷、补冷和恢复费用。</p>
+<p>比 10% 的节费目标多出 <b>${fmt(r.saving-goal)} 元</b>。</p>
+<p class="condition">已计入低价时段的用电费用。调后库温和额外补冷费用仍需验证，实际净节费尚未确认。</p>
 </div>
 <figure class="plot">
 <figcaption>7 月累计价差收益 <span>元</span></figcaption>
-<div class="plotarea" style="--end:${chartEnd.toFixed(4)}%">
+<div class="plotarea" style="--end:${chartEnd.toFixed(4)}%;--goal:${goalY.toFixed(4)}%">
 <div class="goal">10% 目标　${fmt(goal)}</div>
 ${chart}
 <span class="tip">${fmt(r.saving)}</span>
@@ -91,40 +105,50 @@ ${chart}
 </div>
 </section>
 <section class="chapter">
-<div class="cap"><span>01</span>调度方法</div>
-<h2>只把部分用电移到低价时段</h2>
-<p>客户提供了用电月表、分时电价和 744 个整点的库温与回风记录。算法从温度变化和月总量推算逐时用电，再决定<strong>提前或推迟多久、转移多少度电</strong>。每段最多移动 2 小时，降温时长不变。146 条入库和 716 条出库记录只用于核对作业量。</p>
+<div class="cap"><span>01</span>错峰价差</div>
+<h2>从一笔 ${fmt(shift.amount)} 元的价差，算到全月 ${fmt(r.rate)}%</h2>
+<p>客户给了用电月表、分时电价和 744 个整点的库温与回风记录。在热负荷和制冷效率固定的假设下，算法用温差和月总量反推逐时用电，再比较原时段与前后 1 至 2 小时的电价，决定<strong>什么时候制冷、转移多少度电</strong>。各段时长不变，时段互不重叠，小时用电峰值不增加。146 条入库和 716 条出库记录只用于核对作业量。</p>
 <figure class="shift">
-<figcaption>7 月 1 日晚的用电调整</figcaption>
+<figcaption>7 月 1 日晚，把尖峰用电推迟到平段</figcaption>
 <div class="pair">
 <div><p><strong>21:00–22:00</strong><span>尖峰</span></p><div class="price">${fmt(price(21),6)} 元/度</div><div class="amount">${fmt(trace.original[21])} ${arrow} <b>${fmt(trace.scheduled[21])} 度</b></div></div>
 <div class="transfer"><b>${fmt(shift.kWh)} 度</b><span>推迟 2 小时</span></div>
 <div><p><strong>23:00–24:00</strong><span>平段</span></p><div class="price">${fmt(price(23),6)} 元/度</div><div class="amount">${fmt(trace.original[23])} ${arrow} <b>${fmt(trace.scheduled[23])} 度</b></div></div>
 </div>
-<div class="saving">${fmt(shift.kWh)} 度 × 每度价差 ${fmt(price(21)-price(23),6)} 元 <strong>这笔少付 ${fmt(shift.amount)} 元</strong></div>
+<div class="saving">${fmt(shift.kWh,4)} 度 × 每度价差 ${fmt(price(21)-price(23),6)} 元 <strong>这笔少付 ${fmt(shift.amount)} 元</strong></div>
 </figure>
-<p>当晚 21 点保留 ${fmt(trace.scheduled[21])} 度，22 点用电保持不变，23 点再补回转出的部分。当天 ${july1.length} 笔有价差的调整合计少付 <strong>${fmt(totals[0])} 元</strong>。全月 ${moves.length} 笔有价差的调整共把 ${fmt(sum(moves.map(m=>m.kWh)))} 度电转到低价时段，合计少付 <strong>${fmt(r.saving)} 元</strong>。</p>
+<p>这笔用电在 21 点每度要付 ${fmt(price(21),2)} 元，22 点仍要付 ${fmt(price(22),2)} 元，到 23 点降至 ${fmt(price(23),2)} 元。模型把 21 点的 ${fmt(shift.kWh)} 度全部推迟到 23 点，22 点的用电保持原样。</p>
+<p>当天 ${july1.length} 笔调整共少付 <strong>${fmt(totals[0])} 元</strong>。全月 ${moves.length} 笔有价差的调整把 ${fmt(sum(moves.map(m=>m.kWh)))} 度电移到低价时段。用价差收益除以原测算电费，得到 <strong>${fmt(r.saving)} ÷ ${fmt(r.before)} ≈ ${fmt(r.rate)}%</strong>。</p>
 </section>
-<section class="chapter">
-<div class="cap"><span>02</span>库温限制</div>
-<h2>整笔用电都推迟，库温可能过高</h2>
-<p>如果把当晚 21 点的制冷用电全部推迟两小时，23 点的平均库温预计会升至 <strong>${fmt(open.temp[23],3)} ℃</strong>，高于 7 月实测最高均温 ${fmt(above,3)} ℃。只挪 ${fmt(shift.kWh)} 度时，23 点恰好触及这个上界，已经没有余量应对预测偏差。</p>
+<section class="chapter limits">
+<div class="cap"><span>02</span>限制延后制冷</div>
+<h2>限制最高均温后，理论节费上限降至 ${fmt(warm.result.rate)}%</h2>
+<p class="source-note"><strong>客户尚未明确允许的温度上下限。</strong> 我们取 7 月四支库温探头在每个整点的平均值，用其中最高的 ${fmt(above,3)} ℃ 和最低的 ${fmt(below,3)} ℃ 分两次试算。</p>
+<p>第一次排程中，有 ${r.above} 个整点的推算均温高于 ${fmt(above,3)} ℃。仍看 7 月 1 日晚，若把 21 点的用电全部推后，23 点的均温会升至 <strong>${fmt(open.temp[23],3)} ℃</strong>。</p>
+<p>加入最高均温限制后，算法只把 <strong>${fmt(delay.kWh)} 度</strong>推迟到 23 点，其余用电留在 21 点。这笔价差收益降至 ${fmt(delay.amount)} 元，23 点推算均温恰好达到 ${fmt(warm.temp[23],3)} ℃。重新安排全月制冷时间后，价差收益上限为 <strong>${fmt(warm.result.saving)} 元</strong>。</p>
+</section>
+<section class="chapter limits">
+<div class="cap"><span>03</span>限制提前预冷</div>
+<h2>再限制最低均温，理论节费上限降至 ${fmt(both.result.rate)}%</h2>
+<p>提前制冷也有代价。第二次排程中，仍有 ${warm.result.below} 个整点的推算均温低于 ${fmt(below,3)} ℃。例如 7 月 1 日下午，把 16 点高峰时段的 ${fmt(early.kWh)} 度提前到 15 点平段，16 点均温会降至 <strong>${fmt(warm.temp[16],3)} ℃</strong>。</p>
+<p>保留最高均温限制，再要求均温不低于 ${fmt(below,3)} ℃，这笔能提前的电量就降到 <strong>${fmt(limitedEarly.kWh)} 度</strong>。这笔价差收益从 ${fmt(early.amount)} 元降到 ${fmt(limitedEarly.amount)} 元。全月价差收益上限为 <strong>${fmt(both.result.saving)} 元</strong>。</p>
 <figure class="comparison">
-<figcaption>三种温度条件下的整月测算</figcaption>
-<div class="entry key"><span>计算条件</span><i></i><span>节费上限</span><span>超出历史范围</span></div>
+<figcaption>同样的 7 月用电量，三种库温条件</figcaption>
+<div class="entry key"><span>计算条件</span><i></i><span>节费上限</span><span>价差收益</span></div>
 ${labels}
 </figure>
-<p>最初的 <strong>${fmt(open.result.rate)}%</strong> 没有限制调后库温。把整点均温保持在 7 月的 ${fmt(below,3)} 至 ${fmt(above,3)} ℃ 之间，理论上限为 <strong>${fmt(r.rate)}%</strong>。现场还要按货品要求检查最暖测点和两次采样之间的温度。</p>
+<p class="caption">三次都用同一份月表重新推算逐时用电。节费率按各自的调前电费计算，均未扣除额外预冷、补冷和恢复费用。AI 逐日更新库温预测，节费上限由排程算法单独计算。</p>
 </section>
 <section class="chapter" id="learning">
-<div class="cap"><span>03</span>现场试点</div>
-<h2>用电表和操作记录验证净节费</h2>
-<p>当前系统只回放历史，尚未控制设备。AI 用每天新增的温度记录改进预测。要判断哪一笔制冷真的能推迟，还要知道师傅当时怎么开机、推迟后库温升了多少、恢复时多用了多少电。</p>
+<div class="cap"><span>04</span>现场验证</div>
+<h2>判断净电费能否再降 10%，需要三类现场数据</h2>
+<p>按第一次测算，留给温控调整和额外费用的空间只有 <strong>${fmt(r.saving-goal)} 元</strong>。若采用历史均温上下限，距 10% 还差约 <strong>${fmt(both.result.before*.1-both.result.saving)} 元</strong>。能否达标取决于实际允许的温度范围、可调整的用电量和最终结算方式。</p>
 <dl>
-<div><dt>对齐电费</dt><dd>取得同一回路的分时电量和结算规则。如果单库按固定均价分摊，同样的用电量换时间不会降低单库账单。</dd></div>
-<div><dt>核对动作</dt><dd>用面板启停、风机与压缩机档位、开门、化霜和高频温湿度记录，判断几点能开、能开多久。先由师傅确认，条件不满足就保留原计划。</dd></div>
-<div><dt>验收结果</dt><dd>在相近作业量和天气下核算从预冷到恢复的完整电费。温控和设备保护均合规、实测净电费再降至少 10%，才算达标。每天用实测结果复查预测，只有温控风险和费用都通过复核，才更新策略。</dd></div>
+<div><dt>温控要求</dt><dd>请提供 301 库货品允许的温湿度范围、考核测点、允许偏离的时长，以及各探头的高频记录。用现场规则替换历史参考线，检查最暖测点和两个整点之间的温度。</dd></div>
+<div><dt>电表和账单</dt><dd>请提供 7 月同一制冷回路的 ${trace.original.length} 个逐时电量或 ${fmt(trace.original.length*4,0)} 个 15 分钟区间电量，以及账单和共用机组分摊规则。若单库按固定均价分摊，等量错峰不会降低单库账单。</dd></div>
+<div><dt>实际操作记录</dt><dd>请提供师傅的操作记录、面板允许调整的范围、压缩机和风机实际启停与档位、开门和化霜时间。将动作与电表、库温对齐，核实能推迟多久、补冷多久、恢复多用多少电。</dd></div>
 </dl>
+<p class="decision"><strong>实测验收</strong>　先按客户规则重算，由师傅确认试点安排，记录原计划和实际执行结果。对比天气和作业量相近的运行日，在同一账期计入预冷、制冷、补冷、跨日恢复与需量费变化。温湿度和设备保护均合规，净电费比师傅原方案低至少 10%，才确认达标。</p>
 </section>
 </main>
 <footer id="handoff" tabindex="-1"><div class="wrap">
