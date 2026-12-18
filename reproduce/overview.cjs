@@ -59,7 +59,7 @@ const labels=scenes.map(({result:{rate,saving}},i)=>{
 }).join('\n');
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>';
 const download='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
-const version='steps5';
+const version='brief6';
 const files=[['requirements.html','需求文档'],['data.html','脱敏原表'],['details.html','逐日明细'],['architecture.html','技术架构']];
 const links=files.map(([url,title])=>'<a href="'+url+'?v='+version+'">'+title+arrow+'</a>').join('');
 const copy=String.raw`<!doctype html>
@@ -80,7 +80,24 @@ const copy=String.raw`<!doctype html>
 <section class="opening">
 <div class="eyebrow">2026 年 7 月历史测算</div>
 <h1>301 库制冷电费优化</h1>
-<p class="lead">师傅已在谷段多开、峰段少开。项目目标是沿用现有设备，在满足温湿度要求的前提下，让<strong>制冷净电费再降 10% 以上。</strong></p>
+<div class="brief">
+<section>
+<h2>项目背景</h2>
+<p>301 库的师傅看库温和电价，在控制面板上手动开停制冷设备。谷电时多开、峰电时少开，具体能提前或推迟多久，主要靠经验判断。</p>
+</section>
+<section>
+<h2>原始需求</h2>
+<p>沿用现有设备和控制面板，优化每天几点开机、开多久。目标是在满足货品温湿度和设备保护要求、不影响出入库的前提下，让制冷净电费比师傅现有方案<strong>再降至少 10%</strong>。</p>
+</section>
+<section>
+<h2>客户数据</h2>
+<p>客户提供了 7 月用电及分摊表、分时电价、${avg.length} 个整点的库温与回风记录，以及 146 条入库和 716 条出库明细。全月制冷用电含分摊共 ${fmt(sum(trace.original))} 度，缺少逐小时电表读数。</p>
+</section>
+<section>
+<h2>我们改动什么参数进行的优化</h2>
+<p>本轮测算只调整<strong>制冷时段</strong>和<strong>转移电量</strong>。算法逐段判断是否提前或推迟 1 至 2 小时，再算出能把多少度电移到低价时段。每段制冷时长、全月总电量和温度设定值保持不变。</p>
+</section>
+</div>
 <div class="hero">
 <div class="numbers">
 <h2>不限制调后库温时的理论节费上限</h2>
@@ -107,7 +124,7 @@ ${chart}
 <section class="chapter">
 <div class="cap"><span>01</span>错峰价差</div>
 <h2>从一笔 ${fmt(shift.amount)} 元的价差，算到全月 ${fmt(r.rate)}%</h2>
-<p>客户给了用电月表、分时电价和 744 个整点的库温与回风记录。在热负荷和制冷效率固定的假设下，算法用温差和月总量反推逐时用电，再比较原时段与前后 1 至 2 小时的电价，决定<strong>什么时候制冷、转移多少度电</strong>。各段时长不变，时段互不重叠，小时用电峰值不增加。146 条入库和 716 条出库记录只用于核对作业量。</p>
+<p>算法从库温和回风同时下降的记录里找出降温时段。假设热负荷和制冷效率固定，用温差和月总电量反推逐时用电，再比较各时段的电价。调整后的时段不能重叠，小时用电峰值也不能增加。</p>
 <figure class="shift">
 <figcaption>7 月 1 日晚，把尖峰用电推迟到平段</figcaption>
 <div class="pair">
