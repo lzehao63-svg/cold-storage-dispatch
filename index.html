@@ -7,8 +7,8 @@
 <meta name="description" content="301 库 7 月用电与温度记录、小时错峰测算、试点原始需求、算法架构与复算资料。">
 <title>301 库制冷电费优化 · ZiYor</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="july.css?v=brief6">
-<script defer src="routes.js?v=brief6"></script>
+<link rel="stylesheet" href="july.css?v=loop7">
+<script defer src="routes.js?v=loop7"></script>
 </head>
 <body>
 <header><div class="wrap mast"><div class="brand"><strong>ZiYor</strong><span>冷库节能</span></div><a href="#handoff" class="navlink">技术资料 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></div></header>
@@ -57,10 +57,32 @@
 <div><span>调整后电费 · 推算</span><strong>60,235.41 元</strong></div>
 </div>
 </section>
+<section class="chapter" id="inference">
+<div class="cap"><span>01</span>热平衡模型</div>
+<h2>从 744 个整点的库温，推算每小时用电</h2>
+<p>每个整点先取 4 支库温探头的平均值，再用相邻两次的均温相减。744 个整点能算出 <strong>743 个小时的温差</strong>。7 月 31 日 23 点之后缺少 8 月 1 日零点的读数，最后一小时的电量单独留作未知数。</p>
+<p>假设全月热负荷和制冷效率稳定，<strong>小时用电量 ≈ 维持库温一小时的用电量 ＋ 每降 1 ℃ 所需电量 × 本小时温降</strong>。库温回升时，温降取负值。</p>
+<figure class="heatmath">
+<figcaption>7 月 1 日晚，第一轮测算中的一小时</figcaption>
+<div class="readouts">
+<div><span>21 点实测均温</span><b>−18.675 ℃</b></div>
+<div><span>22 点实测均温</span><b>−19.400 ℃</b></div>
+<div><span>一小时温降</span><b>0.725 ℃</b></div>
+</div>
+<div class="equation">
+<div><span>维持库温用电</span><b>140.1752 度</b></div><i>+</i>
+<div><span>每降 1 ℃ 所需电量</span><b>103.8335 度/℃</b></div><i>×</i>
+<div><span>本小时温降</span><b>0.725 ℃</b></div><i>≈</i>
+<div class="answer"><span>推算用电量</span><b>215.45 度</b></div>
+</div>
+</figure>
+<p>上图的两个用电系数和最后一小时的用电量由求解器一起估算。每小时的用电量都要大于或等于零，全月合计要与月表一致，共 <strong>104,586.31 度</strong>。多组系数都能满足这些条件，求解器把每组系数与错峰方案一起比较，选取节费率最高的组合。因此 215.45 度是这组解的估算值，现场电表才能确认实际用电。</p>
+</section>
 <section class="chapter">
-<div class="cap"><span>01</span>错峰价差</div>
+<div class="cap"><span>02</span>混合整数规划</div>
 <h2>从一笔 107.87 元的价差，算到全月 10.89%</h2>
-<p>算法从库温和回风同时下降的记录里找出降温时段。假设热负荷和制冷效率固定，用温差和月总电量反推逐时用电，再比较各时段的电价。调整后的时段不能重叠，小时用电峰值也不能增加。</p>
+<p>当 4 支库温探头和 4 支回风探头中，各有至少 3 支在一小时内降温 0.1 ℃ 或更多，算法就标出这个小时，合并连续的降温时段。</p>
+<p><strong>HiGHS 求解器</strong>同时比较整月的排程。每段可以不动、提前或推迟 1 至 2 小时，并计算其中多少度电可以移到低价时段。调整后的时段不能重叠，小时用电峰值也不能增加。</p>
 <figure class="shift">
 <figcaption>7 月 1 日晚，把尖峰用电推迟到平段</figcaption>
 <div class="pair">
@@ -74,14 +96,14 @@
 <p>当天 5 笔调整共少付 <strong>344.39 元</strong>。全月 130 笔有价差的调整把 24,003.71 度电移到低价时段。用价差收益除以原测算电费，得到 <strong>7,362.50 ÷ 67,597.91 ≈ 10.89%</strong>。</p>
 </section>
 <section class="chapter limits">
-<div class="cap"><span>02</span>限制延后制冷</div>
+<div class="cap"><span>03</span>限制延后制冷</div>
 <h2>限制最高均温后，理论节费上限降至 8.72%</h2>
 <p class="source-note"><strong>客户尚未明确允许的温度上下限。</strong> 我们取 7 月四支库温探头在每个整点的平均值，用其中最高的 −18.175 ℃ 和最低的 −20.525 ℃ 分两次试算。</p>
 <p>第一次排程中，有 78 个整点的推算均温高于 −18.175 ℃。仍看 7 月 1 日晚，若把 21 点的用电全部推后，23 点的均温会升至 <strong>−17.300 ℃</strong>。</p>
 <p>加入最高均温限制后，算法只把 <strong>124.63 度</strong>推迟到 23 点，其余用电留在 21 点。这笔价差收益降至 62.40 元，23 点推算均温恰好达到 −18.175 ℃。重新安排全月制冷时间后，价差收益上限为 <strong>5,897.61 元</strong>。</p>
 </section>
 <section class="chapter limits">
-<div class="cap"><span>03</span>限制提前预冷</div>
+<div class="cap"><span>04</span>限制提前预冷</div>
 <h2>再限制最低均温，理论节费上限降至 7.16%</h2>
 <p>提前制冷也有代价。第二次排程中，仍有 85 个整点的推算均温低于 −20.525 ℃。例如 7 月 1 日下午，把 16 点高峰时段的 202.53 度提前到 15 点平段，16 点均温会降至 <strong>−20.750 ℃</strong>。</p>
 <p>保留最高均温限制，再要求均温不低于 −20.525 ℃，这笔能提前的电量就降到 <strong>179.24 度</strong>。这笔价差收益从 82.08 元降到 72.64 元。全月价差收益上限为 <strong>4,839.89 元</strong>。</p>
@@ -92,10 +114,36 @@
 <div class="entry"><div class="e-name">加上最高均温限制</div><div class="rail"><div style="--value:72.70415%"></div></div><strong>8.72%</strong><span>5,897.61 元</span></div>
 <div class="entry"><div class="e-name">再加最低均温限制</div><div class="rail"><div style="--value:59.66418%"></div></div><strong>7.16%</strong><span>4,839.89 元</span></div>
 </figure>
-<p class="caption">三次都用同一份月表重新推算逐时用电。节费率按各自的调前电费计算，均未扣除额外预冷、补冷和恢复费用。AI 逐日更新库温预测，节费上限由排程算法单独计算。</p>
+<p class="caption">三次都用同一份月表重新推算逐时用电。节费率按各自的调前电费计算，均未扣除额外预冷、补冷和恢复费用。</p>
 </section>
 <section class="chapter" id="learning">
-<div class="cap"><span>04</span>现场验证</div>
+<div class="cap"><span>05</span>AI 介入与自进化飞轮</div>
+<h2>AI 预测库温、筛选时段，排程算法计算节费</h2>
+<p>上面三组节费率由热平衡模型和混合整数规划算出。AI 用同一批温度记录做了两项独立回测，预测未来 3 小时的最高库温，筛选值得核查用电的高价时段。两项预测尚未接入现场控制。</p>
+<figure class="learning-cycle">
+<figcaption>已跑通的逐日学习流程</figcaption>
+<ol>
+<li><b>读取记录</b><span>取最暖测点、探头温差、回风和近期温度变化。</span></li>
+<li><b>预测库温</b><span>用岭回归预测未来 3 个整点中最暖探头的最高读数。</span></li>
+<li><b>对照实测</b><span>等 3 个整点的读数到齐，再计算误差，记录低估次数。</span></li>
+<li><b>次日重训</b><span>每天零点只加入已有完整结果的样本，重新拟合模型。</span></li>
+</ol>
+<div class="return-loop"><span>新模型用于下一天的预测</span></div>
+</figure>
+<h3>逐日更新让平均误差变小，仍有低估风险</h3>
+<p>前 16 天用于训练，后 15 天按时间顺序回放。随着实际读数到齐，训练样本从 7 月 17 日的 378 组增加到 31 日的 714 组。两种模型在同样的 357 个时点接受检验。</p>
+<table class="forecast"><thead><tr><th scope="col">预测表现</th><th scope="col">固定模型</th><th scope="col">逐日更新</th></tr></thead>
+<tbody>
+<tr><th scope="row">平均绝对误差</th><td>0.273 ℃</td><td>0.251 ℃</td></tr>
+<tr><th scope="row">低估超过 0.3 ℃</th><td>27 次</td><td>28 次</td></tr>
+</tbody></table>
+<h3>四个智能体提出新方案，实测记录决定是否采用</h3>
+<p>本地大模型 Qwen3.5 9B 读取前 16 天的统计摘要。四个智能体依次分析漏报、提出策略、选择模型和制定复评规则。例如，新方案用过去 6 小时的回风温差提前判断高价时段会不会出现同步降温，每 3 天复评一次。程序用后 15 天的记录逐次检验。</p>
+<p>在 119 次判断中，原方案提示 20 次、命中 13 次，新方案提示 19 次、命中 12 次。新方案多漏掉 1 次，<strong>本轮保留原方案</strong>。要确认这些时段实际用了多少电，仍需对照电表。</p>
+<p class="source-note"><strong>排程还要用现场结果来改进。</strong> 现有记录只能检验沿用原操作时的预测。试点要把师傅的原计划、算法建议、实际动作、温度和恢复期电费逐次对应，比较新旧策略。先验证温控和净节费，再决定是否更新排程策略。</p>
+</section>
+<section class="chapter" id="trial">
+<div class="cap"><span>06</span>现场验证</div>
 <h2>判断净电费能否再降 10%，需要三类现场数据</h2>
 <p>按第一次测算，留给温控调整和额外费用的空间只有 <strong>602.71 元</strong>。若采用历史均温上下限，距 10% 还差约 <strong>1,920.01 元</strong>。能否达标取决于实际允许的温度范围、可调整的用电量和最终结算方式。</p>
 <dl>
@@ -107,8 +155,8 @@
 </section>
 </main>
 <footer id="handoff" tabindex="-1"><div class="wrap">
-<div class="foot"><h2>技术资料</h2><a href="technical-kit.zip?v=brief6" class="download" download="301库算法复算包.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>下载复算包</a></div>
-<p>复算包内有脱敏原表、需求文档、技术架构、算法源码、离线演示、三组结果和试点模板。</p>
-<nav aria-label="技术资料"><a href="requirements.html?v=brief6">需求文档<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="data.html?v=brief6">脱敏原表<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="details.html?v=brief6">逐日明细<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="architecture.html?v=brief6">技术架构<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></nav>
+<div class="foot"><h2>技术资料</h2><a href="technical-kit.zip?v=loop7" class="download" download="301库算法复算包.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>下载复算包</a></div>
+<p>复算包内有脱敏原表、需求文档、技术架构、算法源码、离线演示、三组排程、预测回测记录和试点模板。</p>
+<nav aria-label="技术资料"><a href="requirements.html?v=loop7">需求文档<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="data.html?v=loop7">脱敏原表<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="details.html?v=loop7">逐日明细<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a><a href="architecture.html?v=loop7">技术架构<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a></nav>
 </div></footer>
 </body></html>

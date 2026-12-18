@@ -1,8 +1,8 @@
 # 301 库制冷电费优化
 
-[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=brief6) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=brief6) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=brief6) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=brief6) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=brief6)
+[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=loop7) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=loop7) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=loop7) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=loop7) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=loop7)
 
-首页先介绍项目背景、原始需求、客户数据和两个调度参数，再从 7 月错峰节费的理论上限 10.89% 出发，以 7 月 1 日晚的延后制冷和下午的提前制冷，说明加上最高、最低均温限制后上限依次降至 8.72%、7.16% 的原因。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=brief6)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
+首页先介绍项目背景、原始需求、客户数据和两个调度参数，再从 7 月错峰节费的理论上限 10.89% 出发，以 7 月 1 日晚的延后制冷和下午的提前制冷，说明加上最高、最低均温限制后上限依次降至 8.72%、7.16% 的原因。逐日排程、三种温度条件和 CSV 导出放在[逐日明细](https://lzehao63-svg.github.io/cold-storage-dispatch/details.html?v=loop7)。[需求文档](docs/requirements.md) 已包含现场原始需求、12 月 14 日会议后的工作要求、师傅操作流程和试点验收条件。
 
 目标是在师傅已错峰的基础上，同一制冷回路净电费再降至少 10%。仅改变制冷时间和转移度数，保留每段长度和全月 104,586.31 度制冷电量。依次放入整点均温限制，得到三组独立的 7 月历史测算。
 
@@ -15,6 +15,20 @@
 第一次测算把 7 月 1 日 21 点的 215.45 度推到 23 点，少付 107.87 元。按历史最高均温限制后，只推迟 124.63 度，少付 62.40 元。再限制最低均温后，当天下午能从 16 点提前到 15 点的用电由 202.53 度缩减为 179.24 度。两条温度参考线由我们依据 7 月记录设置，客户尚未确认正式温控限值。
 
 三组都已计入转入时段的等量电费。逐时电量由固定热负荷模型反推，调前电费随求解结果略有变化。额外预冷、补冷和恢复开支未计入。实际净节费需要分时电表、真实动作和完整账期复核。
+
+## 逐时用电与模型更新
+
+7 月共有 744 个整点和 743 个完整温差。设 H 为维持均温一小时的用电量，β 为每降 1 ℃ 对应的电量，U 为缺少下一整点温度的最后一小时用电量。月表约束为 743H + 0.325β + U = 104,586.306972 度。它无法唯一确定这三个量。求解器在非负、峰值、调时与所选温度限制下，联合优化用电分布和排程。
+
+第一组最优解中 H ≈ 140.175244 度，β ≈ 103.833514 度/℃，U ≈ 402.354867 度。7 月 1 日 21 点至 22 点，均温由 −18.675 ℃ 降至 −19.400 ℃，该小时用电推算为 140.175244 + 103.833514 × 0.725 ≈ 215.45 度。末小时峰值和逐时用电均需分时表验证。
+
+温度预测和时段筛选在原操作记录上独立回测，未用于计算上面三种整月节费上限。若要复核网页中的两项回测，在根目录用带 NumPy 的 Python 3.10+ 执行下方命令。
+
+~~~sh
+python3 reproduce/learning.py
+~~~
+
+该脚本从 observations.js 重训固定和逐日更新的岭回归，按日统计同一批 357 个窗口的预测误差。它还根据八支温度探头重新标记 119 次电价切换时的同步降温，以 0.5 为提示阈值核对 agents-log.csv 中的存档概率。它不调用大模型，不生成设备指令。agents-days.csv 记录独立的逐日候选比较，reproduce/learning.json 保存校验基准。更新输入后可用 --write 生成新摘要，先与历史基准比较再更新网页。只需重算调度时，使用下面的 Node.js 命令即可。
 
 ## 技术部复算
 
@@ -36,7 +50,7 @@ node reproduce/overview.cjs
 
 以下模块保留早期的单项实验，包括按电量验收的独立试点。当前项目按上方净电费目标验收。
 
-[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=brief6) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=brief6) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=brief6) ｜ [本地算法和模板](planner.zip)
+[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=loop7) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=loop7) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=loop7) ｜ [本地算法和模板](planner.zip)
 
 工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
 

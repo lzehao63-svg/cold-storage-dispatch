@@ -24,6 +24,7 @@ files["README.md"] = (guide + readme.replace("从仓库根目录","从解压根�
 for name in (
     "observations.js", "highs.js", "highs.wasm", "HIGHS-LICENSE", "CHART-LICENSE.md", "LUCIDE-LICENSE",
     "reproduce/build.cjs", "reproduce/verify.cjs", "reproduce/export.cjs", "reproduce/replay.cjs",
+    "reproduce/learning.py", "reproduce/learning.json", "agents-log.csv", "agents-days.csv",
     "reproduce/package.json", "reproduce/solver.js", "reproduce/overview.cjs",
     "docs/architecture.md", "docs/requirements.md", "docs/试点填报说明.md",
     "data/july-power.xlsx", "data/july-in.xlsx", "data/july-out.xlsx", "data/july-tariff.csv",

@@ -194,3 +194,69 @@ footer nav a:hover svg{transform:translateX(3px)}
 }
 .numbers .condition{max-width:32em}
 .chapter p,.numbers p,.chapter h2{ text-wrap:pretty }
+
+/* Measured temperatures and the inverse heat-balance calculation. */
+.heatmath,.learning-cycle{border-radius:14px;padding:24px 30px;background:var(--wash)}
+.heatmath figcaption,.learning-cycle figcaption{font-size:17px}
+.readouts,.equation{display:grid;align-items:center;text-align:center;gap:14px}
+.readouts{grid-template-columns:repeat(3,1fr);margin:17px 0 20px}
+.readouts>div+div{border-left:1px solid #ccdcf4}
+.readouts span,.equation span{display:block;line-height:1.55;color:var(--muted);font-size:14px}
+.readouts b,.equation b{display:block;font-size:21px;margin-top:3px;line-height:1.5;white-space:nowrap}
+.equation{grid-template-columns:1fr auto 1.32fr auto 1fr auto 1fr;background:white;border:1px solid var(--line);border-radius:10px;padding:17px 12px}
+.equation b{font-size:19px}
+.equation i{font:500 23px/1.1 Arial,sans-serif;color:var(--muted)}
+.equation .answer b,.readouts>div:last-child b{color:var(--blue)}
+#learning h3{font-size:20px;font-weight:650;line-height:1.55;margin:27px 0 9px}
+.learning-cycle ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:38px;padding:0;margin:18px 0 2px}
+.learning-cycle li{position:relative}
+.learning-cycle b{display:block;margin-bottom:6px;color:var(--blue);font-size:17px}
+.learning-cycle li span{display:block;font-size:15px;color:#354e70;line-height:1.7}
+.learning-cycle li+li:before,.learning-cycle li+li:after{content:"";position:absolute;top:14px;left:-30px;width:20px;border-top:1.75px solid #759de0}
+.learning-cycle li+li:after{width:8px;height:8px;left:-19px;transform:translateY(-43%) rotate(45deg);border-right:1.75px solid #759de0}
+.return-loop{position:relative;width:78%;margin:13px auto 12px;text-align:center;border:1.5px solid #87a8dc;border-top:0;border-radius:0 0 11px 11px;line-height:1.2}
+.return-loop:before{content:"";position:absolute;left:-5.25px;top:1px;border-top:1.7px solid #6594da;border-left:1.7px solid #6594da;width:8px;height:8px;transform:rotate(45deg)}
+.return-loop span{display:inline-block;transform:translateY(54%);background:var(--wash);color:#285a9d;font-size:14px;padding:0 12px}
+.forecast{border-spacing:0;width:100%;margin:16px 0 8px;text-align:right;font-size:16px;line-height:1.6}
+.forecast th,.forecast td{padding:12px 20px;border-bottom:1px solid var(--line);font-weight:500}
+.forecast thead th{background:var(--wash);font-weight:600}
+.forecast thead th:first-child{border-top-left-radius:9px}
+.forecast thead th:last-child{border-top-right-radius:9px}
+.forecast tr>*:first-child{text-align:left}
+.forecast td:last-child{font-weight:650}
+.forecast tbody tr:first-child td:last-child{color:var(--blue)}
+@media(max-width:960px){
+ .equation{gap:7px}.equation b{font-size:16px}.readouts b{font-size:18px}
+ .learning-cycle ol{gap:30px}.learning-cycle li+li:before{width:14px;left:-23px}.learning-cycle li+li:after{left:-18px}
+}
+@media(max-width:780px){
+ .heatmath,.learning-cycle{padding:18px}
+ .learning-cycle ol{grid-template-columns:1fr;gap:21px;margin:14px 0;padding-right:13px;border-right:1.5px solid #84a5dc}
+ .learning-cycle li+li:before{top:-11px;left:1px;width:12px;transform:rotate(90deg)}
+ .learning-cycle li+li:after{top:-13px;left:3px;transform:rotate(135deg);height:6px;width:6px}
+ .learning-cycle b{margin:0 0 2px;font-size:16px}
+ .return-loop{border:0;width:auto;text-align:right;margin:0;color:#285a9d}
+ .return-loop span{padding:0 10px 0 0;transform:none;font-size:13px}
+ .learning-cycle ol{position:relative;border-radius:0 12px 12px 0;border-block:1.5px solid #84a5dc;padding-block:0 10px;border-top:none}
+ .learning-cycle ol:before{content:"";position:absolute;right:-1px;top:1px;border-right:1.5px solid #84a5dc;border-top:1.5px solid #84a5dc;border-top-right-radius:10px;width:24px;height:15px}
+ .learning-cycle ol:after{content:"";position:absolute;top:-2px;right:17px;border-top:1.5px solid #6690d3;border-left:1.5px solid #6690d3;width:6px;height:6px;transform:rotate(-45deg)}
+ .return-loop:before{display:none}
+ .equation{grid-template-columns:1fr;padding:10px 14px;gap:4px}
+ .equation div{display:flex;justify-content:space-between;align-items:center;gap:4px}
+ .equation b{margin:0}.equation i{font-size:17px;padding-right:10px;text-align:right}
+ .equation span,.readouts span{font-size:13px}.equation .answer{border-top:1px solid var(--line);padding-top:9px}
+}
+@media(max-width:610px){
+ .readouts{gap:5px;margin:14px 0}.readouts span{font-size:12px}.readouts b{font-size:14px}
+ .heatmath,.learning-cycle{padding:16px 13px}.heatmath figcaption,.learning-cycle figcaption{font-size:15px}
+ .equation b{font-size:15px}.equation{padding:11px}
+ #learning h3{font-size:17px;margin:20px 0 8px}
+ .forecast{font-size:14px}.forecast th,.forecast td{padding:10px 6px}
+ .learning-cycle li span{font-size:14px}
+}
+@media(max-width:365px){
+ .readouts b{font-size:13px}.readouts span{font-size:11px}
+ .equation b{font-size:13px}.equation span{font-size:12px}
+ .forecast{font-size:12.5px}.forecast th,.forecast td{padding:9px 3px}
+}
+@media print{.learning-cycle,.forecast,.heatmath{break-inside:avoid}}

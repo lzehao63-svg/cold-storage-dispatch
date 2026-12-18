@@ -1,0 +1,152 @@
+{
+  "inputs": {
+    "observations.js": "4b76ca6310673ff86aefe5dcd9f9da3a5b315ec4ea6b13fb7ba7b514ca3e7684",
+    "agents-log.csv": "9e2aee766ce5647cccdca8f1264884ed43e82056c8290adda9457e9864b3187c"
+  },
+  "temperature": {
+    "count": 357,
+    "current": {
+      "mae": 0.388235294,
+      "under_gt_03": 149
+    },
+    "fixed": {
+      "mae": 0.273116804,
+      "under_gt_03": 27
+    },
+    "daily": {
+      "mae": 0.251379357,
+      "under_gt_03": 28
+    },
+    "days": [
+      {
+        "day": 17,
+        "training": 378,
+        "tested": 24,
+        "fixed_mae": 0.168169759,
+        "daily_mae": 0.168169759
+      },
+      {
+        "day": 18,
+        "training": 402,
+        "tested": 24,
+        "fixed_mae": 0.204763388,
+        "daily_mae": 0.205428521
+      },
+      {
+        "day": 19,
+        "training": 426,
+        "tested": 24,
+        "fixed_mae": 0.279302924,
+        "daily_mae": 0.274404399
+      },
+      {
+        "day": 20,
+        "training": 450,
+        "tested": 24,
+        "fixed_mae": 0.304973364,
+        "daily_mae": 0.310199245
+      },
+      {
+        "day": 21,
+        "training": 474,
+        "tested": 24,
+        "fixed_mae": 0.379518097,
+        "daily_mae": 0.380232924
+      },
+      {
+        "day": 22,
+        "training": 498,
+        "tested": 24,
+        "fixed_mae": 0.242428776,
+        "daily_mae": 0.252869204
+      },
+      {
+        "day": 23,
+        "training": 522,
+        "tested": 24,
+        "fixed_mae": 0.141432707,
+        "daily_mae": 0.14581961
+      },
+      {
+        "day": 24,
+        "training": 546,
+        "tested": 24,
+        "fixed_mae": 0.233388763,
+        "daily_mae": 0.242381645
+      },
+      {
+        "day": 25,
+        "training": 570,
+        "tested": 24,
+        "fixed_mae": 0.322813907,
+        "daily_mae": 0.315627337
+      },
+      {
+        "day": 26,
+        "training": 594,
+        "tested": 24,
+        "fixed_mae": 0.346152636,
+        "daily_mae": 0.331041155
+      },
+      {
+        "day": 27,
+        "training": 618,
+        "tested": 24,
+        "fixed_mae": 0.300662918,
+        "daily_mae": 0.241729052
+      },
+      {
+        "day": 28,
+        "training": 642,
+        "tested": 24,
+        "fixed_mae": 0.310831434,
+        "daily_mae": 0.240938278
+      },
+      {
+        "day": 29,
+        "training": 666,
+        "tested": 24,
+        "fixed_mae": 0.356458714,
+        "daily_mae": 0.288181227
+      },
+      {
+        "day": 30,
+        "training": 690,
+        "tested": 24,
+        "fixed_mae": 0.28910528,
+        "daily_mae": 0.203992581
+      },
+      {
+        "day": 31,
+        "training": 714,
+        "tested": 21,
+        "fixed_mae": 0.208696914,
+        "daily_mae": 0.158003427
+      }
+    ]
+  },
+  "alerts": {
+    "count": 119,
+    "original": {
+      "prompts": 20,
+      "hits": 13,
+      "missed": 32,
+      "false": 7,
+      "brier": 0.21973929
+    },
+    "agents": {
+      "prompts": 19,
+      "hits": 12,
+      "missed": 33,
+      "false": 7,
+      "brier": 0.228824961
+    },
+    "competition": {
+      "prompts": 21,
+      "hits": 12,
+      "missed": 33,
+      "false": 9,
+      "brier": 0.230097024
+    }
+  }
+}
