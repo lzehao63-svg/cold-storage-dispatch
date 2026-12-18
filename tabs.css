@@ -20,7 +20,7 @@ header nav .menu a[aria-current=page]{font-weight:620}
 @media(max-width:700px){
  header nav{height:auto;flex-wrap:wrap;gap:2px 12px;padding:11px 2px 7px}
  header nav b{display:inline-block;font-size:14px}header nav strong{font-size:20px}
- header nav .menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;gap:2px;margin:5px 0 0;width:100%}
+ header nav .menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:2px;margin:5px 0 0;width:100%}
  header nav .menu a{font-size:14px;padding:5px 1px;min-width:0}
  .toolnav>div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:7px}
  .toolnav a{padding:5px 1px;font-size:13px;min-height:42px}
@@ -40,3 +40,7 @@ header nav .menu a[aria-current=page]{font-weight:620}
 }
 @media(prefers-reduced-motion:reduce){header nav *, .toolnav *{transition:none!important;animation:none!important;transform:none!important}}
 @media print{.toolnav{display:none}}
+
+.baselineNotice{width:min(1160px,94%);margin:14px auto 0;background:#eaf2ff;border-radius:10px;color:#334e74;padding:11px 16px;font-size:14px;line-height:1.65}
+.baselineNotice a{color:#145bdc;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:365px){header nav .menu a{font-size:13px}}

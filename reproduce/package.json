@@ -1,0 +1,6 @@
+{
+  "name": "cold-storage-301-replay",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" }
+}

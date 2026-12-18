@@ -1,20 +1,39 @@
-# 301 库制冷优化
+# 301 库错峰制冷与库温变化
 
-[节能概览](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=story1) ｜ [原始数据](./data.html?v=focus1) ｜ [需求文档](./requirements.html?v=focus1)
+[打开 Demo](https://lzehao63-svg.github.io/cold-storage-dispatch/?v=thermal3) ｜ [需求文档](https://lzehao63-svg.github.io/cold-storage-dispatch/requirements.html?v=thermal3) ｜ [技术架构](https://lzehao63-svg.github.io/cold-storage-dispatch/architecture.html?v=thermal3) ｜ [脱敏原表](https://lzehao63-svg.github.io/cold-storage-dispatch/data.html?v=thermal3) ｜ [下载复算包](https://lzehao63-svg.github.io/cold-storage-dispatch/technical-kit.zip?v=thermal3)
 
-首页从相同用电量下的电费测算开始。先读五种电价转换的贡献，再[点选 7 月的任一天](./?v=story1#evenings)，对照原时刻、建议时刻、转移度数、价差、节费和当日库温实测曲线。没有逐时电表时，费用和转移度数来自同一次热平衡与混合整数规划求解。温度曲线使用各整点四支库温探头的均值。
+目标是在师傅已错峰的基础上，同一制冷回路净电费再降至少 10%。仅改变制冷时间和转移度数，保留每段长度和全月 104,586.31 度制冷电量。依次放入整点均温限制，得到三组独立的 7 月历史测算。
 
-112 段降温记录中，62 段提前，50 段推后。按小时拆开有 130 笔用电转到低价时段，合计 24,003.71 度。其中平段转谷段占节费约一半。另有 7.79 度在同价时段内移动，不贡献节费。对跨日转移，按来源日计入原价与目标价，次日费用已包括在内。每日电费曲线比较同一批用电在两个排程下的费用。全月按原始精度汇总。
+| 调后整点均温 | 理论节费上限 | 价差收益 | 均温超出历史范围 |
+|---|---:|---:|---:|
+| 不限制 | 10.89% | 7,362.50 元 | 164 个整点 |
+| 只限制最高均温 | 8.72% | 5,897.61 元 | 85 个整点 |
+| 限制均温上下限（首页默认） | 7.16% | 4,839.89 元 | 0 个整点 |
 
-7 月 17–31 日，按相同的 357 个时点比较未来三个整点最高库温的平均绝对误差。直接沿用当前库温作参照为 0.388 ℃，固定模型为 0.273 ℃，逐日更新为 0.251 ℃。第一项没有使用师傅的人工预测。逐日更新比固定模型的平均误差降低约 8.0%，低估超过 0.3 ℃ 的次数从 27 次变成 28 次。实际排程还需要温控复核。技术分析中使用前 8 天训练的早期固定模型有不同的训练起点。
+7 月 1 日 21 点的用电向后移到 23 点。只看价差、时段和峰值时，移动 215.45 度。要求调后均温在历史范围内时，移动 124.69 度，23 点均温已触及历史上界。历史范围不能代替货品温控要求。
 
-错峰调度另用整月降温记录测算。允许前后调时最多 2 小时，理论节费上限为 10.89%。按分时电价、全月热负荷固定、总电量保持不变计算，未扣除额外预冷和补冷。实际节费需补充分时用电和计费方式。
+三组都已计入转入时段的等量电费。逐时电量由固定热负荷模型反推，调前电费随求解结果略有变化。额外预冷、补冷和恢复开支未计入。实际净节费需要分时电表、真实动作和完整账期复核。
 
-客户已提供 7 月分时价格表。国家规定市场价格机制，各地和不同购电方式下的时段及价格可能不同，见[国家发展改革委、国家能源局《电力中长期市场基本规则》第三十一至三十五条](https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=20581)。301 库月表按风机电量分摊压缩机和蒸发冷电量。核算实际节费需核对购电账单和单库电费分摊明细。
+## 技术部复算
 
-## 试点工具
+从仓库根目录运行以下命令。Node.js 18 或更高版本即可，HiGHS 和输入数据已随项目提供。
 
-[节电试算](./tools.html?v=focus1) ｜ [错峰调度](./dispatch.html?v=focus1) ｜ [试点验收](./trial.html?v=focus1) ｜ [本地算法和模板](planner.zip)
+```sh
+node reproduce/replay.cjs observations.js replay-output
+node reproduce/verify.cjs observations.js replay-output --july
+node reproduce/export.cjs observations.js replay-output
+node reproduce/build.cjs observations.js replay-output replay-data.js
+```
+
+前三条命令生成三份 JSON、执行约束与基准测试、导出四份 CSV。最后一条根据通过 7 月基准的结果更新网页数据。下载包内同时包含可离线查看的网页快照、四份脱敏源表、这批结果和两个文档。重算只会更新指定输出，不会改变离线快照。
+
+算法从 `reproduce/solver.js` 开始阅读，首页 `replay.js` 加载 `replay-data.js`。根目录 `solver.js` 供独立的早期浏览器试算使用。[技术架构](docs/architecture.md) 说明字段、公式、回归用例与下一轮开发顺序。[需求文档](docs/requirements.md) 说明可调参数、固定条件和实测验收要求。
+
+## 历史试算与独立试点工具
+
+以下模块保留早期的单项实验，包括按电量验收的独立试点。当前项目按上方净电费目标验收。
+
+[节电试算](https://lzehao63-svg.github.io/cold-storage-dispatch/tools.html?v=thermal3) ｜ [错峰调度](https://lzehao63-svg.github.io/cold-storage-dispatch/dispatch.html?v=thermal3) ｜ [试点验收](https://lzehao63-svg.github.io/cold-storage-dispatch/trial.html?v=thermal3) ｜ [本地算法和模板](planner.zip)
 
 工具页顶部可切换完整功能。7 月四档单价只读。账单分析中若导入文件自带完整电价，页面按该文件计算并标明来源。
 
